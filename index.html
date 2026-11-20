@@ -9,13 +9,17 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f1f5f9; color: #0f172a; }
-    html.projector-mode { font-size: 112%; }
-html.projector-mode .text-\[10px\],
-html.projector-mode .text-\[11px\] { font-size: 0.8rem !important; }
-html.projector-mode input,
-html.projector-mode select { font-weight: 700; border-color: #64748b; }
     .tab-btn { white-space: nowrap; transition: all 0.15s ease; }
     .tab-btn.active { background-color: #0f172a; color: #ffffff; border-color: #0f172a; font-weight: 600; }
+
+    /* Mod Projektor: Kekalkan gaya fon asal, luaskan paparan penuh skrin & tajamkan kontras jadual/SLD */
+    html.projector-mode { font-size: 108%; }
+    html.projector-mode body { background-color: #e2e8f0; }
+    html.projector-mode .proj-container { max-width: 100% !important; padding-left: 1.5rem; padding-right: 1.5rem; }
+    html.projector-mode .bg-white { border-color: #94a3b8 !important; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); }
+    html.projector-mode input,
+    html.projector-mode select { border-color: #64748b !important; font-weight: 600; }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff; }
@@ -27,7 +31,7 @@ html.projector-mode select { font-weight: 700; border-color: #64748b; }
 
   <!-- TOP HEADER -->
   <header class="bg-slate-900 text-white px-4 py-3 shadow-md border-b border-slate-800">
-    <div class="max-w-[1440px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <div class="proj-container max-w-[1440px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="flex items-start sm:items-center gap-3">
         <div class="w-11 h-11 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex flex-col items-center justify-center leading-none shrink-0 shadow">
           <span class="text-sm tracking-tight">KKM</span>
@@ -64,7 +68,7 @@ html.projector-mode select { font-weight: 700; border-color: #64748b; }
 
   <!-- ACTION TOOLBAR -->
   <div class="bg-white border-b border-slate-200 px-4 py-2 no-print">
-    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+    <div class="proj-container max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-2">
         <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
           <span>📥 Import Excel (.xlsx)</span>
@@ -89,7 +93,7 @@ html.projector-mode select { font-weight: 700; border-color: #64748b; }
   </div>
 
   <!-- MAIN CONTAINER -->
-  <main class="max-w-[1440px] w-full mx-auto px-4 py-4 flex-1 space-y-4">
+  <main class="proj-container max-w-[1440px] w-full mx-auto px-4 py-4 flex-1 space-y-4">
 
     <!-- MODE BANNER -->
     <div class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -155,7 +159,6 @@ html.projector-mode select { font-weight: 700; border-color: #64748b; }
 
     <!-- ==================== TAB 1: PROFIL & ANGGARAN PDA ==================== -->
     <div id="tabPanel1" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- 1.1 Maklumat Projek -->
       <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
         <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
@@ -239,7 +242,6 @@ html.projector-mode select { font-weight: 700; border-color: #64748b; }
         <div id="tab1Alerts" class="space-y-2 text-xs"></div>
       </div>
 
-      <!-- 1.2 Anggaran Awalan PDA -->
       <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
         <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
@@ -388,7 +390,6 @@ html.projector-mode select { font-weight: 700; border-color: #64748b; }
         </div>
       </div>
 
-      <!-- SLD Diagram -->
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2">
         <h3 class="text-sm font-bold text-slate-900">4.2 Skematik Garis Tunggal (SLD) Automatik — MSB &amp; EMSB KKM</h3>
         <div id="sldContainer" class="overflow-x-auto border border-slate-200 rounded-lg p-3 bg-slate-50"></div>
@@ -557,7 +558,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         </div>
       </div>
 
-      <!-- 8.2 Papan Pemuka Sejarah & Log Projek -->
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -593,7 +593,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
   <!-- FOOTER -->
   <footer class="bg-slate-900 text-slate-400 text-[11px] px-4 py-2.5 mt-8 border-t border-slate-800">
-    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+    <div class="proj-container max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
       <div>KKM e-Design &amp; Audit Suite • MS IEC 60364, Spesifikasi L-S1–L-S40, Norma KKM 2024, LV Pindaan 2026 &amp; D&amp;B Ogos 2025</div>
       <div>Bahagian Perkhidmatan Kejuruteraan (BPK) KKM • Supabase Cloud</div>
     </div>
@@ -695,7 +695,14 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     function toggleProjectorMode() {
-      document.body.classList.toggle('projector-mode');
+      const isActive = document.documentElement.classList.toggle('projector-mode');
+      const btn = document.getElementById('btnProjector');
+      if (btn) {
+        btn.innerHTML = isActive ? '<span>🖥️ Mod Projektor: AKTIF</span>' : '<span>🖥️ Mod Projektor</span>';
+        btn.className = isActive
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow transition'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-amber-400 hover:bg-amber-500 text-slate-950 transition';
+      }
     }
 
     // ==================== CORE ENGINEERING CALCULATIONS ====================
@@ -709,11 +716,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const solarCheck = document.getElementById('solarMandatoryCheck').checked;
       const facilityType = document.getElementById('facilityType').value;
 
-      // Update Header Subtitle & Pill
       document.getElementById('headerSubtitle').textContent = `${projName} • ${projRef} • ${execMethod}`;
       document.getElementById('modeContractPill').textContent = contractRoute === 'dnb_2025' ? 'Design & Build (D&B 2025)' : 'Konvensional (Pindaan 2026)';
 
-      // Tab 1 Compliance Alerts
       const alerts = [];
       if (maxFloorArea >= 1000) {
         alerts.push(`<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-medium">⚠️ <strong>Luas Lantai (${maxFloorArea} m² ≥ 1,000 m²):</strong> Wajib pasang <em>Electrical Isolation Switch (EIS)</em> di tangga bomba setiap tingkat (Spesifikasi LV A.28 &amp; K.2).</div>`);
@@ -728,7 +733,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       }
       document.getElementById('tab1Alerts').innerHTML = alerts.join('');
 
-      // 1.2 PDA Rules of Thumb
       const acArea = parseFloat(document.getElementById('pdaAcArea').value) || 0;
       const nonAcArea = parseFloat(document.getElementById('pdaNonAcArea').value) || 0;
       const staff = parseFloat(document.getElementById('pdaStaff').value) || 0;
@@ -753,7 +757,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('pdaGensetNote').textContent = `${Math.round(gRatio * 100)}% MD (${facilityType.toUpperCase()})`;
       document.getElementById('pdaPaSpeakers').textContent = `${Math.ceil((acArea + nonAcArea) / 40)} unit`;
 
-      // Tab 2 SOA & Lighting
       let totalRoomArea = 0, totalLightKw = 0, totalRoomTclKw = 0, total13A = 0, total15A = 0;
       appState.rooms.forEach(r => {
         const lightKw = (r.ledQty * r.ledWatt) / 1000;
@@ -768,7 +771,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const lpdLimit = contractRoute === 'dnb_2025' ? 10.0 : 12.0;
       const lpdPass = avgLpd <= lpdLimit;
 
-      // Tab 3 Mechanical & Medical
       let totalMechTclKw = 0, totalMechMdKw = 0, essentialKw = totalLightKw * 0.4;
       appState.mechLoads.forEach(m => {
         const tcl = m.qty * m.kw;
@@ -785,7 +787,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const ibAmp = (totalMdKva * 1000) / (Math.sqrt(3) * 400);
       const ibSpare = ibAmp * 1.30;
 
-      // Incomer & Busbar sizing
       const incomerRatings = [100, 160, 200, 250, 300, 400, 630, 800, 1000, 1250, 1600, 2000, 2500];
       const incomer = incomerRatings.find(r => r >= ibSpare) || 2500;
       const busbarMap = {
@@ -795,11 +796,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         1250: '2x(6mm x 60mm) (1400A)', 1600: '2x(10mm x 60mm) (1800A)', 2000: '2x(10mm x 80mm) (2200A)', 2500: '3x(10mm x 80mm) (3000A)'
       };
 
-      // Genset Sizing (Essential + 30%)
       const gensetReqKva = (essentialKw * 1.30) / 0.80;
       const chosenGenset = stdGensets.find(s => s >= gensetReqKva) || 1500;
 
-      // Update Top KPI Cards
       document.getElementById('kpiTcl').textContent = `${totalTclKw.toFixed(2)} kW`;
       document.getElementById('kpiTclSub').textContent = `Ruang ${totalRoomTclKw.toFixed(2)} + Mek ${totalMechTclKw.toFixed(2)} kW`;
       document.getElementById('kpiMd').textContent = `${totalMdKw.toFixed(2)} kW`;
@@ -818,7 +817,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800';
       document.getElementById('kpiLpdSub').textContent = `Had ${contractRoute === 'dnb_2025' ? 'D&B' : 'Konv.'}: ≤ ${lpdLimit.toFixed(1)} W/m²`;
 
-      // Audit Status KPI
       const uncheckedCount = appState.auditItems.filter(a => !a.checked).length;
       const kpiAuditEl = document.getElementById('kpiAudit');
       if (uncheckedCount === 0) {
@@ -829,7 +827,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         kpiAuditEl.className = 'text-base font-extrabold text-rose-600 mt-0.5';
       }
 
-      // Render Dynamic Sub-tables
       renderSoaTable();
       renderMechTable();
       const imbalancePct = renderDbAndSld(incomer, chosenGenset);
