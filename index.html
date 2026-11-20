@@ -132,10 +132,10 @@
                 Pindaan 2026 & D&B 2025
               </span>
               <!-- Supabase Cloud Status Badge -->
-              <span id="cloud-status-badge" onclick="switchTab(8)" title="Klik untuk tetapan Supabase Cloud"
+              <span id="cloud-status-badge" onclick="switchTab(8)" title="Klik untuk melihat status & log Supabase Cloud"
                 class="cursor-pointer px-2 py-0.5 text-[10px] font-bold rounded bg-slate-800 text-slate-300 border border-slate-600 hover:border-yellow-400 transition flex items-center gap-1.5">
                 <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <span id="cloud-status-text">Awan: Mod Lokal</span>
+                <span id="cloud-status-text">Supabase: Menyambung...</span>
               </span>
             </div>
             <p class="text-xs text-slate-300 truncate max-w-2xl mt-0.5" id="header-project-subtitle">
@@ -193,7 +193,7 @@
           <!-- Save to Supabase Cloud Log -->
           <button onclick="saveToSupabaseLog(false)" id="btn-save-supabase" class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-            Simpan Log Supabase
+            Simpan ke Log Supabase
           </button>
 
           <span id="uploaded-file-pill" class="hidden px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[11px] text-emerald-300 font-mono"></span>
@@ -305,8 +305,8 @@
         7. Senarai Semak Audit 2026, Lukisan & Schedule A
       </button>
       <button onclick="switchTab(8)" id="tab-btn-8" class="tab-btn px-3 py-2 text-xs font-bold rounded-t-lg border-t border-x transition whitespace-nowrap flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-        8. Log Projek & Storan Fail (Supabase)
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        8. Log Projek & Supabase
       </button>
     </div>
   </nav>
@@ -1133,9 +1133,14 @@
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">8.1 Tetapan Sambungan Awan Supabase (PostgreSQL + Storage Bucket)</h2>
-            <p class="text-xs text-slate-500">
-              Menyimpan setiap rekod pengiraan (<code>jkr_project_logs</code>) dan fail Excel asal <code>.xlsx</code> (bucket <code>jkr-project-files</code>) ke Supabase melalui HTTPS (Port 443 — lepas firewall MAMPU/MyGovNet).
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base font-bold text-slate-900">8.1 Sambungan Awan Supabase (PostgreSQL + Storage Bucket)</h2>
+              <span id="tab8-conn-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                ● Pratetap Aktif: obpfjdsshqrjuvdekozj
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Setiap simpanan akan memuat naik fail Excel asal <code>.xlsx</code> ke bucket <code>jkr-project-files</code> dan merekodkan ringkasan audit serta snapshot penuh ke jadual <code>public.jkr_project_logs</code>.
             </p>
           </div>
           <div class="flex items-center gap-2 no-print">
@@ -1145,71 +1150,82 @@
           </div>
         </div>
 
+        <!-- Live Diagnostic Banner for Supabase Table / Auth / Network Status -->
+        <div id="supabase-diagnostic-alert" class="hidden"></div>
+
         <!-- Collapsible SQL Setup Guide -->
         <div id="supabase-sql-guide" class="hidden p-3.5 rounded-lg bg-slate-900 text-slate-200 text-xs font-mono space-y-2">
           <div class="flex items-center justify-between text-yellow-400 font-sans font-bold">
-            <span>Skrip SQL Pantas (Jalankan dalam SQL Editor Supabase & Cipta Bucket Awam 'jkr-project-files'):</span>
+            <span>Skrip SQL Rujukan (Jadual public.jkr_project_logs & Bucket jkr-project-files):</span>
             <button onclick="copySupabaseSql()" class="px-2 py-0.5 rounded bg-yellow-500 text-slate-950 text-[11px] font-bold">Salin SQL</button>
           </div>
           <pre id="supabase-sql-code" class="overflow-x-auto text-[11px] leading-relaxed text-emerald-300">CREATE TABLE IF NOT EXISTS public.jkr_project_logs (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at TIMESTAMPTZ DEFAULT now(),
-  project_ref TEXT NOT NULL,
   project_name TEXT NOT NULL,
-  facility_type TEXT,
-  contract_route TEXT,
+  project_ref TEXT,
+  engineer_name TEXT,
+  contract_mode TEXT,
   operation_mode TEXT,
   total_tcl_kw NUMERIC,
-  total_md_kw NUMERIC,
   total_md_kva NUMERIC,
-  incomer_spec TEXT,
-  genset_kva NUMERIC,
-  avg_lpd NUMERIC,
-  max_vd_pct NUMERIC,
-  imbalance_pct NUMERIC,
-  solar_kwp NUMERIC,
-  audit_status TEXT,
-  prepared_by TEXT,
+  voltage_drop_pct NUMERIC,
+  phase_imbalance_pct NUMERIC,
+  compliance_status TEXT,
   excel_file_name TEXT,
-  excel_file_path TEXT,
-  project_snapshot JSONB
+  excel_file_url TEXT,
+  payload_json JSONB
 );
 
 ALTER TABLE public.jkr_project_logs ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow public all" ON public.jkr_project_logs FOR ALL USING (true) WITH CHECK (true);
 
-INSERT INTO storage.buckets (id, name, public) VALUES ('jkr-project-files', 'jkr-project-files', true) ON CONFLICT DO NOTHING;
-CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id = 'jkr-project-files') WITH CHECK (bucket_id = 'jkr-project-files');</pre>
+CREATE POLICY "Allow public access jkr_project_logs"
+ON public.jkr_project_logs FOR ALL
+USING (true) WITH CHECK (true);
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('jkr-project-files', 'jkr-project-files', true)
+ON CONFLICT (id) DO NOTHING;
+
+CREATE POLICY "Allow public storage access"
+ON storage.objects FOR ALL
+USING (bucket_id = 'jkr-project-files')
+WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 text-xs items-end">
           <div class="lg:col-span-5">
             <label class="block font-semibold text-slate-700 mb-1">Supabase Project URL</label>
-            <input type="url" id="sb-url-input" placeholder="https://xxxxxxxxxxxx.supabase.co" class="eng-input font-mono" />
+            <input type="url" id="sb-url-input" value="https://obpfjdsshqrjuvdekozj.supabase.co" class="eng-input font-mono" />
           </div>
           <div class="lg:col-span-5">
             <label class="block font-semibold text-slate-700 mb-1">Supabase Anon / Public Key</label>
-            <input type="password" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="eng-input font-mono" />
+            <input type="password" id="sb-key-input" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9icGZqZHNzaHFyanV2ZGVrb3pqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNjY3MTUsImV4cCI6MjExMDc0MjcxNX0.k3B_nv-TE94MmA_aH9b_n_OHUSEJgMNWksVzEo3Xz30" class="eng-input font-mono" />
           </div>
           <div class="lg:col-span-2">
             <button onclick="connectSupabase(true)" class="w-full py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow transition">
-              Uji & Sambung Supabase
+              Uji & Muat Semula Log
             </button>
           </div>
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
-          <label class="inline-flex items-center gap-2.5 cursor-pointer">
-            <input type="checkbox" id="sb-autolog-toggle" checked onchange="saveSupabasePrefs()" class="w-4 h-4 rounded text-indigo-600" />
-            <span class="font-semibold text-slate-800">Auto-simpan ke Log Projek Supabase setiap kali fail Excel (.xlsx) dimuat naik</span>
-          </label>
+          <div class="space-y-1">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" id="sb-autolog-toggle" checked onchange="saveSupabasePrefs()" class="w-4 h-4 rounded text-indigo-600" />
+              <span class="font-semibold text-slate-800">Auto-simpan ke Log Projek Supabase setiap kali fail Excel (.xlsx) dimuat naik</span>
+            </label>
+            <div class="text-[11px] text-slate-500" id="tab8-attached-file-note">
+              Fail Excel dilampirkan: <span class="font-mono font-semibold text-slate-700">Tiada fail .xlsx dimuat naik (Hanya rekod JSON disimpan)</span>
+            </div>
+          </div>
 
           <div class="flex items-center gap-2">
             <button onclick="fetchProjectLogs()" class="px-3 py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold">
-              ↻ Muat Semula Senarai Log
+              ↻ Muat Semula Jadual
             </button>
-            <button onclick="saveToSupabaseLog(false)" class="px-3 py-1.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold shadow-sm">
-              + Simpan Projek Semasa ke Log
+            <button onclick="saveToSupabaseLog(false)" class="px-3.5 py-1.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold shadow-sm">
+              + Simpan Projek Semasa ke Supabase
             </button>
           </div>
         </div>
@@ -1219,8 +1235,8 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">8.2 Papan Pemuka Sejarah & Log Projek (Supabase / Lokal)</h2>
-            <p class="text-xs text-slate-500">Klik <strong>Buka Semula Projek</strong> untuk memuatkan semula semua data bilik, mekanikal, kabel & SLD ke dalam aplikasi.</p>
+            <h2 class="text-base font-bold text-slate-900">8.2 Papan Pemuka Sejarah & Log Projek (Supabase Cloud)</h2>
+            <p class="text-xs text-slate-500">Klik <strong>Buka Semula Projek</strong> untuk memulihkan keseluruhan data bilik, mekanikal, kabel & SLD ke dalam ruang kerja aktif.</p>
           </div>
           <div class="w-full sm:w-72">
             <input type="text" id="log-search-input" placeholder="Cari nama projek, no. rujukan, jurutera..." class="eng-input" oninput="renderProjectLogsTable()" />
@@ -1228,16 +1244,16 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-lg">
-          <table class="min-w-[1150px] w-full text-xs text-left border-collapse tabular-nums">
+          <table class="min-w-[1220px] w-full text-xs text-left border-collapse tabular-nums">
             <thead class="bg-slate-900 text-white uppercase text-[10px] tracking-wider">
               <tr>
                 <th class="p-2.5 border-r border-slate-700 w-36">Tarikh & Masa</th>
-                <th class="p-2.5 border-r border-slate-700 w-36">No. Rujukan</th>
-                <th class="p-2.5 border-r border-slate-700 min-w-[200px]">Nama Projek & Laluan</th>
-                <th class="p-2.5 border-r border-slate-700 w-28 text-right">MD (kW / kVA)</th>
-                <th class="p-2.5 border-r border-slate-700 w-32">Incomer & Genset</th>
-                <th class="p-2.5 border-r border-slate-700 w-24 text-center">Status Audit</th>
-                <th class="p-2.5 border-r border-slate-700 w-40">Fail Excel (.xlsx)</th>
+                <th class="p-2.5 border-r border-slate-700 min-w-[210px]">Nama Projek & No. Rujukan</th>
+                <th class="p-2.5 border-r border-slate-700 w-44">Jurutera & Mod</th>
+                <th class="p-2.5 border-r border-slate-700 w-32 text-right">TCL (kW) / MD (kVA)</th>
+                <th class="p-2.5 border-r border-slate-700 w-28 text-center">VD % / Imb %</th>
+                <th class="p-2.5 border-r border-slate-700 w-28 text-center">Status Audit</th>
+                <th class="p-2.5 border-r border-slate-700 w-44">Fail Excel (.xlsx)</th>
                 <th class="p-2.5 text-center w-52">Tindakan</th>
               </tr>
             </thead>
@@ -1287,16 +1303,16 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
   <!-- ======================================================================= -->
   <script>
     // =========================================================================
-    // 0. SUPABASE DEFAULT CREDENTIALS (Optional hardcode for GitHub Pages)
+    // 0. PRE-CONFIGURED SUPABASE CREDENTIALS (Project: obpfjdsshqrjuvdekozj)
     // =========================================================================
-    const DEFAULT_SUPABASE_URL = '';
-    const DEFAULT_SUPABASE_ANON_KEY = '';
+    const DEFAULT_SUPABASE_URL = 'https://obpfjdsshqrjuvdekozj.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9icGZqZHNzaHFyanV2ZGVrb3pqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNjY3MTUsImV4cCI6MjExMDc0MjcxNX0.k3B_nv-TE94MmA_aH9b_n_OHUSEJgMNWksVzEo3Xz30';
     const SUPABASE_TABLE = 'jkr_project_logs';
     const SUPABASE_BUCKET = 'jkr-project-files';
 
     let supabaseClient = null;
     let isSupabaseConnected = false;
-    let uploadedExcelFile = null; // Stores raw File object from <input type="file">
+    let uploadedExcelFile = null; // Tracks uploaded File object in memory
     let projectLogsList = [];
     let pendingDeleteLogId = null;
 
@@ -3264,6 +3280,11 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
       pill.textContent = `📄 ${file.name}`;
       pill.classList.remove('hidden');
 
+      const tab8Note = document.getElementById('tab8-attached-file-note');
+      if (tab8Note) {
+        tab8Note.innerHTML = `Fail Excel dilampirkan (Sedia untuk Storage): <span class="font-mono font-bold text-emerald-700">${file.name}</span>`;
+      }
+
       const reader = new FileReader();
       reader.onload = async function(e) {
         try {
@@ -3350,13 +3371,32 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
     // =========================================================================
     // 10. SUPABASE CLOUD LOGGING & STORAGE BUCKET INTEGRATION
     // =========================================================================
-    function initSupabaseFromStorage() {
-      const savedUrl = localStorage.getItem('jkr_supabase_url') || DEFAULT_SUPABASE_URL;
-      const savedKey = localStorage.getItem('jkr_supabase_key') || DEFAULT_SUPABASE_ANON_KEY;
-      const autoLogPref = localStorage.getItem('jkr_supabase_autolog');
+    const memoryStorageFallback = {};
 
-      if (savedUrl) document.getElementById('sb-url-input').value = savedUrl;
-      if (savedKey) document.getElementById('sb-key-input').value = savedKey;
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key) ? memoryStorageFallback[key] : null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      memoryStorageFallback[key] = value;
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (e) {
+        // Sandboxed iframe fallback (memoryStorageFallback)
+      }
+    }
+
+    function initSupabaseFromStorage() {
+      const savedUrl = safeStorageGet('jkr_supabase_url') || DEFAULT_SUPABASE_URL;
+      const savedKey = safeStorageGet('jkr_supabase_key') || DEFAULT_SUPABASE_KEY;
+      const autoLogPref = safeStorageGet('jkr_supabase_autolog');
+
+      document.getElementById('sb-url-input').value = savedUrl;
+      document.getElementById('sb-key-input').value = savedKey;
       if (autoLogPref !== null) {
         document.getElementById('sb-autolog-toggle').checked = (autoLogPref === 'true');
       }
@@ -3364,7 +3404,7 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
       if (savedUrl && savedKey) {
         connectSupabase(false);
       } else {
-        updateCloudBadge('local', 'Awan: Mod Lokal');
+        updateCloudBadge('local', 'Supabase: Mod Lokal');
         loadLocalFallbackLogs();
       }
     }
@@ -3373,38 +3413,50 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
       const url = document.getElementById('sb-url-input').value.trim();
       const key = document.getElementById('sb-key-input').value.trim();
       const autoLog = document.getElementById('sb-autolog-toggle').checked;
-      localStorage.setItem('jkr_supabase_url', url);
-      localStorage.setItem('jkr_supabase_key', key);
-      localStorage.setItem('jkr_supabase_autolog', String(autoLog));
+      safeStorageSet('jkr_supabase_url', url);
+      safeStorageSet('jkr_supabase_key', key);
+      safeStorageSet('jkr_supabase_autolog', String(autoLog));
     }
 
     function updateCloudBadge(status, label) {
       const badge = document.getElementById('cloud-status-badge');
       const dot = document.getElementById('cloud-status-dot');
       const txt = document.getElementById('cloud-status-text');
+      const tab8Badge = document.getElementById('tab8-conn-badge');
       txt.textContent = label;
 
       if (status === 'connected') {
-        badge.className = 'cursor-pointer px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-950 text-emerald-300 border border-emerald-600 transition flex items-center gap-1.5';
+        badge.className = 'cursor-pointer px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500 transition flex items-center gap-1.5';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        if (tab8Badge) {
+          tab8Badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+          tab8Badge.textContent = `● ${label}`;
+        }
       } else if (status === 'syncing') {
-        badge.className = 'cursor-pointer px-2 py-0.5 text-[10px] font-bold rounded bg-indigo-950 text-indigo-300 border border-indigo-500 transition flex items-center gap-1.5';
+        badge.className = 'cursor-pointer px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-950 text-indigo-300 border border-indigo-500 transition flex items-center gap-1.5';
         dot.className = 'w-2 h-2 rounded-full bg-indigo-400 animate-ping';
+      } else if (status === 'error') {
+        badge.className = 'cursor-pointer px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-950 text-rose-300 border border-rose-500 transition flex items-center gap-1.5';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        if (tab8Badge) {
+          tab8Badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300';
+          tab8Badge.textContent = `● ${label}`;
+        }
       } else {
-        badge.className = 'cursor-pointer px-2 py-0.5 text-[10px] font-bold rounded bg-slate-800 text-slate-300 border border-slate-600 hover:border-yellow-400 transition flex items-center gap-1.5';
+        badge.className = 'cursor-pointer px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-800 text-slate-300 border border-slate-600 hover:border-yellow-400 transition flex items-center gap-1.5';
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
       }
     }
 
     async function connectSupabase(showFeedback = true) {
       saveSupabasePrefs();
-      const url = document.getElementById('sb-url-input').value.trim();
-      const key = document.getElementById('sb-key-input').value.trim();
+      const url = document.getElementById('sb-url-input').value.trim() || DEFAULT_SUPABASE_URL;
+      const key = document.getElementById('sb-key-input').value.trim() || DEFAULT_SUPABASE_KEY;
 
       if (!url || !key) {
         isSupabaseConnected = false;
         supabaseClient = null;
-        updateCloudBadge('local', 'Awan: Mod Lokal');
+        updateCloudBadge('local', 'Supabase: Mod Lokal');
         if (showFeedback) showToast('Sila masukkan Supabase Project URL dan Anon Key.', 'warning');
         return;
       }
@@ -3414,25 +3466,45 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
           if (showFeedback) showToast('SDK Supabase belum selesai dimuatkan.', 'warning');
           return;
         }
-        updateCloudBadge('syncing', 'Menyambung...');
-        supabaseClient = window.supabase.createClient(url, key);
+        updateCloudBadge('syncing', 'Supabase: Menyambung...');
+        supabaseClient = window.supabase.createClient(url, key, {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+          }
+        });
 
-        // Test connection by querying jkr_project_logs
+        // Verify connection by querying public.jkr_project_logs
         const { error } = await supabaseClient.from(SUPABASE_TABLE).select('id').limit(1);
         if (error) {
           throw error;
         }
 
+        const refMatch = url.match(/https:\/\/([a-z0-9-]+)\.supabase\.co/i);
+        const projectRefSlug = refMatch ? refMatch[1] : 'Cloud';
+
         isSupabaseConnected = true;
-        updateCloudBadge('connected', 'Awan: Disambung (Supabase)');
-        if (showFeedback) showToast('Berjaya disambung ke Supabase Cloud!', 'success');
+        updateCloudBadge('connected', `Supabase: Bersambung • ${projectRefSlug}`);
+        if (showFeedback) showToast(`Berjaya disambung ke Supabase (${projectRefSlug})!`, 'success');
         await fetchProjectLogs();
       } catch (err) {
         console.error('Supabase connection error:', err);
         isSupabaseConnected = false;
-        updateCloudBadge('local', 'Awan: Ralat Sambungan');
+        const msg = err.message || '';
+        const missingTable = msg.includes('does not exist') || msg.includes('schema cache') || err.code === '42P01';
+        updateCloudBadge('error', missingTable ? 'Supabase: Perlu Jalankan SQL' : 'Supabase: Ralat Sambungan');
+        if (missingTable) {
+          const sqlGuide = document.getElementById('supabase-sql-guide');
+          if (sqlGuide) sqlGuide.classList.remove('hidden');
+        }
         if (showFeedback) {
-          showToast(`Gagal sambung Supabase: ${err.message || 'Semak URL/Key & jadual SQL'}`, 'error');
+          showToast(
+            missingTable
+              ? 'Jadual jkr_project_logs belum wujud. Sila salin & Run skrip SQL di Tab 8.'
+              : `Gagal sambung Supabase: ${msg || 'Semak URL/Key'}`,
+            'error'
+          );
         }
         loadLocalFallbackLogs();
       }
@@ -3441,10 +3513,9 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
     async function saveToSupabaseLog(isAutoTriggered = false) {
       const auditBadgeText = document.getElementById('kpi-audit-badge').textContent;
       const timestamp = new Date().toISOString();
-      const safeRef = (appState.meta.ref || 'PROJ').replace(/[^a-zA-Z0-9_-]/g, '_');
 
-      let fileName = uploadedExcelFile ? uploadedExcelFile.name : `${safeRef}_Snapshot.xlsx`;
-      let filePath = '';
+      let excelFileName = uploadedExcelFile ? uploadedExcelFile.name : null;
+      let excelFileUrl = null;
 
       // Clean snapshot of appState (without transient _calc properties)
       const cleanSnapshot = JSON.parse(JSON.stringify(appState));
@@ -3453,90 +3524,83 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
       cleanSnapshot.cables.forEach(c => delete c._calc);
 
       const logPayload = {
-        project_ref: appState.meta.ref || 'TIADA-RUJUKAN',
         project_name: appState.meta.name || 'Projek Tanpa Nama',
-        facility_type: appState.meta.facility,
-        contract_route: appState.meta.contract,
+        project_ref: appState.meta.ref || 'TIADA-RUJUKAN',
+        engineer_name: appState.meta.preparedBy || 'Jurutera Elektrik',
+        contract_mode: appState.meta.contract,
         operation_mode: appState.operationMode,
         total_tcl_kw: Number(calcSummary.totalTclKw.toFixed(2)),
-        total_md_kw: Number(calcSummary.totalMdKw.toFixed(2)),
         total_md_kva: Number(calcSummary.totalMdKva.toFixed(2)),
-        incomer_spec: calcSummary.incomerType,
-        genset_kva: calcSummary.gensetKva,
-        avg_lpd: Number(calcSummary.avgLpd.toFixed(2)),
-        max_vd_pct: Number(calcSummary.maxVdPct.toFixed(2)),
-        imbalance_pct: Number(calcSummary.imbalancePct.toFixed(1)),
-        solar_kwp: Number(calcSummary.pvRecommendedKwp.toFixed(1)),
-        audit_status: auditBadgeText,
-        prepared_by: appState.meta.preparedBy,
-        excel_file_name: fileName,
-        excel_file_path: '',
-        project_snapshot: cleanSnapshot
+        voltage_drop_pct: Number(calcSummary.maxVdPct.toFixed(2)),
+        phase_imbalance_pct: Number(calcSummary.imbalancePct.toFixed(1)),
+        compliance_status: auditBadgeText,
+        excel_file_name: excelFileName,
+        excel_file_url: excelFileUrl,
+        payload_json: cleanSnapshot
       };
 
       if (isSupabaseConnected && supabaseClient) {
         try {
-          updateCloudBadge('syncing', 'Menyimpan ke Awan...');
+          updateCloudBadge('syncing', 'Menyimpan ke Supabase...');
 
-          // 1. Upload raw Excel file (or auto-generated workbook blob) to Storage Bucket
-          let fileBlobToUpload = uploadedExcelFile;
-          if (!fileBlobToUpload && typeof XLSX !== 'undefined') {
-            const wb = buildExcelWorkbook();
-            const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-            fileBlobToUpload = new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-          }
-
-          if (fileBlobToUpload) {
-            const storageKey = `${safeRef}/${Date.now()}_${fileName}`;
+          // 1. Upload .xlsx file (if uploaded) to Supabase Storage bucket 'jkr-project-files'
+          if (uploadedExcelFile) {
+            const sanitizedFileName = uploadedExcelFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const storageKey = `${Date.now()}_${sanitizedFileName}`;
             const { data: uploadData, error: uploadErr } = await supabaseClient
               .storage
               .from(SUPABASE_BUCKET)
-              .upload(storageKey, fileBlobToUpload, { upsert: true });
+              .upload(storageKey, uploadedExcelFile, { upsert: true });
 
-            if (!uploadErr && uploadData) {
-              filePath = uploadData.path;
-              logPayload.excel_file_path = filePath;
-            } else if (uploadErr) {
+            if (uploadErr) {
               console.warn('Storage upload warning:', uploadErr.message);
+              showToast(`Amaran Storan Fail: ${uploadErr.message}`, 'warning');
+            } else if (uploadData) {
+              const { data: publicUrlObj } = supabaseClient
+                .storage
+                .from(SUPABASE_BUCKET)
+                .getPublicUrl(uploadData.path);
+              excelFileUrl = publicUrlObj?.publicUrl || null;
+              logPayload.excel_file_url = excelFileUrl;
             }
           }
 
-          // 2. Insert record into PostgreSQL table jkr_project_logs
+          // 2. Insert record into PostgreSQL table public.jkr_project_logs
           const { error: dbErr } = await supabaseClient
             .from(SUPABASE_TABLE)
             .insert([logPayload]);
 
           if (dbErr) throw dbErr;
 
-          updateCloudBadge('connected', 'Awan: Disambung (Supabase)');
+          updateCloudBadge('connected', 'Supabase: Bersambung • obpfjdsshqrjuvdekozj');
           showToast(isAutoTriggered
-            ? `Auto-Log: Fail "${fileName}" & rekod pengiraan disimpan ke Supabase!`
-            : 'Rekod projek & fail berjaya disimpan ke Log Projek Supabase!', 'success');
+            ? `Auto-Log: Fail "${excelFileName}" & rekod pengiraan disimpan ke Supabase!`
+            : 'Rekod projek & pengiraan berjaya disimpan ke Supabase!', 'success');
 
+          // 3. Refresh Project Log table immediately
           await fetchProjectLogs();
         } catch (err) {
           console.error('Supabase save error:', err);
-          updateCloudBadge('connected', 'Awan: Disambung (Supabase)');
+          updateCloudBadge('connected', 'Supabase: Bersambung • obpfjdsshqrjuvdekozj');
           showToast(`Ralat simpan ke Supabase: ${err.message}. Disimpan ke log lokal.`, 'warning');
           saveLocalFallbackLog({ id: `local_${Date.now()}`, created_at: timestamp, ...logPayload });
         }
       } else {
-        // Save to Local Browser Log if Supabase is not configured yet
         saveLocalFallbackLog({ id: `local_${Date.now()}`, created_at: timestamp, ...logPayload });
-        showToast('Supabase belum disambung — Rekod disimpan ke Log Lokal pelayar.', 'info');
+        showToast('Mod Lokal — Rekod disimpan dalam memori sesi.', 'info');
       }
     }
 
     function saveLocalFallbackLog(entry) {
-      const existing = JSON.parse(localStorage.getItem('jkr_local_project_logs') || '[]');
+      const existing = JSON.parse(safeStorageGet('jkr_local_project_logs') || '[]');
       existing.unshift(entry);
-      localStorage.setItem('jkr_local_project_logs', JSON.stringify(existing.slice(0, 50)));
+      safeStorageSet('jkr_local_project_logs', JSON.stringify(existing.slice(0, 50)));
       projectLogsList = existing;
       renderProjectLogsTable();
     }
 
     function loadLocalFallbackLogs() {
-      projectLogsList = JSON.parse(localStorage.getItem('jkr_local_project_logs') || '[]');
+      projectLogsList = JSON.parse(safeStorageGet('jkr_local_project_logs') || '[]');
       renderProjectLogsTable();
     }
 
@@ -3571,7 +3635,7 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
         return (
           (item.project_name || '').toLowerCase().includes(query) ||
           (item.project_ref || '').toLowerCase().includes(query) ||
-          (item.prepared_by || '').toLowerCase().includes(query) ||
+          (item.engineer_name || '').toLowerCase().includes(query) ||
           (item.excel_file_name || '').toLowerCase().includes(query)
         );
       });
@@ -3580,55 +3644,70 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
         tbody.innerHTML = `
           <tr>
             <td colspan="8" class="p-8 text-center text-slate-500">
-              Tiada rekod log projek ditemui. Klik <strong>"Simpan Log Supabase"</strong> pada bar atas atau muat naik fail Excel <code>.xlsx</code> untuk mula merekod.
+              Tiada rekod log projek ditemui dalam <code>public.jkr_project_logs</code>. Klik <strong>"Simpan ke Log Supabase"</strong> pada bar atas atau muat naik fail Excel <code>.xlsx</code> untuk mula merekod.
             </td>
           </tr>
         `;
         return;
       }
 
+      const modeLabels = {
+        mode1: 'Mod 1: Cadangan Dalaman',
+        mode2: 'Mod 2: Rekabentuk Terperinci',
+        mode3: 'Mod 3: Audit Perunding'
+      };
+
       tbody.innerHTML = filtered.map(log => {
         const dateStr = log.created_at ? new Date(log.created_at).toLocaleString('ms-MY', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
-        const isPass = (log.audit_status || '').includes('PATUH');
+        const isPass = (log.compliance_status || '').includes('PATUH');
         const isConfirmingDel = pendingDeleteLogId === log.id;
+        const vdVal = Number(log.voltage_drop_pct || 0);
+        const imbVal = Number(log.phase_imbalance_pct || 0);
 
         return `
           <tr class="hover:bg-slate-50">
             <td class="p-2.5 border-r text-slate-600 font-mono text-[11px]">${dateStr}</td>
-            <td class="p-2.5 border-r font-mono font-bold text-slate-800">${log.project_ref}</td>
             <td class="p-2.5 border-r">
               <div class="font-bold text-slate-900">${log.project_name}</div>
-              <div class="text-[11px] text-slate-500">
-                ${log.contract_route === 'dnb2025' ? 'Reka & Bina (2025)' : 'Konvensional (2026)'} • ${log.prepared_by || 'Jurutera Elektrik'}
+              <div class="font-mono text-[11px] text-blue-900 font-semibold mt-0.5">${log.project_ref || '-'}</div>
+            </td>
+            <td class="p-2.5 border-r">
+              <div class="font-medium text-slate-800 truncate max-w-[170px]" title="${log.engineer_name || ''}">${log.engineer_name || 'Jurutera Elektrik'}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">
+                ${modeLabels[log.operation_mode] || log.operation_mode || 'Mod 1'} • ${log.contract_mode === 'dnb2025' ? 'D&B 2025' : 'Konv. 2026'}
               </div>
             </td>
             <td class="p-2.5 border-r text-right">
-              <div class="font-extrabold text-blue-900">${fmt(log.total_md_kw)} kW</div>
-              <div class="text-[11px] text-slate-500">${fmt(log.total_md_kva)} kVA</div>
+              <div class="font-extrabold text-slate-900">${fmt(log.total_tcl_kw)} kW</div>
+              <div class="text-[11px] font-bold text-blue-900">${fmt(log.total_md_kva)} kVA</div>
             </td>
-            <td class="p-2.5 border-r">
-              <div class="font-bold text-slate-800">${log.incomer_spec || '-'}</div>
-              <div class="text-[11px] text-amber-800 font-semibold">Genset: ${log.genset_kva || 0} kVA</div>
+            <td class="p-2.5 border-r text-center font-mono text-[11px]">
+              <div class="${vdVal <= 3.5 ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold'}">VD: ${fmt(vdVal, 2)}%</div>
+              <div class="${imbVal <= 15.0 ? 'text-slate-600' : 'text-rose-700 font-bold'}">Imb: ${fmt(imbVal, 1)}%</div>
             </td>
             <td class="p-2.5 border-r text-center">
               <span class="px-2 py-0.5 text-[10px] font-bold rounded ${isPass ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
-                ${log.audit_status || 'DIREKOD'}
+                ${log.compliance_status || 'DIREKOD'}
               </span>
             </td>
             <td class="p-2.5 border-r">
-              <div class="font-mono text-[11px] text-slate-700 truncate max-w-[150px]" title="${log.excel_file_name || ''}">
-                ${log.excel_file_name || 'Snapshot.xlsx'}
-              </div>
-              <span class="text-[10px] ${log.excel_file_path ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">
-                ${log.excel_file_path ? '☁️ Storan Supabase' : '💾 Snapshot JSON'}
-              </span>
+              ${log.excel_file_url ? `
+                <a href="${log.excel_file_url}" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline truncate max-w-[165px]" title="Muat turun ${log.excel_file_name}">
+                  ⬇ ${log.excel_file_name || 'Muat Turun .XLSX'}
+                </a>
+                <div class="text-[10px] text-slate-400">☁️ Supabase Storage</div>
+              ` : `
+                <div class="font-mono text-[11px] text-slate-600 truncate max-w-[165px]">${log.excel_file_name || 'Tiada fail .xlsx'}</div>
+                <div class="text-[10px] text-slate-400">💾 Snapshot JSON Sahaja</div>
+              `}
             </td>
             <td class="p-2.5 text-center">
               <div class="flex flex-wrap items-center justify-center gap-1">
-                <button onclick="restoreLogSnapshot('${log.id}')" class="px-2 py-1 rounded bg-blue-900 hover:bg-blue-800 text-white text-[11px] font-bold" title="Muatkan semula ke semua tab">
-                  Buka Semula
+                <button onclick="restoreLogSnapshot('${log.id}')" class="px-2 py-1 rounded bg-blue-900 hover:bg-blue-800 text-white text-[11px] font-bold" title="Pulihkan snapshot projek ke ruang kerja">
+                  Buka Semula Projek
                 </button>
-                <button onclick="downloadLogExcel('${log.id}')" class="px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold" title="Muat turun fail Excel">
+                <button onclick="downloadLogExcel('${log.id}')" class="px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold" title="Eksport fail Excel">
                   .XLSX
                 </button>
                 ${isConfirmingDel ? `
@@ -3648,14 +3727,15 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
 
     function restoreLogSnapshot(logId) {
       const entry = projectLogsList.find(l => String(l.id) === String(logId));
-      if (!entry || !entry.project_snapshot) {
+      const snapshot = entry?.payload_json || entry?.project_snapshot;
+      if (!entry || !snapshot) {
         showToast('Snapshot projek tidak ditemui dalam rekod ini.', 'warning');
         return;
       }
-      appState = JSON.parse(JSON.stringify(entry.project_snapshot));
+      appState = JSON.parse(JSON.stringify(snapshot));
       syncInputsFromState();
       recalculateAll();
-      switchTab(2);
+      switchTab(1);
       showToast(`Projek "${entry.project_name}" berjaya dipulihkan ke semua tab!`, 'success');
     }
 
@@ -3663,33 +3743,21 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
       const entry = projectLogsList.find(l => String(l.id) === String(logId));
       if (!entry) return;
 
-      // Try downloading raw file from Supabase Storage if available
-      if (isSupabaseConnected && supabaseClient && entry.excel_file_path) {
-        try {
-          const { data, error } = await supabaseClient
-            .storage
-            .from(SUPABASE_BUCKET)
-            .download(entry.excel_file_path);
-
-          if (!error && data) {
-            const url = URL.createObjectURL(data);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = entry.excel_file_name || 'JKR_KKM_Projek.xlsx';
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast(`Memuat turun "${entry.excel_file_name}" dari Supabase Storage.`, 'success');
-            return;
-          }
-        } catch (err) {
-          console.warn('Storage download fallback to snapshot export:', err);
-        }
+      if (entry.excel_file_url) {
+        const a = document.createElement('a');
+        a.href = entry.excel_file_url;
+        a.download = entry.excel_file_name || 'JKR_KKM_Projek.xlsx';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.click();
+        showToast(`Memuat turun "${entry.excel_file_name || 'fail Excel'}" daripada Supabase Storage.`, 'success');
+        return;
       }
 
-      // Fallback: temporarily restore snapshot, export workbook, and restore current state
-      if (entry.project_snapshot) {
+      const snapshot = entry.payload_json || entry.project_snapshot;
+      if (snapshot) {
         const currentBackup = JSON.parse(JSON.stringify(appState));
-        appState = JSON.parse(JSON.stringify(entry.project_snapshot));
+        appState = JSON.parse(JSON.stringify(snapshot));
         recalculateAll();
         exportToExcel();
         appState = currentBackup;
@@ -3704,8 +3772,13 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
 
       if (isSupabaseConnected && supabaseClient && !String(logId).startsWith('local_')) {
         try {
-          if (entry && entry.excel_file_path) {
-            await supabaseClient.storage.from(SUPABASE_BUCKET).remove([entry.excel_file_path]);
+          if (entry && entry.excel_file_url) {
+            const marker = `/${SUPABASE_BUCKET}/`;
+            const idx = entry.excel_file_url.indexOf(marker);
+            if (idx !== -1) {
+              const storagePath = decodeURIComponent(entry.excel_file_url.substring(idx + marker.length));
+              await supabaseClient.storage.from(SUPABASE_BUCKET).remove([storagePath]);
+            }
           }
           const { error } = await supabaseClient.from(SUPABASE_TABLE).delete().eq('id', logId);
           if (error) throw error;
@@ -3717,9 +3790,14 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
         }
       }
 
-      const existing = JSON.parse(localStorage.getItem('jkr_local_project_logs') || '[]');
+      let existing = [];
+      try {
+        existing = JSON.parse(safeStorageGet('jkr_local_project_logs') || '[]');
+      } catch (e) {
+        existing = [];
+      const existing = JSON.parse(safeStorageGet('jkr_local_project_logs') || '[]');
       const updated = existing.filter(l => String(l.id) !== String(logId));
-      localStorage.setItem('jkr_local_project_logs', JSON.stringify(updated));
+      safeStorageSet('jkr_local_project_logs', JSON.stringify(updated));
       projectLogsList = updated;
       renderProjectLogsTable();
       showToast('Rekod log lokal telah dipadam.', 'info');
@@ -3731,13 +3809,17 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
 
     function copySupabaseSql() {
       const sqlText = document.getElementById('supabase-sql-code').textContent;
-      const textarea = document.createElement('textarea');
-      textarea.value = sqlText;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      showToast('Skrip SQL Supabase telah disalin ke papan keratan!', 'success');
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = sqlText;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('Skrip SQL Supabase telah disalin ke papan keratan!', 'success');
+      } catch (err) {
+        showToast('Sila tandakan dan salin teks SQL secara manual.', 'warning');
+      }
     }
 
     function syncInputsFromState() {
@@ -3765,11 +3847,15 @@ CREATE POLICY "Allow public storage" ON storage.objects FOR ALL USING (bucket_id
     // 11. INITIALIZATION ON WINDOW LOAD
     // =========================================================================
     window.onload = function() {
-      syncInputsFromState();
-      setOperationMode(appState.operationMode || 'mode1');
-      switchTab(1);
-      recalculateAll();
-      initSupabaseFromStorage();
+      try {
+        syncInputsFromState();
+        setOperationMode(appState.operationMode || 'mode1');
+        switchTab(1);
+        recalculateAll();
+        initSupabaseFromStorage();
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
     };
   </script>
 </body>
