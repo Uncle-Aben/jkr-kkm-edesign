@@ -1468,7 +1468,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         { id: 6, name: 'Domestic Water Pumps (Duty / Standby)', qty: 1, kwEach: 5.50, phase: '3P', supply: 'Essential', df: 1.00 },
         { id: 7, name: 'Mesin X-Ray 50 kW (3-Phase High Frequency)', qty: 1, kwEach: 50.00, phase: '3P', supply: 'Essential', df: 0.50 }
       ],
-      phaseMap: {}, // Stores user-selected R/Y/B per dynamic feeder key
+      phaseMap: {},
       sbSpare: 0.30,
       dbSpare: 0.20,
       cables: [
@@ -1822,7 +1822,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     function buildDynamicPhaseFeeders() {
-      // Aggregates real loads from Tab 2 (Rooms) & Tab 3 (Single-phase & balanced 3-phase feeders)
       const feeders = [];
       let normLightKw = 0, normSsoKw = 0, normFanKw = 0, essKw = 0, whKw = 0, upsKw = 0;
 
@@ -1847,7 +1846,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         feeders.push({ key: 'dbu_ups', label: 'DB-U: Soket Kecemasan UPS (Merah)', kw: Number(upsKw.toFixed(2)), defaultPhase: 'B' });
       }
 
-      // Single-phase mechanical items from Tab 3
       appState.mechanical.forEach(m => {
         if (m.phase === '1P') {
           const md = m.qty * m.kwEach * m.df;
@@ -1873,7 +1871,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     // 6. CORE ENGINEERING CALCULATION ENGINE
     // =========================================================================
     function recalculateAll() {
-      // Sync inputs into state
       appState.meta.facility = document.getElementById('proj-facility').value;
       appState.meta.method = document.getElementById('proj-method').value;
       appState.meta.contract = document.getElementById('proj-contract').value;
@@ -1971,7 +1968,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         const lightW = totalFittings * lum.watts;
         const lpd = area > 0 ? lightW / area : 0;
 
-        // Power points: SSO 250W (DF 0.5), WH 3000W (DF 0.6), ExF 100W (DF 1.0), CF 85W (DF 1.0)
         const ssoNormW = r.ssoNorm * 250;
         const ssoEssW = r.ssoEss * 250;
         const ssoUpsW = r.ssoUps * 250;
@@ -2051,7 +2047,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const incomerType = incomerRating >= 1000 ? `${incomerRating}A 4P ACB` : `${incomerRating}A 4P MCCB`;
       const selectedBusbar = selectBusbar(incomerRating);
 
-      // Genset Sizing (+30% spare)
       const totalEssentialMdKw = (essRoomPowerW / 1000) + (upsRoomPowerW / 1000) + mechEssMdKw + mechFireMdKw;
       const gensetKva = nextStandardGenset((totalEssentialMdKw / 0.85) * 1.30);
 
@@ -3350,7 +3345,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
               recalculateAll();
               showToast(`Berjaya mengimport ${importedRooms.length} bilik dari "${file.name}".`, 'success');
 
-              // Check Auto-Log toggle
               const autoLog = document.getElementById('sb-autolog-toggle').checked;
               if (autoLog) {
                 await saveToSupabaseLog(true);
@@ -3386,7 +3380,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       try {
         window.localStorage.setItem(key, value);
       } catch (e) {
-        // Sandboxed iframe fallback (memoryStorageFallback)
+        // Sandboxed iframe fallback
       }
     }
 
@@ -3475,7 +3469,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           }
         });
 
-        // Verify connection by querying public.jkr_project_logs
         const { error } = await supabaseClient.from(SUPABASE_TABLE).select('id').limit(1);
         if (error) {
           throw error;
@@ -3517,7 +3510,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       let excelFileName = uploadedExcelFile ? uploadedExcelFile.name : null;
       let excelFileUrl = null;
 
-      // Clean snapshot of appState (without transient _calc properties)
       const cleanSnapshot = JSON.parse(JSON.stringify(appState));
       cleanSnapshot.rooms.forEach(r => delete r._calc);
       cleanSnapshot.mechanical.forEach(m => delete m._calc);
@@ -3543,7 +3535,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         try {
           updateCloudBadge('syncing', 'Menyimpan ke Supabase...');
 
-          // 1. Upload .xlsx file (if uploaded) to Supabase Storage bucket 'jkr-project-files'
           if (uploadedExcelFile) {
             const sanitizedFileName = uploadedExcelFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
             const storageKey = `${Date.now()}_${sanitizedFileName}`;
@@ -3565,7 +3556,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
             }
           }
 
-          // 2. Insert record into PostgreSQL table public.jkr_project_logs
           const { error: dbErr } = await supabaseClient
             .from(SUPABASE_TABLE)
             .insert([logPayload]);
@@ -3577,7 +3567,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
             ? `Auto-Log: Fail "${excelFileName}" & rekod pengiraan disimpan ke Supabase!`
             : 'Rekod projek & pengiraan berjaya disimpan ke Supabase!', 'success');
 
-          // 3. Refresh Project Log table immediately
           await fetchProjectLogs();
         } catch (err) {
           console.error('Supabase save error:', err);
@@ -3592,7 +3581,12 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     function saveLocalFallbackLog(entry) {
-      const existing = JSON.parse(safeStorageGet('jkr_local_project_logs') || '[]');
+      let existing = [];
+      try {
+        existing = JSON.parse(safeStorageGet('jkr_local_project_logs') || '[]');
+      } catch (e) {
+        existing = [];
+      }
       existing.unshift(entry);
       safeStorageSet('jkr_local_project_logs', JSON.stringify(existing.slice(0, 50)));
       projectLogsList = existing;
@@ -3600,7 +3594,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     function loadLocalFallbackLogs() {
-      projectLogsList = JSON.parse(safeStorageGet('jkr_local_project_logs') || '[]');
+      try {
+        projectLogsList = JSON.parse(safeStorageGet('jkr_local_project_logs') || '[]');
+      } catch (e) {
+        projectLogsList = [];
+      }
       renderProjectLogsTable();
     }
 
@@ -3795,7 +3793,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         existing = JSON.parse(safeStorageGet('jkr_local_project_logs') || '[]');
       } catch (e) {
         existing = [];
-      const existing = JSON.parse(safeStorageGet('jkr_local_project_logs') || '[]');
+      }
       const updated = existing.filter(l => String(l.id) !== String(logId));
       safeStorageSet('jkr_local_project_logs', JSON.stringify(updated));
       projectLogsList = updated;
