@@ -105,7 +105,7 @@
     <!-- MODE BANNER -->
     <div id="modeBannerBox" class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <p id="modeDescriptionText" class="text-xs sm:text-sm font-medium text-sky-950">
-        <strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan, Kipas &amp; kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.
+        <strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan (Rule of Thumb), Kipas &amp; kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.
       </p>
       <span id="modeContractPill" class="text-xs font-bold px-2.5 py-1 rounded bg-sky-600 text-white">Konvensional (Pindaan 2026)</span>
     </div>
@@ -138,12 +138,12 @@
         <div id="kpiGensetSub" class="text-[11px] text-slate-500 mt-0.5">Essential: 0.00 kW +30%</div>
       </div>
       <div class="bg-white rounded-lg p-3 border border-slate-200 shadow-sm">
-        <div class="text-[10px] font-bold uppercase text-slate-500">LPD PURATA RUANG</div>
+        <div class="text-[10px] font-bold uppercase text-slate-500">LPD &amp; JUMLAH CAHAYA</div>
         <div class="flex items-center gap-1.5 mt-0.5">
           <span id="kpiLpd" class="text-lg font-extrabold text-slate-900">0.00 W/m²</span>
           <span id="kpiLpdBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">LULUS</span>
         </div>
-        <div id="kpiLpdSub" class="text-[11px] text-slate-500 mt-0.5">Had Konv.: ≤ 12.0 W/m²</div>
+        <div id="kpiLpdSub" class="text-[11px] text-slate-600 font-medium mt-0.5">Cahaya: 0 W (0 unit)</div>
       </div>
       <div class="bg-white rounded-lg p-3 border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
         <div class="text-[10px] font-bold uppercase text-slate-500">STATUS AUDIT 2026</div>
@@ -314,7 +314,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan (Room Index &amp; CoU), Exhaust Fan &amp; Schedule H</h2>
-          <p id="soaSubtitleHint" class="text-xs text-slate-500">Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong> dan pilih <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, dan <strong>Bilangan Lampu</strong> secara automatik, serta menyediakan input <strong>Exhaust Fan (61W)</strong> dan <strong>Kipas (80W)</strong>.</p>
+          <p id="soaSubtitleHint" class="text-xs text-slate-500">Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong> dan pilih <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, <strong>Lampu Auto</strong>, dan <strong>Exhaust Fan (Rule of Thumb: ⌈Luas/12m²⌉)</strong> secara automatik.</p>
         </div>
         <button onclick="addRoomRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ Tambah Ruang SOA</button>
       </div>
@@ -325,7 +325,8 @@
         <table class="w-full text-xs border-collapse">
           <thead>
             <tr class="bg-slate-900 text-white text-left">
-              <th class="p-2 rounded-tl-lg">Nama Ruang / Jabatan KKM</th>
+              <th class="p-2 text-center rounded-tl-lg w-10">Bil.</th>
+              <th class="p-2 min-w-[230px]">Nama Ruang / Jabatan KKM</th>
               <th class="p-2">Kategori Piawai (MS 1525)</th>
               <th class="p-2 text-right">L (m)</th>
               <th class="p-2 text-right">W (m)</th>
@@ -337,7 +338,7 @@
               <th class="p-2">Jenis Luminair (LED / Fluorescent)</th>
               <th class="p-2 text-right">Lampu Auto</th>
               <th id="thDrawnLamps" class="p-2 text-right hidden bg-amber-900 text-amber-200">Lampu Lukisan</th>
-              <th class="p-2 text-right bg-slate-800 text-cyan-200" title="Exhaust Fan Dinding / Siling (61W/unit)">Exhaust Fan</th>
+              <th class="p-2 text-right bg-slate-800 text-cyan-200" title="Auto Rule of Thumb: ⌈Luas/12m²⌉ untuk tandas/stor/utiliti (61W/unit)">Exhaust Fan</th>
               <th class="p-2 text-right bg-slate-800 text-cyan-200" title="Ceiling Fan / Wall Fan (80W/unit)">Kipas</th>
               <th class="p-2 text-right">13A SSO</th>
               <th class="p-2 text-right">15A / Iso</th>
@@ -347,11 +348,12 @@
             </tr>
           </thead>
           <tbody id="soaTableBody" class="divide-y divide-slate-200"></tbody>
+          <tfoot id="soaTableFooter" class="bg-slate-100 border-t-2 border-slate-300 font-bold text-slate-900"></tfoot>
         </table>
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] text-slate-600 flex flex-wrap justify-between gap-2">
-        <div><strong>Formula Lumen Method &amp; Beban Ruang:</strong> <code>N = (Lux × Luas) / (Lumen × CoU × MF)</code> • <code>k = (L × W) / (Hm × (L + W))</code> • <code>Exhaust Fan = 61W/unit</code> • <code>Kipas = 80W/unit</code></div>
+        <div><strong>Formula Lumen &amp; Exhaust Fan:</strong> <code>N = (Lux × Luas) / (Lumen × CoU × MF)</code> • <code>Exhaust Fan Auto = ⌈Luas / 12m²⌉ (61W/unit, 10–15 ACH)</code> • <code>Kipas = 80W/unit</code></div>
         <div><strong>Jadual CoU Fotometrik:</strong> Pantulan Piawai 70% Siling / 50% Dinding / 20% Lantai (Interpolasi CIBSE) • MF = 0.80 (Klinikal) / 0.70 (M&amp;E)</div>
       </div>
     </div>
@@ -370,7 +372,8 @@
         <table class="w-full text-xs border-collapse">
           <thead>
             <tr class="bg-slate-900 text-white text-left">
-              <th class="p-2.5 rounded-tl-lg">Peralatan Mekanikal / Perubatan</th>
+              <th class="p-2.5 text-center rounded-tl-lg w-10">Bil.</th>
+              <th class="p-2.5">Peralatan Mekanikal / Perubatan</th>
               <th class="p-2.5">Kategori Bekalan</th>
               <th class="p-2.5 text-right">Unit</th>
               <th class="p-2.5 text-right">Kadar (kW/Unit)</th>
@@ -422,7 +425,13 @@
     <!-- ==================== TAB 5: KABEL, SUSUT VOLTAN, PSCC & SOLAR PV ==================== -->
     <div id="tabPanel5" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
-        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">5.1 Kalkulator Saiz Kabel &amp; Susut Voltan (Had MS IEC 60364 ≤ 3.5%)</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+          <h2 class="text-base font-bold text-slate-900">5.1 Kalkulator Saiz Kabel &amp; Susut Voltan (Had MS IEC 60364 ≤ 3.5%)</h2>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded border border-blue-200 cursor-pointer">
+            <input type="checkbox" id="vdAutoCurrentCheck" checked onchange="recalculateAll()" class="rounded text-blue-600" />
+            <span>Auto-Ikut Arus Rekabentuk (Ib)</span>
+          </label>
+        </div>
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Arus Beban Litar (Ampere)</label>
@@ -446,8 +455,8 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Susut Voltan Litar Akhir (%)</label>
-            <input type="number" id="vdFinalPct" value="1.0" step="0.1" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+            <label class="block font-semibold text-slate-700 mb-1">Susut Voltan Litar Akhir (% — Piawai 0.5%)</label>
+            <input type="number" id="vdFinalPct" value="0.5" step="0.1" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
           </div>
         </div>
         <div id="vdResultBox" class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs space-y-1"></div>
@@ -625,7 +634,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
   <script>
     // ==================== SAFE MEMORY & AUTO-DRAFT STORAGE ====================
     const memStore = {};
-    const DRAFT_KEY = 'kkm_edesign_draft_v4';
+    const DRAFT_KEY = 'kkm_edesign_draft_v6';
     function safeGet(k, fallback) {
       try { return window.localStorage.getItem(k) || memStore[k] || fallback; } catch (e) { return memStore[k] || fallback; }
     }
@@ -634,14 +643,25 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       try { window.localStorage.setItem(k, v); } catch (e) {}
     }
 
-    // ==================== KKM ROOM LIGHTING & SOCKET STANDARDS (MS 1525) ====================
+    // ==================== KKM ROOM LIGHTING, EXHAUST FAN & SOCKET STANDARDS ====================
     const ROOM_STANDARDS = {
-      wad_icu: { label: 'Wad / ICU / Isolasi (300 Lux)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.25, defaultIso: 0, defaultEf: 0, defaultFan: 0 },
-      prosedur_ot: { label: 'Bilik Prosedur / Rawatan / OT (500 Lux)', lux: 500, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_40', mf: 0.80, ssoPerM2: 0.15, defaultIso: 2, defaultEf: 1, defaultFan: 0 },
-      klinik_pejabat: { label: 'Klinik / Kaunter / Farmasi (400 Lux)', lux: 400, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.12, defaultIso: 1, defaultEf: 0, defaultFan: 0 },
-      koridor_utiliti: { label: 'Koridor / Utiliti / Tandas / Stor (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_dl_18', mf: 0.80, ssoPerM2: 0.05, defaultIso: 0, defaultEf: 1, defaultFan: 0 },
-      me_server: { label: 'Bilik M&E / Server / HICT (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_t8_18', mf: 0.70, ssoPerM2: 0.15, defaultIso: 1, defaultEf: 1, defaultFan: 0 }
+      wad_icu: { label: 'Wad / ICU / Isolasi (300 Lux)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.25, defaultIso: 0, efMode: 'none', defaultFan: 0 },
+      prosedur_ot: { label: 'Bilik Prosedur / Rawatan / OT (500 Lux)', lux: 500, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_40', mf: 0.80, ssoPerM2: 0.15, defaultIso: 2, efMode: 'single', defaultFan: 0 },
+      klinik_pejabat: { label: 'Klinik / Kaunter / Farmasi (400 Lux)', lux: 400, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.12, defaultIso: 1, efMode: 'none', defaultFan: 0 },
+      koridor_utiliti: { label: 'Tandas / Utiliti / Sluice / Stor (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_dl_18', mf: 0.80, ssoPerM2: 0.05, defaultIso: 0, efMode: 'per12m2', defaultFan: 0 },
+      me_server: { label: 'Bilik M&E / Server / HICT (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_t8_18', mf: 0.70, ssoPerM2: 0.15, defaultIso: 1, efMode: 'single', defaultFan: 0 }
     };
+
+    function calcAutoExhaustFan(area, category) {
+      const std = ROOM_STANDARDS[category] || ROOM_STANDARDS.wad_icu;
+      if (std.efMode === 'per12m2') {
+        return Math.max(1, Math.ceil((area || 1) / 12.0));
+      }
+      if (std.efMode === 'single') {
+        return 1;
+      }
+      return 0;
+    }
 
     // ==================== LUMINAIRE LIBRARY (LED & LEGACY FLUORESCENT WITH BALLAST) ====================
     const LUMINAIRE_LIBRARY = {
@@ -704,7 +724,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       return Math.max(2, Math.round(area * std.ssoPerM2));
     }
 
-    function buildRoomObj(name, category, L, W, H, refPlane, lumKey, sso13, sso15, exhaustFan = 0, ceilingFan = 0, drawnOverride = null) {
+    function buildRoomObj(name, category, L, W, H, refPlane, lumKey, sso13, sso15, exhaustFan = null, ceilingFan = 0, drawnOverride = null) {
       const std = ROOM_STANDARDS[category] || ROOM_STANDARDS.wad_icu;
       const lum = LUMINAIRE_LIBRARY[lumKey] || LUMINAIRE_LIBRARY[std.defaultLuminaire];
       const area = Number((L * W).toFixed(2));
@@ -712,6 +732,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const cou = getAutoCoU(k);
       const mf = std.mf;
       const autoQty = calcLumenMethodLamps(std.lux, area, lum.lumen, cou, mf);
+      const efQty = exhaustFan !== null ? exhaustFan : calcAutoExhaustFan(area, category);
       return {
         name,
         category,
@@ -728,7 +749,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         lumen: lum.lumen,
         ledQty: autoQty,
         drawnQty: drawnOverride !== null ? drawnOverride : autoQty,
-        exhaustFan,
+        exhaustFan: efQty,
         ceilingFan,
         sso13,
         sso15
@@ -795,6 +816,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
             pdaAcArea: document.getElementById('pdaAcArea').value,
             pdaNonAcArea: document.getElementById('pdaNonAcArea').value,
             pdaStaff: document.getElementById('pdaStaff').value,
+            vdAutoCurrentCheck: document.getElementById('vdAutoCurrentCheck').checked,
             vdCurrent: document.getElementById('vdCurrent').value,
             vdLength: document.getElementById('vdLength').value,
             vdCableSize: document.getElementById('vdCableSize').value,
@@ -814,6 +836,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       if (!confirm('Padam draf auto-simpan daripada pelayar dan pulihkan borang kepada tetapan bersih?')) return;
       try {
         window.localStorage.removeItem(DRAFT_KEY);
+        window.localStorage.removeItem('kkm_edesign_draft_v5');
+        window.localStorage.removeItem('kkm_edesign_draft_v4');
         window.localStorage.removeItem('kkm_edesign_draft_v3');
         window.localStorage.removeItem('kkm_edesign_draft_v2');
       } catch (e) {}
@@ -835,10 +859,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('pdaAcArea').value = 200;
       document.getElementById('pdaNonAcArea').value = 50;
       document.getElementById('pdaStaff').value = 20;
+      document.getElementById('vdAutoCurrentCheck').checked = true;
       document.getElementById('vdCurrent').value = 60;
       document.getElementById('vdLength').value = 50;
       document.getElementById('vdCableSize').value = '1.15';
-      document.getElementById('vdFinalPct').value = 1.0;
+      document.getElementById('vdFinalPct').value = 0.5;
       document.getElementById('psccTxKva').value = '500';
       document.getElementById('roofArea').value = 250;
 
@@ -881,7 +906,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           lumen: lum.lumen,
           ledQty: autoQty,
           drawnQty: r.drawnQty !== undefined ? r.drawnQty : autoQty,
-          exhaustFan: Number(r.exhaustFan) || 0,
+          exhaustFan: r.exhaustFan !== undefined ? Number(r.exhaustFan) : calcAutoExhaustFan(L * W, cat),
           ceilingFan: Number(r.ceilingFan) || 0,
           sso13: Number(r.sso13) || 4,
           sso15: Number(r.sso15) || 0
@@ -923,10 +948,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('pdaAcArea').value = 200;
       document.getElementById('pdaNonAcArea').value = 50;
       document.getElementById('pdaStaff').value = 20;
+      document.getElementById('vdAutoCurrentCheck').checked = true;
       document.getElementById('vdCurrent').value = 60;
       document.getElementById('vdLength').value = 50;
       document.getElementById('vdCableSize').value = '1.15';
-      document.getElementById('vdFinalPct').value = 1.0;
+      document.getElementById('vdFinalPct').value = 0.5;
       document.getElementById('roofArea').value = 250;
 
       appState = getDefaultState();
@@ -958,7 +984,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
       const bannerBox = document.getElementById('modeBannerBox');
       const descMap = {
-        1: '<strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan, Kipas &amp; kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.',
+        1: '<strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan (Rule of Thumb), Kipas &amp; kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.',
         2: '<strong class="text-sky-800">MOD 2 — REKABENTUK TERPERINCI (BPK KKM):</strong> Pengiraan kejuruteraan terperinci untuk Lukisan Tender, Jadual Kadar Harga (BQ) dan kelulusan TNB / SEB.',
         3: '<strong class="text-amber-900">MOD 3 — SEMAKAN LUKISAN PERUNDING (AUDIT DRAWING):</strong> Membandingkan kiraan piawai KKM dengan bilangan lampu/beban sebenar daripada lukisan yang dikemukakan oleh Perunding.'
       };
@@ -993,7 +1019,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       }
     }
 
-    // ==================== ROOM DIMENSION, CoU & LUMINAIRE HANDLERS ====================
+    // ==================== ROOM DIMENSION, CoU, EXHAUST FAN & LUMINAIRE HANDLERS ====================
     function recalcRoomPhysics(r, updateDefaults = false) {
       const std = ROOM_STANDARDS[r.category] || ROOM_STANDARDS.wad_icu;
       const lum = LUMINAIRE_LIBRARY[r.luminaireKey] || LUMINAIRE_LIBRARY[std.defaultLuminaire];
@@ -1011,7 +1037,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       if (updateDefaults) {
         r.sso13 = calcAutoSso(r.area, r.category);
         r.sso15 = std.defaultIso;
-        r.exhaustFan = std.defaultEf;
+        r.exhaustFan = calcAutoExhaustFan(r.area, r.category);
         r.ceilingFan = std.defaultFan;
       }
     }
@@ -1114,7 +1140,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
       // Tab 2 SOA, Lighting, Exhaust Fan (61W) & Ceiling/Wall Fan (80W)
       const isAuditMode = appState.operationMode === 3;
-      let totalRoomArea = 0, totalLightKw = 0, totalRoomTclKw = 0, total13A = 0, total15A = 0, hasFluorescent = false;
+      let totalRoomArea = 0, totalLightKw = 0, totalLampUnits = 0, totalEfUnits = 0, totalFanUnits = 0, totalRoomTclKw = 0, total13A = 0, total15A = 0, hasFluorescent = false;
       appState.rooms.forEach(r => {
         const lum = LUMINAIRE_LIBRARY[r.luminaireKey] || LUMINAIRE_LIBRARY.led_panel_36;
         if (lum.type === 'Fluorescent') hasFluorescent = true;
@@ -1122,10 +1148,15 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         r.ledQty = calcLumenMethodLamps(r.lux, r.area, lum.lumen, r.cou, r.mf);
         const activeLampCount = isAuditMode ? (r.drawnQty ?? r.ledQty) : r.ledQty;
         const lightKw = (activeLampCount * lum.watt) / 1000;
-        const fanKw = ((Number(r.exhaustFan) || 0) * 0.061) + ((Number(r.ceilingFan) || 0) * 0.080);
+        const efUnits = Number(r.exhaustFan) || 0;
+        const cfUnits = Number(r.ceilingFan) || 0;
+        const fanKw = (efUnits * 0.061) + (cfUnits * 0.080);
         const ssoKw = ((Number(r.sso13) || 0) * 0.25) + ((Number(r.sso15) || 0) * 1.5);
         totalRoomArea += r.area;
         totalLightKw += lightKw;
+        totalLampUnits += activeLampCount;
+        totalEfUnits += efUnits;
+        totalFanUnits += cfUnits;
         totalRoomTclKw += (lightKw + fanKw + ssoKw);
         total13A += (Number(r.sso13) || 0);
         total15A += (Number(r.sso15) || 0);
@@ -1189,7 +1220,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       lpdBadge.className = lpdPass
         ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800'
         : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800';
-      document.getElementById('kpiLpdSub').textContent = `Had ${contractRoute === 'dnb_2025' ? 'D&B' : 'Konv.'}: ≤ ${lpdLimit.toFixed(1)} W/m²`;
+      document.getElementById('kpiLpdSub').textContent = `Cahaya: ${(totalLightKw * 1000).toFixed(0)} W (${totalLampUnits} unit)`;
 
       const uncheckedCount = appState.auditItems.filter(a => !a.checked).length + (hasFluorescent && !isAuditMode ? 1 : 0);
       const kpiAuditEl = document.getElementById('kpiAudit');
@@ -1201,10 +1232,10 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         kpiAuditEl.className = 'text-base font-extrabold text-rose-600 mt-0.5';
       }
 
-      renderSoaTable(lpdLimit);
+      renderSoaTable(lpdLimit, totalRoomArea, totalLampUnits, totalLightKw, totalEfUnits, totalFanUnits, total13A, total15A, avgLpd, totalRoomTclKw);
       renderMechTable();
       const imbalancePct = renderDbAndSld(incomer, chosenGenset);
-      const totalVdPct = renderCableAndSolar(roofAreaVal(), solarCheck);
+      const totalVdPct = renderCableAndSolar(roofAreaVal(), solarCheck, ibAmp);
       renderElvGrid(totalRoomArea, total13A);
       renderAuditChecklist();
       saveDraftToLocal();
@@ -1216,8 +1247,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       return parseFloat(document.getElementById('roofArea')?.value) || 250;
     }
 
-    // ==================== RENDER TAB 2: SOA TABLE (WITH EXHAUST FAN & CEILING FAN) ====================
-    function renderSoaTable(lpdLimit = 12.0) {
+    // ==================== RENDER TAB 2: SOA TABLE (WITH NUMBERING, WIDE NAME & TOTAL FOOTER) ====================
+    function renderSoaTable(lpdLimit, totalRoomArea, totalLampUnits, totalLightKw, totalEfUnits, totalFanUnits, total13A, total15A, avgLpd, totalRoomTclKw) {
       const isAuditMode = appState.operationMode === 3;
       const thDrawn = document.getElementById('thDrawnLamps');
       const hint = document.getElementById('soaSubtitleHint');
@@ -1225,7 +1256,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       if (hint) {
         hint.innerHTML = isAuditMode
           ? '<span class="text-amber-800 font-semibold">Mod Semakan Lukisan Aktif:</span> Bandingkan <strong>Lampu Auto (Formula KKM)</strong> dengan <strong>Lampu Lukisan</strong> daripada pelan perunding, serta semak kuantiti <strong>Exhaust Fan (61W)</strong> dan <strong>Kipas (80W)</strong>.'
-          : 'Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong> dan pilih <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, dan <strong>Lampu Auto</strong> secara automatik, serta menyediakan input <strong>Exhaust Fan (61W)</strong> dan <strong>Kipas (80W)</strong>.';
+          : 'Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong> dan pilih <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, <strong>Lampu Auto</strong>, dan <strong>Exhaust Fan (Rule of Thumb: ⌈Luas/12m²⌉)</strong> secara automatik.';
       }
 
       const tbody = document.getElementById('soaTableBody');
@@ -1252,7 +1283,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
         return `
           <tr class="hover:bg-slate-50 ${lum.type === 'Fluorescent' ? 'bg-rose-50/40' : ''}">
-            <td class="p-1.5"><input type="text" value="${r.name}" onchange="appState.rooms[${idx}].name=this.value; recalculateAll()" class="w-full min-w-[130px] border border-slate-200 rounded px-2 py-1 font-medium" /></td>
+            <td class="p-1.5 text-center font-bold text-slate-500">${idx + 1}</td>
+            <td class="p-1.5"><input type="text" value="${r.name}" title="${r.name}" onchange="appState.rooms[${idx}].name=this.value; recalculateAll()" class="w-full min-w-[230px] border border-slate-200 rounded px-2.5 py-1 font-semibold text-slate-900" /></td>
             <td class="p-1.5">
               <select onchange="onRoomCategoryChange(${idx}, this.value)" class="border border-slate-200 rounded px-1.5 py-1 bg-white font-medium text-slate-800 max-w-[165px]">
                 ${catOptions}
@@ -1287,7 +1319,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
                 <input type="number" value="${activeCount}" onchange="appState.rooms[${idx}].drawnQty=+this.value; recalculateAll()" class="w-14 text-right border border-amber-400 bg-white rounded px-1.5 py-1 font-bold text-amber-900" />
               </td>
             ` : ''}
-            <td class="p-1.5 text-right bg-cyan-50/40"><input type="number" min="0" value="${r.exhaustFan || 0}" onchange="appState.rooms[${idx}].exhaustFan=+this.value; recalculateAll()" title="Bilangan Exhaust Fan (61W/unit)" class="w-14 text-right border border-cyan-300 bg-white rounded px-1.5 py-1 font-semibold text-cyan-900" /></td>
+            <td class="p-1.5 text-right bg-cyan-50/40"><input type="number" min="0" value="${r.exhaustFan || 0}" onchange="appState.rooms[${idx}].exhaustFan=+this.value; recalculateAll()" title="Auto Rule of Thumb: ⌈Luas/12m²⌉ (61W/unit)" class="w-14 text-right border border-cyan-300 bg-white rounded px-1.5 py-1 font-semibold text-cyan-900" /></td>
             <td class="p-1.5 text-right bg-cyan-50/40"><input type="number" min="0" value="${r.ceilingFan || 0}" onchange="appState.rooms[${idx}].ceilingFan=+this.value; recalculateAll()" title="Bilangan Kipas Siling / Dinding (80W/unit)" class="w-14 text-right border border-cyan-300 bg-white rounded px-1.5 py-1 font-semibold text-cyan-900" /></td>
             <td class="p-1.5 text-right"><input type="number" min="0" value="${r.sso13}" onchange="appState.rooms[${idx}].sso13=+this.value; recalculateAll()" class="w-14 text-right border border-slate-200 rounded px-1.5 py-1" /></td>
             <td class="p-1.5 text-right"><input type="number" min="0" value="${r.sso15}" onchange="appState.rooms[${idx}].sso15=+this.value; recalculateAll()" class="w-12 text-right border border-slate-200 rounded px-1.5 py-1" /></td>
@@ -1297,11 +1329,32 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           </tr>
         `;
       }).join('');
+
+      const tfoot = document.getElementById('soaTableFooter');
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr>
+            <td class="p-2 text-center">—</td>
+            <td class="p-2" colspan="6">JUMLAH KESELURUHAN RUANG (Cahaya: ${(totalLightKw * 1000).toFixed(0)} W / ${totalLightKw.toFixed(2)} kW)</td>
+            <td class="p-2 text-right">${totalRoomArea.toFixed(1)}</td>
+            <td class="p-2" colspan="3"></td>
+            <td class="p-2 text-right text-sky-900">${totalLampUnits}</td>
+            ${isAuditMode ? `<td class="p-2 text-right text-amber-900">${totalLampUnits}</td>` : ''}
+            <td class="p-2 text-right text-cyan-900">${totalEfUnits}</td>
+            <td class="p-2 text-right text-cyan-900">${totalFanUnits}</td>
+            <td class="p-2 text-right">${total13A}</td>
+            <td class="p-2 text-right">${total15A}</td>
+            <td class="p-2 text-right ${avgLpd > lpdLimit ? 'text-rose-600' : 'text-emerald-700'}">${avgLpd.toFixed(2)}</td>
+            <td class="p-2 text-right text-slate-950">${totalRoomTclKw.toFixed(2)}</td>
+            <td class="p-2"></td>
+          </tr>
+        `;
+      }
     }
 
     function addRoomRow() {
       appState.rooms.push(
-        buildRoomObj('Ruang Baharu', 'koridor_utiliti', 4.0, 3.0, 3.0, 0.0, 'led_dl_18', calcAutoSso(12, 'koridor_utiliti'), 0, 1, 0)
+        buildRoomObj('Ruang Baharu', 'koridor_utiliti', 4.0, 3.0, 3.0, 0.0, 'led_dl_18', calcAutoSso(12, 'koridor_utiliti'), 0, null, 0)
       );
       recalculateAll();
     }
@@ -1314,6 +1367,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         const md = tcl * m.df;
         return `
           <tr class="hover:bg-slate-50">
+            <td class="p-2 text-center font-bold text-slate-500">${idx + 1}</td>
             <td class="p-2"><input type="text" value="${m.name}" onchange="appState.mechLoads[${idx}].name=this.value; recalculateAll()" class="w-full border border-slate-200 rounded px-2 py-1 font-medium" /></td>
             <td class="p-2">
               <select onchange="appState.mechLoads[${idx}].category=this.value; recalculateAll()" class="border border-slate-200 rounded px-2 py-1 bg-white">
@@ -1397,9 +1451,20 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       return imbPct;
     }
 
-    // ==================== RENDER TAB 5: CABLE & SOLAR ====================
-    function renderCableAndSolar(roofArea, solarCheck) {
-      const amp = parseFloat(document.getElementById('vdCurrent').value) || 0;
+    // ==================== RENDER TAB 5: CABLE & SOLAR (WITH AUTO Ib SYNC) ====================
+    function renderCableAndSolar(roofArea, solarCheck, ibAmp = 60) {
+      const autoSync = document.getElementById('vdAutoCurrentCheck')?.checked;
+      const curInput = document.getElementById('vdCurrent');
+      if (autoSync && curInput) {
+        curInput.value = ibAmp.toFixed(1);
+        curInput.readOnly = true;
+        curInput.classList.add('bg-slate-100', 'text-slate-600');
+      } else if (curInput) {
+        curInput.readOnly = false;
+        curInput.classList.remove('bg-slate-100', 'text-slate-600');
+      }
+
+      const amp = parseFloat(curInput.value) || 0;
       const len = parseFloat(document.getElementById('vdLength').value) || 0;
       const mvAm = parseFloat(document.getElementById('vdCableSize').value) || 1.15;
       const finalVd = parseFloat(document.getElementById('vdFinalPct').value) || 0;
@@ -1415,7 +1480,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         : 'p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs space-y-1 text-rose-950';
       vdBox.innerHTML = `
         <div class="font-bold text-sm">Susut Voltan Submain: ${submainVoltDrop.toFixed(2)} V (${submainPct.toFixed(2)}%)</div>
-        <div>Jumlah Susut Voltan Keseluruhan: <strong>${totalVdPct.toFixed(2)}%</strong> — <strong>${pass ? 'LULUS (≤ 3.5%)' : 'GAGAL (> 3.5% — Besarkan Saiz Kabel)'}</strong></div>
+        <div>Jumlah Susut Voltan Keseluruhan: <strong>${totalVdPct.toFixed(2)}%</strong> (${submainPct.toFixed(2)}% Submain + ${finalVd.toFixed(1)}% Litar Akhir) — <strong>${pass ? 'LULUS (≤ 3.5%)' : 'GAGAL (> 3.5% — Besarkan Saiz Kabel)'}</strong></div>
       `;
 
       const txKva = parseFloat(document.getElementById('psccTxKva').value) || 500;
@@ -1491,11 +1556,12 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(projInfo), 'Ringkasan_KKM');
 
-      const soaRows = [['Nama Ruang', 'Kategori Piawai', 'L (m)', 'W (m)', 'H (m)', 'Paras Rujukan (m)', 'Luas (m2)', 'Room Index (k)', 'CoU', 'Jenis Luminair', 'Lux Piawai', 'Bil Lampu', 'Watt/Unit', 'Exhaust Fan (61W)', 'Kipas (80W)', '13A SSO', '15A/Isolator']];
-      appState.rooms.forEach(r => {
+      const soaRows = [['Bil.', 'Nama Ruang', 'Kategori Piawai', 'L (m)', 'W (m)', 'H (m)', 'Paras Rujukan (m)', 'Luas (m2)', 'Room Index (k)', 'CoU', 'Jenis Luminair', 'Lux Piawai', 'Bil Lampu', 'Watt/Unit', 'Exhaust Fan (61W)', 'Kipas (80W)', '13A SSO', '15A/Isolator']];
+      appState.rooms.forEach((r, idx) => {
         const lamps = isAuditMode ? (r.drawnQty ?? r.ledQty) : r.ledQty;
         const k = calcRoomIndex(r.length, r.width, r.height, r.refPlane);
         soaRows.push([
+          idx + 1,
           r.name,
           ROOM_STANDARDS[r.category]?.label || r.category,
           r.length,
@@ -1517,8 +1583,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(soaRows), 'Jadual_SOA_KKM');
 
-      const mechRows = [['Peralatan', 'Kategori', 'Unit', 'kW/Unit', 'Diversity Factor']];
-      appState.mechLoads.forEach(m => mechRows.push([m.name, m.category, m.qty, m.kw, m.df]));
+      const mechRows = [['Bil.', 'Peralatan', 'Kategori', 'Unit', 'kW/Unit', 'Diversity Factor']];
+      appState.mechLoads.forEach((m, idx) => mechRows.push([idx + 1, m.name, m.category, m.qty, m.kw, m.df]));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mechRows), 'Beban_Mekanikal');
 
       const safeRef = (document.getElementById('projRef').value || 'KKM_Projek').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -1555,7 +1621,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
                 'led_panel_36',
                 Number(r['13A SSO']) || 4,
                 Number(r['15A/Isolator']) || 0,
-                Number(r['Exhaust Fan (61W)']) || 0,
+                r['Exhaust Fan (61W)'] !== undefined ? Number(r['Exhaust Fan (61W)']) : null,
                 Number(r['Kipas (80W)']) || 0
               );
               if (r['CoU']) obj.cou = Number(r['CoU']);
@@ -1713,6 +1779,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           pdaAcArea: document.getElementById('pdaAcArea').value,
           pdaNonAcArea: document.getElementById('pdaNonAcArea').value,
           pdaStaff: document.getElementById('pdaStaff').value,
+          vdAutoCurrentCheck: document.getElementById('vdAutoCurrentCheck').checked,
           vdCurrent: document.getElementById('vdCurrent').value,
           vdLength: document.getElementById('vdLength').value,
           vdCableSize: document.getElementById('vdCableSize').value,
@@ -1809,7 +1876,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
             </td>
             <td class="p-2.5 text-center whitespace-nowrap space-x-1">
               <button onclick="restoreProjectLog('${row.id}')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">Buka Semula Projek</button>
-              <button onclick="deleteProjectLog('${row.id}')" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold">Padam</button>
+              <button onclick="deleteProjectLog('${row.id}')" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold">Padam</button>
             </td>
           </tr>
         `;
