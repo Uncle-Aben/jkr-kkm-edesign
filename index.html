@@ -47,7 +47,7 @@
             </button>
             <span id="draftSavedBadge" class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">Draf Auto-Simpan ✓</span>
           </div>
-          <p id="headerSubtitle" class="text-xs text-slate-300 mt-0.5">Projek Naik Taraf Wad Perubatan &amp; Klinik Pakar (Blok B) • KKM/BPK(E)/2026/014 • Konvensional Perunding</p>
+          <p id="headerSubtitle" class="text-xs text-slate-300 mt-0.5">Cadangan Kerja-Kerja Elektrik Fasiliti KKM • KKM/BPK(E)/2026/001 • Konvensional Perunding</p>
         </div>
       </div>
 
@@ -77,9 +77,6 @@
         <button onclick="clearSavedDraft()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 transition">
           <span>🗑️ Padam Draf</span>
         </button>
-        <button onclick="loadSelayangPreset()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 transition">
-          <span>🏥 Muat Data FHYICU (Hosp. Selayang)</span>
-        </button>
         <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
           <span>📥 Import Excel (.xlsx)</span>
           <input type="file" id="excelFileInput" accept=".xlsx,.xls" class="hidden" onchange="handleExcelImport(event)" />
@@ -108,7 +105,7 @@
     <!-- MODE BANNER -->
     <div id="modeBannerBox" class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <p id="modeDescriptionText" class="text-xs sm:text-sm font-medium text-sky-950">
-        <strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), serta kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.
+        <strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan, Kipas &amp; kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.
       </p>
       <span id="modeContractPill" class="text-xs font-bold px-2.5 py-1 rounded bg-sky-600 text-white">Konvensional (Pindaan 2026)</span>
     </div>
@@ -117,33 +114,33 @@
     <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
       <div class="bg-white rounded-lg p-3 border border-slate-200 shadow-sm">
         <div class="text-[10px] font-bold uppercase text-slate-500">JUMLAH TCL</div>
-        <div id="kpiTcl" class="text-lg font-extrabold text-slate-900 mt-0.5">144.09 kW</div>
-        <div id="kpiTclSub" class="text-[11px] text-slate-500 mt-0.5">Ruang 24.11 + Mek 119.98 kW</div>
+        <div id="kpiTcl" class="text-lg font-extrabold text-slate-900 mt-0.5">0.00 kW</div>
+        <div id="kpiTclSub" class="text-[11px] text-slate-500 mt-0.5">Ruang 0.00 + Mek 0.00 kW</div>
       </div>
       <div class="bg-white rounded-lg p-3 border border-slate-200 shadow-sm">
         <div class="text-[10px] font-bold uppercase text-slate-500">MAXIMUM DEMAND</div>
-        <div id="kpiMd" class="text-lg font-extrabold text-blue-700 mt-0.5">104.29 kW</div>
-        <div id="kpiMdSub" class="text-[11px] text-slate-500 mt-0.5">122.69 kVA (@ PF 0.85)</div>
+        <div id="kpiMd" class="text-lg font-extrabold text-blue-700 mt-0.5">0.00 kW</div>
+        <div id="kpiMdSub" class="text-[11px] text-slate-500 mt-0.5">0.00 kVA (@ PF 0.85)</div>
       </div>
       <div class="bg-white rounded-lg p-3 border border-slate-200 shadow-sm">
         <div class="text-[10px] font-bold uppercase text-slate-500">ARUS REKABENTUK (IB)</div>
-        <div id="kpiIb" class="text-lg font-extrabold text-slate-900 mt-0.5">177.1 A</div>
-        <div id="kpiIbSub" class="text-[11px] text-slate-500 mt-0.5">+30% Spare: 230.2 A</div>
+        <div id="kpiIb" class="text-lg font-extrabold text-slate-900 mt-0.5">0.0 A</div>
+        <div id="kpiIbSub" class="text-[11px] text-slate-500 mt-0.5">+30% Spare: 0.0 A</div>
       </div>
       <div class="bg-white rounded-lg p-3 border border-slate-200 shadow-sm">
         <div class="text-[10px] font-bold uppercase text-slate-500">INCOMER &amp; BUSBAR</div>
-        <div id="kpiIncomer" class="text-lg font-extrabold text-slate-900 mt-0.5">250A 4P MCCB</div>
-        <div id="kpiBusbar" class="text-[11px] text-slate-500 mt-0.5">6mm x 30mm (270A)</div>
+        <div id="kpiIncomer" class="text-lg font-extrabold text-slate-900 mt-0.5">100A 4P MCCB</div>
+        <div id="kpiBusbar" class="text-[11px] text-slate-500 mt-0.5">3mm x 20mm (130A)</div>
       </div>
       <div class="bg-white rounded-lg p-3 border border-slate-200 shadow-sm">
         <div class="text-[10px] font-bold uppercase text-slate-500">SAIZ GENSET (L-S5)</div>
-        <div id="kpiGenset" class="text-lg font-extrabold text-amber-600 mt-0.5">150 kVA</div>
-        <div id="kpiGensetSub" class="text-[11px] text-slate-500 mt-0.5">Essential: 73.57 kW +30%</div>
+        <div id="kpiGenset" class="text-lg font-extrabold text-amber-600 mt-0.5">50 kVA</div>
+        <div id="kpiGensetSub" class="text-[11px] text-slate-500 mt-0.5">Essential: 0.00 kW +30%</div>
       </div>
       <div class="bg-white rounded-lg p-3 border border-slate-200 shadow-sm">
         <div class="text-[10px] font-bold uppercase text-slate-500">LPD PURATA RUANG</div>
         <div class="flex items-center gap-1.5 mt-0.5">
-          <span id="kpiLpd" class="text-lg font-extrabold text-slate-900">6.20 W/m²</span>
+          <span id="kpiLpd" class="text-lg font-extrabold text-slate-900">0.00 W/m²</span>
           <span id="kpiLpdBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">LULUS</span>
         </div>
         <div id="kpiLpdSub" class="text-[11px] text-slate-500 mt-0.5">Had Konv.: ≤ 12.0 W/m²</div>
@@ -158,7 +155,7 @@
     <!-- 8 NAVIGATION TABS -->
     <nav class="flex overflow-x-auto gap-1.5 pb-1 no-print" id="tabNav">
       <button onclick="switchTab(1)" id="tabBtn1" class="tab-btn active px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">1. Profil &amp; Anggaran PDA</button>
-      <button onclick="switchTab(2)" id="tabBtn2" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">2. Jadual SOA, Lux (Room Index &amp; CoU) &amp; Schedule H</button>
+      <button onclick="switchTab(2)" id="tabBtn2" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">2. Jadual SOA, Lux, Exhaust Fan &amp; Schedule H</button>
       <button onclick="switchTab(3)" id="tabBtn3" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">3. Beban Mekanikal &amp; Perubatan</button>
       <button onclick="switchTab(4)" id="tabBtn4" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">4. DB, Phase Balancing &amp; Skematik SLD</button>
       <button onclick="switchTab(5)" id="tabBtn5" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">5. Kabel, Susut Voltan ≤ 3.5%, PSCC &amp; Solar PV</button>
@@ -181,11 +178,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Nama Projek</label>
-            <input type="text" id="projName" value="Projek Naik Taraf Wad Perubatan & Klinik Pakar (Blok B)" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            <input type="text" id="projName" value="Cadangan Kerja-Kerja Elektrik Fasiliti KKM" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">No. Rujukan Fail / Projek</label>
-            <input type="text" id="projRef" value="KKM/BPK(E)/2026/014" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            <input type="text" id="projRef" value="KKM/BPK(E)/2026/001" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Jenis Fasiliti Kesihatan KKM</label>
@@ -221,11 +218,11 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Bil. Tingkat</label>
-            <input type="number" id="numFloors" value="4" min="1" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium" />
+            <input type="number" id="numFloors" value="1" min="1" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Luas Lantai Maksimum / Blok (m²)</label>
-            <input type="number" id="maxFloorArea" value="1150" min="10" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium" />
+            <input type="number" id="maxFloorArea" value="250" min="10" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium" />
           </div>
         </div>
 
@@ -237,15 +234,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Disediakan Oleh (Jurutera Elektrik KKM)</label>
-            <input type="text" id="preparedBy" value="Ir. Ahmad Zulkifli bin Hassan (Jurutera Elektrik)" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            <input type="text" id="preparedBy" value="Jurutera Elektrik (BPK KKM)" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Disemak Oleh (Jurutera Elektrik Kanan)</label>
-            <input type="text" id="checkedBy" value="Ir. Siti Aminah binti Mohd Noor (Jurutera Elektrik Kanan)" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            <input type="text" id="checkedBy" value="Jurutera Elektrik Kanan (BPK KKM)" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
           </div>
           <div class="sm:col-span-2">
             <label class="block font-semibold text-slate-700 mb-1">Disahkan Oleh (Ketua Penolong Pengarah Kanan — KPPK)</label>
-            <input type="text" id="approvedBy" value="Ir. Ts. Hj. Abdul Rahman bin Ismail (Ketua Penolong Pengarah Kanan)" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            <input type="text" id="approvedBy" value="Ketua Penolong Pengarah Kanan (BPK KKM)" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
           </div>
         </div>
 
@@ -264,17 +261,17 @@
         <div class="grid grid-cols-3 gap-2.5 text-xs">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Ruang Berhawa Dingin (m²)</label>
-            <input type="number" id="pdaAcArea" value="950" min="0" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 font-bold" />
+            <input type="number" id="pdaAcArea" value="200" min="0" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 font-bold" />
             <span class="text-[11px] text-slate-500">Kadar: 120 W/m²</span>
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Ruang Tanpa A/C (m²)</label>
-            <input type="number" id="pdaNonAcArea" value="350" min="0" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 font-bold" />
+            <input type="number" id="pdaNonAcArea" value="50" min="0" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 font-bold" />
             <span class="text-[11px] text-slate-500">Kadar: 80 W/m²</span>
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Bil. Staf / Perjawatan</label>
-            <input type="number" id="pdaStaff" value="48" min="0" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 font-bold" />
+            <input type="number" id="pdaStaff" value="20" min="0" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 font-bold" />
             <span class="text-[11px] text-slate-500">ICT &amp; Telefon</span>
           </div>
         </div>
@@ -282,8 +279,8 @@
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div class="text-[11px] font-semibold text-blue-800">Anggaran MD Kasar (GFA)</div>
-            <div id="pdaMdKw" class="text-xl font-extrabold text-blue-950 mt-0.5">142.00 kW</div>
-            <div id="pdaMdKva" class="text-[11px] text-blue-700">167.06 kVA (@ PF 0.85)</div>
+            <div id="pdaMdKw" class="text-xl font-extrabold text-blue-950 mt-0.5">31.00 kW</div>
+            <div id="pdaMdKva" class="text-[11px] text-blue-700">36.47 kVA (@ PF 0.85)</div>
           </div>
           <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
             <div class="text-[11px] font-semibold text-emerald-800">Cadangan Bekalan Masuk</div>
@@ -292,12 +289,12 @@
           </div>
           <div class="bg-amber-50 border border-amber-200 rounded-lg p-3">
             <div class="text-[11px] font-semibold text-amber-800">Saiz Awalan Genset</div>
-            <div id="pdaGensetKva" class="text-xl font-extrabold text-amber-950 mt-0.5">100 kVA</div>
+            <div id="pdaGensetKva" class="text-xl font-extrabold text-amber-950 mt-0.5">30 kVA</div>
             <div id="pdaGensetNote" class="text-[11px] text-amber-700">50% MD (HOSPITAL)</div>
           </div>
           <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
             <div class="text-[11px] font-semibold text-slate-700">Speaker PA (GFA / 40m²)</div>
-            <div id="pdaPaSpeakers" class="text-xl font-extrabold text-slate-900 mt-0.5">33 unit</div>
+            <div id="pdaPaSpeakers" class="text-xl font-extrabold text-slate-900 mt-0.5">7 unit</div>
             <div class="text-[11px] text-slate-500">Jarak ~6m (L-S27)</div>
           </div>
         </div>
@@ -312,12 +309,12 @@
       </div>
     </div>
 
-    <!-- ==================== TAB 2: JADUAL SOA, LUX (ROOM INDEX & CoU) & SCHEDULE H ==================== -->
+    <!-- ==================== TAB 2: JADUAL SOA, LUX, EXHAUST FAN & SCHEDULE H ==================== -->
     <div id="tabPanel2" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
-          <h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan (Room Index &amp; CoU) &amp; Schedule H (KKM)</h2>
-          <p id="soaSubtitleHint" class="text-xs text-slate-500">Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong> dan pilih <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, dan <strong>Bilangan Lampu</strong> secara automatik.</p>
+          <h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan (Room Index &amp; CoU), Exhaust Fan &amp; Schedule H</h2>
+          <p id="soaSubtitleHint" class="text-xs text-slate-500">Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong> dan pilih <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, dan <strong>Bilangan Lampu</strong> secara automatik, serta menyediakan input <strong>Exhaust Fan (61W)</strong> dan <strong>Kipas (80W)</strong>.</p>
         </div>
         <button onclick="addRoomRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ Tambah Ruang SOA</button>
       </div>
@@ -340,6 +337,8 @@
               <th class="p-2">Jenis Luminair (LED / Fluorescent)</th>
               <th class="p-2 text-right">Lampu Auto</th>
               <th id="thDrawnLamps" class="p-2 text-right hidden bg-amber-900 text-amber-200">Lampu Lukisan</th>
+              <th class="p-2 text-right bg-slate-800 text-cyan-200" title="Exhaust Fan Dinding / Siling (61W/unit)">Exhaust Fan</th>
+              <th class="p-2 text-right bg-slate-800 text-cyan-200" title="Ceiling Fan / Wall Fan (80W/unit)">Kipas</th>
               <th class="p-2 text-right">13A SSO</th>
               <th class="p-2 text-right">15A / Iso</th>
               <th class="p-2 text-right">LPD (W/m²)</th>
@@ -352,7 +351,7 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] text-slate-600 flex flex-wrap justify-between gap-2">
-        <div><strong>Formula Lumen Method Aktif:</strong> <code>N = (Lux × Luas) / (Lumen × CoU × MF)</code> • <code>k = (L × W) / (Hm × (L + W))</code> • <code>Hm = H − Paras Rujukan</code></div>
+        <div><strong>Formula Lumen Method &amp; Beban Ruang:</strong> <code>N = (Lux × Luas) / (Lumen × CoU × MF)</code> • <code>k = (L × W) / (Hm × (L + W))</code> • <code>Exhaust Fan = 61W/unit</code> • <code>Kipas = 80W/unit</code></div>
         <div><strong>Jadual CoU Fotometrik:</strong> Pantulan Piawai 70% Siling / 50% Dinding / 20% Lantai (Interpolasi CIBSE) • MF = 0.80 (Klinikal) / 0.70 (M&amp;E)</div>
       </div>
     </div>
@@ -361,7 +360,7 @@
     <div id="tabPanel3" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
-          <h2 class="text-base font-bold text-slate-900">3. Jadual Beban Mekanikal (HVAC / Lif / Pam) &amp; Peralatan Perubatan Khas KKM</h2>
+          <h2 class="text-base font-bold text-slate-900">3. Jadual Beban Mekanikal (HVAC / Lif / Pam / Ekzos Pusat) &amp; Peralatan Perubatan Khas KKM</h2>
           <p class="text-xs text-slate-500">Penentuan faktor kepelbagaian (Diversity Factor) serta pengasingan beban Essential (Genset / UPS / IPS) dan Non-Essential.</p>
         </div>
         <button onclick="addMechRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ Tambah Beban Mekanikal / Perubatan</button>
@@ -394,7 +393,7 @@
             <h2 class="text-base font-bold text-slate-900">4.1 Pengagihan Papan Agihan (DB) &amp; Imbangan Fasa (Phase Balancing ≤ 5%)</h2>
             <p class="text-xs text-slate-500">Semakan ketidakseimbangan beban antara fasa L1 (Merah), L2 (Kuning) dan L3 (Biru) pada Papan Suis Utama (MSB / EMSB).</p>
           </div>
-          <div id="phaseImbalanceBadge" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900">Ketidakseimbangan Fasa: 2.1% (LULUS ≤ 5%)</div>
+          <div id="phaseImbalanceBadge" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900">Ketidakseimbangan Fasa: 0.00% (LULUS ≤ 5%)</div>
         </div>
 
         <div class="overflow-x-auto">
@@ -427,19 +426,19 @@
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Arus Beban Litar (Ampere)</label>
-            <input type="number" id="vdCurrent" value="180" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+            <input type="number" id="vdCurrent" value="60" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Panjang Laluan Kabel (Meter)</label>
-            <input type="number" id="vdLength" value="65" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+            <input type="number" id="vdLength" value="50" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Saiz Kabel Kuprum XLPE/PVC (mm²)</label>
             <select id="vdCableSize" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
-              <option value="1.15">35 mm² (1.15 mV/A/m)</option>
+              <option value="1.15" selected>35 mm² (1.15 mV/A/m)</option>
               <option value="0.82">50 mm² (0.82 mV/A/m)</option>
               <option value="0.58">70 mm² (0.58 mV/A/m)</option>
-              <option value="0.42" selected>95 mm² (0.42 mV/A/m)</option>
+              <option value="0.42">95 mm² (0.42 mV/A/m)</option>
               <option value="0.33">120 mm² (0.33 mV/A/m)</option>
               <option value="0.27">150 mm² (0.27 mV/A/m)</option>
               <option value="0.22">185 mm² (0.22 mV/A/m)</option>
@@ -448,7 +447,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Susut Voltan Litar Akhir (%)</label>
-            <input type="number" id="vdFinalPct" value="1.2" step="0.1" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+            <input type="number" id="vdFinalPct" value="1.0" step="0.1" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
           </div>
         </div>
         <div id="vdResultBox" class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs space-y-1"></div>
@@ -468,7 +467,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Luas Bumbung Efektif (m²)</label>
-            <input type="number" id="roofArea" value="850" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+            <input type="number" id="roofArea" value="250" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
           </div>
         </div>
         <div id="psccSolarResultBox" class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs space-y-1"></div>
@@ -626,7 +625,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
   <script>
     // ==================== SAFE MEMORY & AUTO-DRAFT STORAGE ====================
     const memStore = {};
-    const DRAFT_KEY = 'kkm_edesign_draft_v3';
+    const DRAFT_KEY = 'kkm_edesign_draft_v4';
     function safeGet(k, fallback) {
       try { return window.localStorage.getItem(k) || memStore[k] || fallback; } catch (e) { return memStore[k] || fallback; }
     }
@@ -637,11 +636,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
     // ==================== KKM ROOM LIGHTING & SOCKET STANDARDS (MS 1525) ====================
     const ROOM_STANDARDS = {
-      wad_icu: { label: 'Wad / ICU / Isolasi (300 Lux)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.25, defaultIso: 0 },
-      prosedur_ot: { label: 'Bilik Prosedur / Rawatan / OT (500 Lux)', lux: 500, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_40', mf: 0.80, ssoPerM2: 0.15, defaultIso: 2 },
-      klinik_pejabat: { label: 'Klinik / Kaunter / Farmasi (400 Lux)', lux: 400, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.12, defaultIso: 1 },
-      koridor_utiliti: { label: 'Koridor / Utiliti / Tandas / Stor (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_dl_18', mf: 0.80, ssoPerM2: 0.05, defaultIso: 0 },
-      me_server: { label: 'Bilik M&E / Server / HICT (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_t8_18', mf: 0.70, ssoPerM2: 0.15, defaultIso: 1 }
+      wad_icu: { label: 'Wad / ICU / Isolasi (300 Lux)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.25, defaultIso: 0, defaultEf: 0, defaultFan: 0 },
+      prosedur_ot: { label: 'Bilik Prosedur / Rawatan / OT (500 Lux)', lux: 500, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_40', mf: 0.80, ssoPerM2: 0.15, defaultIso: 2, defaultEf: 1, defaultFan: 0 },
+      klinik_pejabat: { label: 'Klinik / Kaunter / Farmasi (400 Lux)', lux: 400, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.12, defaultIso: 1, defaultEf: 0, defaultFan: 0 },
+      koridor_utiliti: { label: 'Koridor / Utiliti / Tandas / Stor (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_dl_18', mf: 0.80, ssoPerM2: 0.05, defaultIso: 0, defaultEf: 1, defaultFan: 0 },
+      me_server: { label: 'Bilik M&E / Server / HICT (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_t8_18', mf: 0.70, ssoPerM2: 0.15, defaultIso: 1, defaultEf: 1, defaultFan: 0 }
     };
 
     // ==================== LUMINAIRE LIBRARY (LED & LEGACY FLUORESCENT WITH BALLAST) ====================
@@ -705,7 +704,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       return Math.max(2, Math.round(area * std.ssoPerM2));
     }
 
-    function buildRoomObj(name, category, L, W, H, refPlane, lumKey, sso13, sso15, drawnOverride = null) {
+    function buildRoomObj(name, category, L, W, H, refPlane, lumKey, sso13, sso15, exhaustFan = 0, ceilingFan = 0, drawnOverride = null) {
       const std = ROOM_STANDARDS[category] || ROOM_STANDARDS.wad_icu;
       const lum = LUMINAIRE_LIBRARY[lumKey] || LUMINAIRE_LIBRARY[std.defaultLuminaire];
       const area = Number((L * W).toFixed(2));
@@ -729,6 +728,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         lumen: lum.lumen,
         ledQty: autoQty,
         drawnQty: drawnOverride !== null ? drawnOverride : autoQty,
+        exhaustFan,
+        ceilingFan,
         sso13,
         sso15
       };
@@ -745,28 +746,19 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     let cachedLogs = [];
     let pendingExcelFile = null;
 
-    // ==================== DEFAULT APPLICATION STATE ====================
+    // ==================== DEFAULT CLEAN APPLICATION STATE ====================
     function getDefaultState() {
       return {
         operationMode: 1,
         rooms: [
-          buildRoomObj('Wad Perubatan Am (28 Katil)', 'wad_icu', 28.0, 15.0, 3.0, 0.0, 'led_panel_36', 36, 2),
-          buildRoomObj('Klinik Pakar & Bilik Konsultasi', 'klinik_pejabat', 20.0, 17.0, 3.0, 0.8, 'led_panel_36', 32, 2),
-          buildRoomObj('Bilik Rawatan & Prosedur Minor', 'prosedur_ot', 14.0, 10.0, 3.0, 0.8, 'led_panel_40', 18, 2),
-          buildRoomObj('Kaunter Jururawat, Farmasi & Rekod', 'klinik_pejabat', 15.0, 12.0, 3.0, 0.8, 'led_panel_36', 24, 1),
-          buildRoomObj('Koridor Utama, Lobi & Ruang Menunggu', 'koridor_utiliti', 22.0, 10.0, 3.0, 0.0, 'led_dl_18', 10, 0)
+          buildRoomObj('Ruang Rawatan / Wad Utama', 'wad_icu', 20.0, 10.0, 3.0, 0.0, 'led_panel_36', calcAutoSso(200, 'wad_icu'), 1, 0, 0)
         ],
         mechLoads: [
-          { name: 'Sistem Penyaman Udara (AHU / FCU Chiller)', category: 'Non-Essential', qty: 2, kw: 28.0, df: 0.85 },
-          { name: 'Penyaman Udara Split Unit (Bilik Kritikal / Farmasi)', category: 'Essential (Genset)', qty: 6, kw: 2.5, df: 0.80 },
-          { name: 'Lif Katil Hospital & Bomba (1500 kg)', category: 'Essential (Genset)', qty: 1, kw: 22.0, df: 0.75 },
-          { name: 'Set Pam Air Domestik & Pam Bomba Jockey', category: 'Essential (Genset)', qty: 2, kw: 7.5, df: 0.80 },
-          { name: 'Peralatan Diagnostik & X-Ray / Autoclave KKM', category: 'Essential (UPS/IPS)', qty: 2, kw: 6.0, df: 0.75 }
+          { name: 'Sistem Penyaman Udara (HVAC)', category: 'Essential (Genset)', qty: 1, kw: 25.0, df: 0.85 }
         ],
         dbList: [
-          { code: 'DB-WAD-L1', desc: 'Agihan Wad Perubatan & Kaunter Jururawat', l1: 11.4, l2: 11.1, l3: 11.6 },
-          { code: 'DB-KLINIK-G', desc: 'Agihan Klinik Pakar, Rawatan & Farmasi', l1: 12.2, l2: 12.5, l3: 12.0 },
-          { code: 'EMSB-KRITIKAL', desc: 'Beban Kritikal Perubatan, Lif & Koridor Kecemasan', l1: 11.5, l2: 11.2, l3: 11.4 }
+          { code: 'DB-UTAMA-1', desc: 'Agihan Beban Ruang, Pencahayaan & Exhaust Fan', l1: 6.0, l2: 6.0, l3: 6.0 },
+          { code: 'DB-MEKANIKAL', desc: 'Agihan Penyaman Udara & Pam', l1: 8.5, l2: 8.3, l3: 8.2 }
         ],
         auditItems: [
           { id: 'a1', title: 'Pematuhan Had LPD Pencahayaan (Konvensional ≤ 12 W/m² | D&B ≤ 10 W/m²)', ref: 'Pindaan 2026 & MS 1525', checked: true },
@@ -785,68 +777,70 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
     // ==================== AUTO-SAVE, LOAD & DELETE DRAFT ====================
     function saveDraftToLocal() {
-      const snapshot = {
-        form: {
-          projName: document.getElementById('projName').value,
-          projRef: document.getElementById('projRef').value,
-          facilityType: document.getElementById('facilityType').value,
-          execMethod: document.getElementById('execMethod').value,
-          contractRoute: document.getElementById('contractRoute').value,
-          coastalZone: document.getElementById('coastalZone').value,
-          numFloors: document.getElementById('numFloors').value,
-          maxFloorArea: document.getElementById('maxFloorArea').value,
-          solarMandatoryCheck: document.getElementById('solarMandatoryCheck').checked,
-          preparedBy: document.getElementById('preparedBy').value,
-          checkedBy: document.getElementById('checkedBy').value,
-          approvedBy: document.getElementById('approvedBy').value,
-          pdaAcArea: document.getElementById('pdaAcArea').value,
-          pdaNonAcArea: document.getElementById('pdaNonAcArea').value,
-          pdaStaff: document.getElementById('pdaStaff').value,
-          vdCurrent: document.getElementById('vdCurrent').value,
-          vdLength: document.getElementById('vdLength').value,
-          vdCableSize: document.getElementById('vdCableSize').value,
-          vdFinalPct: document.getElementById('vdFinalPct').value,
-          psccTxKva: document.getElementById('psccTxKva').value,
-          roofArea: document.getElementById('roofArea').value
-        },
-        appState
-      };
-      safeSet(DRAFT_KEY, JSON.stringify(snapshot));
-      const badge = document.getElementById('draftSavedBadge');
-      if (badge) badge.textContent = 'Draf Auto-Simpan ✓';
+      try {
+        const snapshot = {
+          form: {
+            projName: document.getElementById('projName').value,
+            projRef: document.getElementById('projRef').value,
+            facilityType: document.getElementById('facilityType').value,
+            execMethod: document.getElementById('execMethod').value,
+            contractRoute: document.getElementById('contractRoute').value,
+            coastalZone: document.getElementById('coastalZone').value,
+            numFloors: document.getElementById('numFloors').value,
+            maxFloorArea: document.getElementById('maxFloorArea').value,
+            solarMandatoryCheck: document.getElementById('solarMandatoryCheck').checked,
+            preparedBy: document.getElementById('preparedBy').value,
+            checkedBy: document.getElementById('checkedBy').value,
+            approvedBy: document.getElementById('approvedBy').value,
+            pdaAcArea: document.getElementById('pdaAcArea').value,
+            pdaNonAcArea: document.getElementById('pdaNonAcArea').value,
+            pdaStaff: document.getElementById('pdaStaff').value,
+            vdCurrent: document.getElementById('vdCurrent').value,
+            vdLength: document.getElementById('vdLength').value,
+            vdCableSize: document.getElementById('vdCableSize').value,
+            vdFinalPct: document.getElementById('vdFinalPct').value,
+            psccTxKva: document.getElementById('psccTxKva').value,
+            roofArea: document.getElementById('roofArea').value
+          },
+          appState
+        };
+        safeSet(DRAFT_KEY, JSON.stringify(snapshot));
+        const badge = document.getElementById('draftSavedBadge');
+        if (badge) badge.textContent = 'Draf Auto-Simpan ✓';
+      } catch (e) {}
     }
 
     function clearSavedDraft() {
-      if (!confirm('Padam draf auto-simpan daripada pelayar dan pulihkan borang kepada tetapan lalai asal?')) return;
+      if (!confirm('Padam draf auto-simpan daripada pelayar dan pulihkan borang kepada tetapan bersih?')) return;
       try {
         window.localStorage.removeItem(DRAFT_KEY);
+        window.localStorage.removeItem('kkm_edesign_draft_v3');
         window.localStorage.removeItem('kkm_edesign_draft_v2');
       } catch (e) {}
       delete memStore[DRAFT_KEY];
-      delete memStore['kkm_edesign_draft_v2'];
 
-      document.getElementById('projName').value = 'Projek Naik Taraf Wad Perubatan & Klinik Pakar (Blok B)';
-      document.getElementById('projRef').value = 'KKM/BPK(E)/2026/014';
+      document.getElementById('projName').value = 'Cadangan Kerja-Kerja Elektrik Fasiliti KKM';
+      document.getElementById('projRef').value = 'KKM/BPK(E)/2026/001';
       document.getElementById('facilityType').value = 'hospital';
       document.getElementById('execMethod').value = 'Konvensional Perunding';
       document.getElementById('contractRoute').value = 'konv_2026';
       document.getElementById('headerContractSelect').value = 'konv_2026';
       document.getElementById('coastalZone').value = 'gt5';
-      document.getElementById('numFloors').value = 4;
-      document.getElementById('maxFloorArea').value = 1150;
+      document.getElementById('numFloors').value = 1;
+      document.getElementById('maxFloorArea').value = 250;
       document.getElementById('solarMandatoryCheck').checked = false;
-      document.getElementById('preparedBy').value = 'Ir. Ahmad Zulkifli bin Hassan (Jurutera Elektrik)';
-      document.getElementById('checkedBy').value = 'Ir. Siti Aminah binti Mohd Noor (Jurutera Elektrik Kanan)';
-      document.getElementById('approvedBy').value = 'Ir. Ts. Hj. Abdul Rahman bin Ismail (Ketua Penolong Pengarah Kanan)';
-      document.getElementById('pdaAcArea').value = 950;
-      document.getElementById('pdaNonAcArea').value = 350;
-      document.getElementById('pdaStaff').value = 48;
-      document.getElementById('vdCurrent').value = 180;
-      document.getElementById('vdLength').value = 65;
-      document.getElementById('vdCableSize').value = '0.42';
-      document.getElementById('vdFinalPct').value = 1.2;
+      document.getElementById('preparedBy').value = 'Jurutera Elektrik (BPK KKM)';
+      document.getElementById('checkedBy').value = 'Jurutera Elektrik Kanan (BPK KKM)';
+      document.getElementById('approvedBy').value = 'Ketua Penolong Pengarah Kanan (BPK KKM)';
+      document.getElementById('pdaAcArea').value = 200;
+      document.getElementById('pdaNonAcArea').value = 50;
+      document.getElementById('pdaStaff').value = 20;
+      document.getElementById('vdCurrent').value = 60;
+      document.getElementById('vdLength').value = 50;
+      document.getElementById('vdCableSize').value = '1.15';
+      document.getElementById('vdFinalPct').value = 1.0;
       document.getElementById('psccTxKva').value = '500';
-      document.getElementById('roofArea').value = 850;
+      document.getElementById('roofArea').value = 250;
 
       appState = getDefaultState();
       setOperationMode(1);
@@ -887,8 +881,10 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           lumen: lum.lumen,
           ledQty: autoQty,
           drawnQty: r.drawnQty !== undefined ? r.drawnQty : autoQty,
-          sso13: r.sso13 || 4,
-          sso15: r.sso15 || 0
+          exhaustFan: Number(r.exhaustFan) || 0,
+          ceilingFan: Number(r.ceilingFan) || 0,
+          sso13: Number(r.sso13) || 4,
+          sso15: Number(r.sso15) || 0
         };
       });
     }
@@ -907,15 +903,17 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           });
           document.getElementById('headerContractSelect').value = document.getElementById('contractRoute').value;
         }
-        if (parsed.appState) {
+        if (parsed.appState && Array.isArray(parsed.appState.rooms)) {
           appState = parsed.appState;
           appState.rooms = normalizeRooms(appState.rooms);
         }
-      } catch (e) {}
+      } catch (e) {
+        appState = getDefaultState();
+      }
     }
 
     function resetToBlankProject() {
-      if (!confirm('Mulakan templat Cadangan Rekabentuk KKM baharu?')) return;
+      if (!confirm('Mulakan projek Cadangan Rekabentuk KKM baharu?')) return;
       document.getElementById('projName').value = 'Cadangan Kerja-Kerja Elektrik Fasiliti KKM Baharu';
       document.getElementById('projRef').value = 'KKM/BPK(E)/2026/BARU';
       document.getElementById('facilityType').value = 'hospital';
@@ -931,57 +929,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('vdFinalPct').value = 1.0;
       document.getElementById('roofArea').value = 250;
 
-      appState.rooms = [
-        buildRoomObj('Wad / Ruang Rawatan Utama', 'wad_icu', 20.0, 10.0, 3.0, 0.0, 'led_panel_36', calcAutoSso(200, 'wad_icu'), 1)
-      ];
-      appState.mechLoads = [
-        { name: 'Sistem Penyaman Udara (HVAC)', category: 'Essential (Genset)', qty: 1, kw: 25.0, df: 0.85 }
-      ];
-      appState.dbList = [
-        { code: 'DB-UTAMA-1', desc: 'Agihan Beban Ruang & Pencahayaan', l1: 6.0, l2: 6.0, l3: 6.0 },
-        { code: 'DB-MEKANIKAL', desc: 'Agihan Penyaman Udara & Pam', l1: 8.5, l2: 8.3, l3: 8.2 }
-      ];
+      appState = getDefaultState();
       setOperationMode(1);
       switchTab(1);
-    }
-
-    function loadSelayangPreset() {
-      document.getElementById('projName').value = 'Pembekalan Field Hybrid ICU (FHYICU) 10 Katil - Hospital Selayang';
-      document.getElementById('projRef').value = 'KKM/BPK(E)/HSEL/FHYICU-10B';
-      document.getElementById('facilityType').value = 'hospital';
-      document.getElementById('execMethod').value = 'Konvensional Perunding';
-      document.getElementById('contractRoute').value = 'konv_2026';
-      document.getElementById('headerContractSelect').value = 'konv_2026';
-      document.getElementById('numFloors').value = 1;
-      document.getElementById('maxFloorArea').value = 172;
-      document.getElementById('preparedBy').value = 'En. Norzaris Zaili / En. Ikhwan Zayadi';
-      document.getElementById('checkedBy').value = 'En. Ikhwan Zayadi / Ir. Lukman B. Salleh';
-      document.getElementById('approvedBy').value = 'En. Salim Kamaruddin (Pengurus FEMS)';
-      document.getElementById('pdaAcArea').value = 172;
-      document.getElementById('pdaNonAcArea').value = 0;
-      document.getElementById('pdaStaff').value = 40;
-      document.getElementById('vdCurrent').value = 124;
-      document.getElementById('vdLength').value = 220;
-      document.getElementById('vdCableSize').value = '0.42';
-      document.getElementById('vdFinalPct').value = 0.5;
-      document.getElementById('roofArea').value = 172;
-
-      appState.rooms = [
-        buildRoomObj('Isolation Room (10 Katil ICU)', 'wad_icu', 14.1, 10.0, 3.0, 0.0, 'led_t8_3x9', 73, 0, 20),
-        buildRoomObj('Ante Room (Kawalan & Jururawat)', 'wad_icu', 4.7, 3.0, 3.0, 0.0, 'led_t8_18', 14, 0, 8),
-        buildRoomObj('Doffing & Shower Room', 'koridor_utiliti', 2.12, 2.0, 3.0, 0.0, 'led_t8_18', 6, 0, 5),
-        buildRoomObj('Toilet & Dirty Utility (Termasuk EL)', 'koridor_utiliti', 3.43, 2.0, 3.0, 0.0, 'led_dl_24', 6, 0, 4),
-        buildRoomObj('Consumable Room & Linen Store', 'koridor_utiliti', 2.9, 2.0, 3.0, 0.0, 'led_dl_12', 12, 0, 9)
-      ];
-      appState.mechLoads = [
-        { name: 'Mech Panel (CW AHU 25.6 Ton, HEPA Exhaust & Pam DCW)', category: 'Essential (Genset)', qty: 1, kw: 58.0, df: 0.80 }
-      ];
-      appState.dbList = [
-        { code: 'DB-LP1 & DB-LP2', desc: 'Agihan Pencahayaan & Soket Am ICU', l1: 6.3, l2: 6.2, l3: 6.2 },
-        { code: 'DB-UPS (30 kVA)', desc: 'Bekalan Kritikal Katil ICU & Pemantauan', l1: 3.4, l2: 3.3, l3: 3.3 },
-        { code: 'PANEL-MECH', desc: 'CW AHU 25.6 Ton, HEPA Exhaust & Pam', l1: 19.4, l2: 19.3, l3: 19.3 }
-      ];
-      recalculateAll();
     }
 
     // ==================== TAB & MODE NAVIGATION ====================
@@ -998,6 +948,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       appState.operationMode = mode;
       [1, 2, 3].forEach(m => {
         const btn = document.getElementById('modeBtn' + m);
+        if (!btn) return;
         if (m === mode) {
           btn.className = 'px-2.5 py-1 rounded-md font-semibold bg-amber-500 text-slate-950 transition';
         } else {
@@ -1007,14 +958,17 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
       const bannerBox = document.getElementById('modeBannerBox');
       const descMap = {
-        1: '<strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), serta kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.',
+        1: '<strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan, Kipas &amp; kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.',
         2: '<strong class="text-sky-800">MOD 2 — REKABENTUK TERPERINCI (BPK KKM):</strong> Pengiraan kejuruteraan terperinci untuk Lukisan Tender, Jadual Kadar Harga (BQ) dan kelulusan TNB / SEB.',
         3: '<strong class="text-amber-900">MOD 3 — SEMAKAN LUKISAN PERUNDING (AUDIT DRAWING):</strong> Membandingkan kiraan piawai KKM dengan bilangan lampu/beban sebenar daripada lukisan yang dikemukakan oleh Perunding.'
       };
-      bannerBox.className = mode === 3
-        ? 'bg-amber-50 border border-amber-300 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2'
-        : 'bg-sky-50 border border-sky-200 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2';
-      document.getElementById('modeDescriptionText').innerHTML = descMap[mode];
+      if (bannerBox) {
+        bannerBox.className = mode === 3
+          ? 'bg-amber-50 border border-amber-300 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2'
+          : 'bg-sky-50 border border-sky-200 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2';
+      }
+      const modeDescEl = document.getElementById('modeDescriptionText');
+      if (modeDescEl) modeDescEl.innerHTML = descMap[mode] || descMap[1];
       recalculateAll();
     }
 
@@ -1040,7 +994,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     // ==================== ROOM DIMENSION, CoU & LUMINAIRE HANDLERS ====================
-    function recalcRoomPhysics(r, updateSockets = false) {
+    function recalcRoomPhysics(r, updateDefaults = false) {
       const std = ROOM_STANDARDS[r.category] || ROOM_STANDARDS.wad_icu;
       const lum = LUMINAIRE_LIBRARY[r.luminaireKey] || LUMINAIRE_LIBRARY[std.defaultLuminaire];
       r.area = Number(((r.length || 1) * (r.width || 1)).toFixed(2));
@@ -1054,9 +1008,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       if (appState.operationMode !== 3) {
         r.drawnQty = r.ledQty;
       }
-      if (updateSockets) {
+      if (updateDefaults) {
         r.sso13 = calcAutoSso(r.area, r.category);
         r.sso15 = std.defaultIso;
+        r.exhaustFan = std.defaultEf;
+        r.ceilingFan = std.defaultFan;
       }
     }
 
@@ -1156,7 +1112,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('pdaGensetNote').textContent = `${Math.round(gRatio * 100)}% MD (${facilityType.toUpperCase()})`;
       document.getElementById('pdaPaSpeakers').textContent = `${Math.ceil((acArea + nonAcArea) / 40)} unit`;
 
-      // Tab 2 SOA & Lighting
+      // Tab 2 SOA, Lighting, Exhaust Fan (61W) & Ceiling/Wall Fan (80W)
       const isAuditMode = appState.operationMode === 3;
       let totalRoomArea = 0, totalLightKw = 0, totalRoomTclKw = 0, total13A = 0, total15A = 0, hasFluorescent = false;
       appState.rooms.forEach(r => {
@@ -1166,12 +1122,13 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         r.ledQty = calcLumenMethodLamps(r.lux, r.area, lum.lumen, r.cou, r.mf);
         const activeLampCount = isAuditMode ? (r.drawnQty ?? r.ledQty) : r.ledQty;
         const lightKw = (activeLampCount * lum.watt) / 1000;
-        const ssoKw = (r.sso13 * 0.25) + (r.sso15 * 1.5);
+        const fanKw = ((Number(r.exhaustFan) || 0) * 0.061) + ((Number(r.ceilingFan) || 0) * 0.080);
+        const ssoKw = ((Number(r.sso13) || 0) * 0.25) + ((Number(r.sso15) || 0) * 1.5);
         totalRoomArea += r.area;
         totalLightKw += lightKw;
-        totalRoomTclKw += (lightKw + ssoKw);
-        total13A += r.sso13;
-        total15A += r.sso15;
+        totalRoomTclKw += (lightKw + fanKw + ssoKw);
+        total13A += (Number(r.sso13) || 0);
+        total15A += (Number(r.sso15) || 0);
       });
       const avgLpd = totalRoomArea > 0 ? (totalLightKw * 1000) / totalRoomArea : 0;
       const lpdLimit = contractRoute === 'dnb_2025' ? 10.0 : 12.0;
@@ -1256,10 +1213,10 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     function roofAreaVal() {
-      return parseFloat(document.getElementById('roofArea')?.value) || 850;
+      return parseFloat(document.getElementById('roofArea')?.value) || 250;
     }
 
-    // ==================== RENDER TAB 2: SOA TABLE ====================
+    // ==================== RENDER TAB 2: SOA TABLE (WITH EXHAUST FAN & CEILING FAN) ====================
     function renderSoaTable(lpdLimit = 12.0) {
       const isAuditMode = appState.operationMode === 3;
       const thDrawn = document.getElementById('thDrawnLamps');
@@ -1267,8 +1224,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       if (thDrawn) thDrawn.classList.toggle('hidden', !isAuditMode);
       if (hint) {
         hint.innerHTML = isAuditMode
-          ? '<span class="text-amber-800 font-semibold">Mod Semakan Lukisan Aktif:</span> Bandingkan <strong>Lampu Auto (Formula KKM)</strong> dengan <strong>Lampu Lukisan</strong> daripada pelan perunding (menyokong semakan lampu LED &amp; Fluorescent sedia ada).'
-          : 'Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong> dan pilih <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, dan <strong>Lampu Auto</strong> secara automatik.';
+          ? '<span class="text-amber-800 font-semibold">Mod Semakan Lukisan Aktif:</span> Bandingkan <strong>Lampu Auto (Formula KKM)</strong> dengan <strong>Lampu Lukisan</strong> daripada pelan perunding, serta semak kuantiti <strong>Exhaust Fan (61W)</strong> dan <strong>Kipas (80W)</strong>.'
+          : 'Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong> dan pilih <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, dan <strong>Lampu Auto</strong> secara automatik, serta menyediakan input <strong>Exhaust Fan (61W)</strong> dan <strong>Kipas (80W)</strong>.';
       }
 
       const tbody = document.getElementById('soaTableBody');
@@ -1281,8 +1238,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         r.ledQty = autoCount;
         const activeCount = isAuditMode ? (r.drawnQty ?? autoCount) : autoCount;
         const lightKw = (activeCount * lum.watt) / 1000;
+        const fanKw = ((Number(r.exhaustFan) || 0) * 0.061) + ((Number(r.ceilingFan) || 0) * 0.080);
         const lpd = r.area > 0 ? (lightKw * 1000) / r.area : 0;
-        const tcl = lightKw + (r.sso13 * 0.25) + (r.sso15 * 1.5);
+        const tcl = lightKw + fanKw + ((Number(r.sso13) || 0) * 0.25) + ((Number(r.sso15) || 0) * 1.5);
 
         const catOptions = Object.keys(ROOM_STANDARDS).map(key =>
           `<option value="${key}" ${cat === key ? 'selected' : ''}>${ROOM_STANDARDS[key].label}</option>`
@@ -1294,9 +1252,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
         return `
           <tr class="hover:bg-slate-50 ${lum.type === 'Fluorescent' ? 'bg-rose-50/40' : ''}">
-            <td class="p-1.5"><input type="text" value="${r.name}" onchange="appState.rooms[${idx}].name=this.value; recalculateAll()" class="w-full min-w-[140px] border border-slate-200 rounded px-2 py-1 font-medium" /></td>
+            <td class="p-1.5"><input type="text" value="${r.name}" onchange="appState.rooms[${idx}].name=this.value; recalculateAll()" class="w-full min-w-[130px] border border-slate-200 rounded px-2 py-1 font-medium" /></td>
             <td class="p-1.5">
-              <select onchange="onRoomCategoryChange(${idx}, this.value)" class="border border-slate-200 rounded px-1.5 py-1 bg-white font-medium text-slate-800 max-w-[175px]">
+              <select onchange="onRoomCategoryChange(${idx}, this.value)" class="border border-slate-200 rounded px-1.5 py-1 bg-white font-medium text-slate-800 max-w-[165px]">
                 ${catOptions}
               </select>
             </td>
@@ -1317,7 +1275,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
               <input type="number" step="0.01" min="0.15" max="0.95" value="${r.cou.toFixed(2)}" onchange="onRoomCoUOverride(${idx}, this.value)" title="CoU automatik daripada jadual CIBSE 70/50/20 (boleh diubah suai)" class="w-14 text-right border border-slate-200 rounded px-1.5 py-1 font-semibold text-indigo-800 bg-indigo-50/30" />
             </td>
             <td class="p-1.5">
-              <select onchange="onRoomLuminaireChange(${idx}, this.value)" class="border border-slate-200 rounded px-1.5 py-1 bg-white font-medium text-slate-800 max-w-[195px]">
+              <select onchange="onRoomLuminaireChange(${idx}, this.value)" class="border border-slate-200 rounded px-1.5 py-1 bg-white font-medium text-slate-800 max-w-[180px]">
                 ${lumOptions}
               </select>
             </td>
@@ -1329,8 +1287,10 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
                 <input type="number" value="${activeCount}" onchange="appState.rooms[${idx}].drawnQty=+this.value; recalculateAll()" class="w-14 text-right border border-amber-400 bg-white rounded px-1.5 py-1 font-bold text-amber-900" />
               </td>
             ` : ''}
-            <td class="p-1.5 text-right"><input type="number" value="${r.sso13}" onchange="appState.rooms[${idx}].sso13=+this.value; recalculateAll()" class="w-14 text-right border border-slate-200 rounded px-1.5 py-1" /></td>
-            <td class="p-1.5 text-right"><input type="number" value="${r.sso15}" onchange="appState.rooms[${idx}].sso15=+this.value; recalculateAll()" class="w-12 text-right border border-slate-200 rounded px-1.5 py-1" /></td>
+            <td class="p-1.5 text-right bg-cyan-50/40"><input type="number" min="0" value="${r.exhaustFan || 0}" onchange="appState.rooms[${idx}].exhaustFan=+this.value; recalculateAll()" title="Bilangan Exhaust Fan (61W/unit)" class="w-14 text-right border border-cyan-300 bg-white rounded px-1.5 py-1 font-semibold text-cyan-900" /></td>
+            <td class="p-1.5 text-right bg-cyan-50/40"><input type="number" min="0" value="${r.ceilingFan || 0}" onchange="appState.rooms[${idx}].ceilingFan=+this.value; recalculateAll()" title="Bilangan Kipas Siling / Dinding (80W/unit)" class="w-14 text-right border border-cyan-300 bg-white rounded px-1.5 py-1 font-semibold text-cyan-900" /></td>
+            <td class="p-1.5 text-right"><input type="number" min="0" value="${r.sso13}" onchange="appState.rooms[${idx}].sso13=+this.value; recalculateAll()" class="w-14 text-right border border-slate-200 rounded px-1.5 py-1" /></td>
+            <td class="p-1.5 text-right"><input type="number" min="0" value="${r.sso15}" onchange="appState.rooms[${idx}].sso15=+this.value; recalculateAll()" class="w-12 text-right border border-slate-200 rounded px-1.5 py-1" /></td>
             <td class="p-1.5 text-right font-bold ${lpd > lpdLimit ? 'text-rose-600' : 'text-emerald-700'}">${lpd.toFixed(2)}</td>
             <td class="p-1.5 text-right font-bold text-slate-900">${tcl.toFixed(2)}</td>
             <td class="p-1.5 text-center"><button onclick="appState.rooms.splice(${idx},1); recalculateAll()" class="text-rose-600 hover:underline font-semibold">Padam</button></td>
@@ -1341,7 +1301,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
     function addRoomRow() {
       appState.rooms.push(
-        buildRoomObj('Bilik Konsultasi / Wad Baharu', 'wad_icu', 10.0, 6.0, 3.0, 0.0, 'led_panel_36', calcAutoSso(60, 'wad_icu'), 1)
+        buildRoomObj('Ruang Baharu', 'koridor_utiliti', 4.0, 3.0, 3.0, 0.0, 'led_dl_18', calcAutoSso(12, 'koridor_utiliti'), 0, 1, 0)
       );
       recalculateAll();
     }
@@ -1374,7 +1334,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     function addMechRow() {
-      appState.mechLoads.push({ name: 'Unit Penyaman Udara / Pam Tambahan', category: 'Essential (Genset)', qty: 1, kw: 5.5, df: 0.80 });
+      appState.mechLoads.push({ name: 'Unit Penyaman Udara / Ekzos / Pam', category: 'Essential (Genset)', qty: 1, kw: 5.5, df: 0.80 });
       recalculateAll();
     }
 
@@ -1422,21 +1382,16 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           <rect x="40" y="95" width="720" height="32" rx="4" fill="#1e293b" />
           <text x="400" y="115" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">PAPAN SUIS UTAMA (MSB / EMSB KKM) — INCOMER ${incomer}A 4P MCCB + SPD TYPE 1+2</text>
 
-          <line x1="160" y1="127" x2="160" y2="155" stroke="#334155" stroke-width="2" />
-          <line x1="400" y1="127" x2="400" y2="155" stroke="#334155" stroke-width="2" />
-          <line x1="640" y1="127" x2="640" y2="155" stroke="#334155" stroke-width="2" />
+          <line x1="250" y1="127" x2="250" y2="155" stroke="#334155" stroke-width="2" />
+          <line x1="570" y1="127" x2="570" y2="155" stroke="#334155" stroke-width="2" />
 
-          <rect x="60" y="155" width="200" height="42" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
-          <text x="160" y="173" fill="#0c4a6e" font-size="10" font-weight="bold" text-anchor="middle">${appState.dbList[0]?.code || 'DB-1'} (63A TPN)</text>
-          <text x="160" y="187" fill="#0369a1" font-size="9" text-anchor="middle">Beban Pencahayaan &amp; Soket Am</text>
+          <rect x="130" y="155" width="240" height="42" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
+          <text x="250" y="173" fill="#0c4a6e" font-size="10" font-weight="bold" text-anchor="middle">${appState.dbList[0]?.code || 'DB-UTAMA-1'} (63A TPN)</text>
+          <text x="250" y="187" fill="#0369a1" font-size="9" text-anchor="middle">Pencahayaan, Exhaust Fan &amp; Soket</text>
 
-          <rect x="300" y="155" width="200" height="42" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
-          <text x="400" y="173" fill="#0c4a6e" font-size="10" font-weight="bold" text-anchor="middle">${appState.dbList[1]?.code || 'DB-2'} (63A TPN)</text>
-          <text x="400" y="187" fill="#0369a1" font-size="9" text-anchor="middle">Beban Klinik / UPS Kritikal</text>
-
-          <rect x="540" y="155" width="200" height="42" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
-          <text x="640" y="173" fill="#78350f" font-size="10" font-weight="bold" text-anchor="middle">${appState.dbList[2]?.code || 'EMSB'} (100A TPN)</text>
-          <text x="640" y="187" fill="#92400e" font-size="9" text-anchor="middle">Mekanikal, HVAC &amp; Perubatan</text>
+          <rect x="450" y="155" width="240" height="42" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+          <text x="570" y="173" fill="#78350f" font-size="10" font-weight="bold" text-anchor="middle">${appState.dbList[1]?.code || 'DB-MEKANIKAL'} (100A TPN)</text>
+          <text x="570" y="187" fill="#92400e" font-size="9" text-anchor="middle">Mekanikal, HVAC &amp; Perubatan</text>
         </svg>
       `;
       return imbPct;
@@ -1446,7 +1401,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     function renderCableAndSolar(roofArea, solarCheck) {
       const amp = parseFloat(document.getElementById('vdCurrent').value) || 0;
       const len = parseFloat(document.getElementById('vdLength').value) || 0;
-      const mvAm = parseFloat(document.getElementById('vdCableSize').value) || 0.42;
+      const mvAm = parseFloat(document.getElementById('vdCableSize').value) || 1.15;
       const finalVd = parseFloat(document.getElementById('vdFinalPct').value) || 0;
 
       const submainVoltDrop = (mvAm * amp * len) / 1000;
@@ -1516,6 +1471,10 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
     // ==================== EXCEL IMPORT & EXPORT ====================
     function exportToExcel() {
+      if (typeof XLSX === 'undefined') {
+        alert('Pustaka Excel (SheetJS) gagal dimuatkan daripada rangkaian. Sila semak sambungan internet dan cuba semula.');
+        return;
+      }
       const wb = XLSX.utils.book_new();
       const isAuditMode = appState.operationMode === 3;
       const projInfo = [
@@ -1532,7 +1491,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(projInfo), 'Ringkasan_KKM');
 
-      const soaRows = [['Nama Ruang', 'Kategori Piawai', 'L (m)', 'W (m)', 'H (m)', 'Paras Rujukan (m)', 'Luas (m2)', 'Room Index (k)', 'CoU', 'Jenis Luminair', 'Lux Piawai', 'Bil Lampu', 'Watt/Unit', '13A SSO', '15A/Isolator']];
+      const soaRows = [['Nama Ruang', 'Kategori Piawai', 'L (m)', 'W (m)', 'H (m)', 'Paras Rujukan (m)', 'Luas (m2)', 'Room Index (k)', 'CoU', 'Jenis Luminair', 'Lux Piawai', 'Bil Lampu', 'Watt/Unit', 'Exhaust Fan (61W)', 'Kipas (80W)', '13A SSO', '15A/Isolator']];
       appState.rooms.forEach(r => {
         const lamps = isAuditMode ? (r.drawnQty ?? r.ledQty) : r.ledQty;
         const k = calcRoomIndex(r.length, r.width, r.height, r.refPlane);
@@ -1550,6 +1509,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           r.lux,
           lamps,
           r.ledWatt,
+          r.exhaustFan || 0,
+          r.ceilingFan || 0,
           r.sso13,
           r.sso15
         ]);
@@ -1565,6 +1526,10 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     async function handleExcelImport(event) {
+      if (typeof XLSX === 'undefined') {
+        alert('Pustaka Excel gagal dimuatkan daripada rangkaian.');
+        return;
+      }
       const file = event.target.files[0];
       if (!file) return;
       pendingExcelFile = file;
@@ -1583,7 +1548,16 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
               const W = Number(r['W (m)']) || side;
               const H = Number(r['H (m)']) || 3.0;
               const refPlane = r['Paras Rujukan (m)'] !== undefined ? Number(r['Paras Rujukan (m)']) : 0.0;
-              const obj = buildRoomObj(r['Nama Ruang'] || 'Ruang Import', 'wad_icu', L, W, H, refPlane, 'led_panel_36', Number(r['13A SSO']) || 4, Number(r['15A/Isolator']) || 0);
+              const obj = buildRoomObj(
+                r['Nama Ruang'] || 'Ruang Import',
+                'wad_icu',
+                L, W, H, refPlane,
+                'led_panel_36',
+                Number(r['13A SSO']) || 4,
+                Number(r['15A/Isolator']) || 0,
+                Number(r['Exhaust Fan (61W)']) || 0,
+                Number(r['Kipas (80W)']) || 0
+              );
               if (r['CoU']) obj.cou = Number(r['CoU']);
               if (r['Bil Lampu'] || r['Bil LED']) {
                 obj.drawnQty = Number(r['Bil Lampu'] || r['Bil LED']);
@@ -1609,26 +1583,42 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const tab8Pill = document.getElementById('tab8StatusPill');
       const diagBox = document.getElementById('supabaseDiagnosticBox');
 
-      label.textContent = text;
+      if (label) label.textContent = text;
       if (status === 'ok') {
-        badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 cursor-pointer';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        tab8Pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-        tab8Pill.textContent = '● Bersambung ke Supabase';
-        diagBox.classList.add('hidden');
+        if (badge) badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 cursor-pointer';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        if (tab8Pill) {
+          tab8Pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          tab8Pill.textContent = '● Bersambung ke Supabase';
+        }
+        if (diagBox) diagBox.classList.add('hidden');
       } else {
-        badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1.5 cursor-pointer';
-        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
-        tab8Pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
-        tab8Pill.textContent = '● Ralat Sambungan';
-        if (diagMsg) {
+        if (badge) badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1.5 cursor-pointer';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        if (tab8Pill) {
+          tab8Pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+          tab8Pill.textContent = '● Ralat / Luar Talian';
+        }
+        if (diagBox && diagMsg) {
           diagBox.innerHTML = `<strong>Diagnostik Sambungan Supabase:</strong> ${diagMsg}`;
           diagBox.classList.remove('hidden');
         }
       }
     }
 
+    function withTimeout(promise, ms = 6000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Tamat masa sambungan (Timeout 6s)')), ms))
+      ]);
+    }
+
     async function initAndLoadSupabase(manualTrigger = false) {
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        setSupabaseBadge('err', 'Supabase: CDN Disekat / Offline', 'Pustaka Supabase JS tidak dapat dimuatkan daripada CDN. Semua fungsi kalkulator tempatan kekal aktif.');
+        return;
+      }
+
       const url = (document.getElementById('sbUrlInput').value || DEFAULT_SB_URL).trim();
       const userKey = (document.getElementById('sbKeyInput').value || DEFAULT_SB_PUBLISHABLE).trim();
       safeSet('kkm_sb_url', url);
@@ -1640,41 +1630,54 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       for (const key of keysToTry) {
         try {
           const client = window.supabase.createClient(url, key, { auth: { persistSession: false } });
-          const { data, error } = await client.from(SB_TABLE).select('*').order('created_at', { ascending: false }).limit(50);
-          if (!error) {
+          const res = await withTimeout(
+            client.from(SB_TABLE).select('*').order('created_at', { ascending: false }).limit(50),
+            6000
+          );
+          if (!res.error) {
             supabaseClient = client;
             document.getElementById('sbKeyInput').value = key;
-            cachedLogs = data || [];
+            cachedLogs = res.data || [];
             const refId = url.replace('https://', '').split('.')[0];
             setSupabaseBadge('ok', `Supabase: Bersambung • ${refId}`);
             renderLogsTable();
             return;
           }
-          lastErr = error.message || JSON.stringify(error);
+          lastErr = res.error.message || JSON.stringify(res.error);
         } catch (e) {
           lastErr = e.message;
         }
       }
 
-      setSupabaseBadge('err', 'Supabase: Ralat Sambungan', `${lastErr}. Pastikan skrip SQL di atas telah dijalankan dalam SQL Editor Supabase.`);
-      document.getElementById('logsTableBody').innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-600 font-medium">Gagal mencapai jadual pangkalan data: ${lastErr}</td></tr>`;
+      setSupabaseBadge('err', 'Supabase: Gagal Sambung', `${lastErr}. Pastikan sambungan internet aktif dan skrip SQL telah dijalankan di Supabase.`);
+      const logsTbody = document.getElementById('logsTableBody');
+      if (logsTbody) {
+        logsTbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-600 font-medium">Gagal mencapai jadual pangkalan data: ${lastErr}</td></tr>`;
+      }
     }
 
     async function loadProjectLogs() {
       if (!supabaseClient) return initAndLoadSupabase(true);
-      const { data, error } = await supabaseClient.from(SB_TABLE).select('*').order('created_at', { ascending: false }).limit(50);
-      if (error) {
-        setSupabaseBadge('err', 'Supabase: Ralat Sambungan', error.message);
-        return;
+      try {
+        const res = await withTimeout(
+          supabaseClient.from(SB_TABLE).select('*').order('created_at', { ascending: false }).limit(50),
+          6000
+        );
+        if (res.error) {
+          setSupabaseBadge('err', 'Supabase: Ralat Sambungan', res.error.message);
+          return;
+        }
+        cachedLogs = res.data || [];
+        renderLogsTable();
+      } catch (e) {
+        setSupabaseBadge('err', 'Supabase: Tamat Masa', e.message);
       }
-      cachedLogs = data || [];
-      renderLogsTable();
     }
 
     async function saveProjectToSupabase() {
       if (!supabaseClient) await initAndLoadSupabase(true);
       if (!supabaseClient) {
-        alert('Sambungan Supabase belum aktif. Sila semak Tab 8.');
+        alert('Sambungan Supabase belum aktif. Sila semak Tab 8 atau sambungan internet anda.');
         switchTab(8);
         return;
       }
@@ -1845,14 +1848,25 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       alert('Skrip SQL berjaya disalin!');
     }
 
-    // ==================== INITIALIZE ON LOAD ====================
-    window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('sbUrlInput').value = safeGet('kkm_sb_url', DEFAULT_SB_URL);
-      document.getElementById('sbKeyInput').value = safeGet('kkm_sb_key', DEFAULT_SB_PUBLISHABLE);
-      restoreDraftFromLocal();
-      setOperationMode(appState.operationMode || 1);
+    // ==================== SAFE INITIALIZATION ON LOAD ====================
+    function bootApp() {
+      try {
+        document.getElementById('sbUrlInput').value = safeGet('kkm_sb_url', DEFAULT_SB_URL);
+        document.getElementById('sbKeyInput').value = safeGet('kkm_sb_key', DEFAULT_SB_PUBLISHABLE);
+        restoreDraftFromLocal();
+        setOperationMode(appState.operationMode || 1);
+      } catch (err) {
+        appState = getDefaultState();
+        setOperationMode(1);
+      }
       initAndLoadSupabase(false);
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
   </script>
 </body>
 </html>
