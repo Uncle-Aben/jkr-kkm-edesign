@@ -903,37 +903,52 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     let appState = getDefaultState();
 
     // ==================== AUTO-SAVE, LOAD & DELETE DRAFT ====================
+    function collectFormSnapshot() {
+      return {
+        projName: document.getElementById('projName').value,
+        projRef: document.getElementById('projRef').value,
+        facilityType: document.getElementById('facilityType').value,
+        execMethod: document.getElementById('execMethod').value,
+        contractRoute: document.getElementById('contractRoute').value,
+        coastalZone: document.getElementById('coastalZone').value,
+        numFloors: document.getElementById('numFloors').value,
+        maxFloorArea: document.getElementById('maxFloorArea').value,
+        solarMandatoryCheck: document.getElementById('solarMandatoryCheck').checked,
+        preparedBy: document.getElementById('preparedBy').value,
+        checkedBy: document.getElementById('checkedBy').value,
+        approvedBy: document.getElementById('approvedBy').value,
+        pdaAcArea: document.getElementById('pdaAcArea').value,
+        pdaNonAcArea: document.getElementById('pdaNonAcArea').value,
+        pdaStaff: document.getElementById('pdaStaff').value,
+        vdAutoCurrentCheck: document.getElementById('vdAutoCurrentCheck').checked,
+        vdRouteLabel: document.getElementById('vdRouteLabel').value,
+        vdCurrent: document.getElementById('vdCurrent').value,
+        vdLength: document.getElementById('vdLength').value,
+        vdCableSize: document.getElementById('vdCableSize').value,
+        vdBreakerIn: document.getElementById('vdBreakerIn').value,
+        vdFinalPct: document.getElementById('vdFinalPct').value,
+        psccTxKva: document.getElementById('psccTxKva').value,
+        initialPf: document.getElementById('initialPf').value,
+        roofArea: document.getElementById('roofArea').value,
+        numBeds: document.getElementById('numBeds').value
+      };
+    }
+
+    function applyFormSnapshot(form) {
+      if (!form) return;
+      Object.keys(form).forEach(k => {
+        const el = document.getElementById(k);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = Boolean(form[k]);
+        else el.value = form[k];
+      });
+      document.getElementById('headerContractSelect').value = document.getElementById('contractRoute').value;
+    }
+
     function saveDraftToLocal() {
       try {
         const snapshot = {
-          form: {
-            projName: document.getElementById('projName').value,
-            projRef: document.getElementById('projRef').value,
-            facilityType: document.getElementById('facilityType').value,
-            execMethod: document.getElementById('execMethod').value,
-            contractRoute: document.getElementById('contractRoute').value,
-            coastalZone: document.getElementById('coastalZone').value,
-            numFloors: document.getElementById('numFloors').value,
-            maxFloorArea: document.getElementById('maxFloorArea').value,
-            solarMandatoryCheck: document.getElementById('solarMandatoryCheck').checked,
-            preparedBy: document.getElementById('preparedBy').value,
-            checkedBy: document.getElementById('checkedBy').value,
-            approvedBy: document.getElementById('approvedBy').value,
-            pdaAcArea: document.getElementById('pdaAcArea').value,
-            pdaNonAcArea: document.getElementById('pdaNonAcArea').value,
-            pdaStaff: document.getElementById('pdaStaff').value,
-            vdAutoCurrentCheck: document.getElementById('vdAutoCurrentCheck').checked,
-            vdRouteLabel: document.getElementById('vdRouteLabel').value,
-            vdCurrent: document.getElementById('vdCurrent').value,
-            vdLength: document.getElementById('vdLength').value,
-            vdCableSize: document.getElementById('vdCableSize').value,
-            vdBreakerIn: document.getElementById('vdBreakerIn').value,
-            vdFinalPct: document.getElementById('vdFinalPct').value,
-            psccTxKva: document.getElementById('psccTxKva').value,
-            initialPf: document.getElementById('initialPf').value,
-            roofArea: document.getElementById('roofArea').value,
-            numBeds: document.getElementById('numBeds').value
-          },
+          form: collectFormSnapshot(),
           appState
         };
         safeSet(DRAFT_KEY, JSON.stringify(snapshot));
@@ -1032,15 +1047,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       if (!raw) return;
       try {
         const parsed = JSON.parse(raw);
-        if (parsed.form) {
-          Object.keys(parsed.form).forEach(k => {
-            const el = document.getElementById(k);
-            if (!el) return;
-            if (el.type === 'checkbox') el.checked = Boolean(parsed.form[k]);
-            else el.value = parsed.form[k];
-          });
-          document.getElementById('headerContractSelect').value = document.getElementById('contractRoute').value;
-        }
+        if (parsed.form) applyFormSnapshot(parsed.form);
         if (parsed.appState && Array.isArray(parsed.appState.rooms)) {
           appState = parsed.appState;
           appState.rooms = normalizeRooms(appState.rooms);
@@ -1069,6 +1076,10 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('vdBreakerIn').value = '100';
       document.getElementById('vdFinalPct').value = 0.5;
       document.getElementById('roofArea').value = 250;
+
+      pendingExcelFile = null;
+      const attEl = document.getElementById('attachedExcelLabel');
+      if (attEl) attEl.textContent = 'Tiada fail .xlsx dimuat naik (Hanya rekod JSON disimpan)';
 
       appState = getDefaultState();
       setOperationMode(1);
@@ -1380,9 +1391,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       saveDraftToLocal();
 
       return {
-        totalTclKw, totalMdKw, totalMdKva, ibAmp, incomer, chosenGenset,
-        totalVdPct: d11Metrics.totalVdPct, d11Metrics, imbalancePct, uncheckedCount,
-        totalLightKw, totalRoomArea, avgLpd, essentialKw
+        totalTclKw, totalMdKw, totalMdKva, ibAmp, ibSpare, incomer, busbarSpec: busbarMap[incomer] || '10mm x 60mm',
+        chosenGenset, gensetReqKva, totalVdPct: d11Metrics.totalVdPct, d11Metrics, imbalancePct, uncheckedCount,
+        totalLightKw, totalRoomArea, avgLpd, lpdLimit, lpdPass, essentialKw,
+        totalRoomTclKw, roomMdKw, totalMechTclKw, totalMechMdKw,
+        totalAutoLampUnits, totalDrawnLampUnits, totalEfUnits, totalFanUnits, total13A, total15A
       };
     }
 
@@ -1683,7 +1696,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         submainVoltDrop, submainPct, totalVdPct, t1, rCos, xSin,
         cableSize, itab: cData.itab, rTab: cData.r, xTab: cData.x, zTab: cData.z,
         breakerIn, amp, len, finalVd, passIbInItab, passVd,
-        pfInit, multiplier, nc415, qc525, reqCapKvar, psccKa
+        pfInit, multiplier, nc415, qc525, reqCapKvar, psccKa, txKva, solarArea, solarKwp
       };
     }
 
@@ -1726,12 +1739,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     // ==================== OFFICIAL 4-SHEET KKM EXCEL EXPORT & TWO-WAY IMPORT ====================
-    function exportOfficialKkmExcel() {
-      if (typeof XLSX === 'undefined') {
-        alert('Pustaka Excel (SheetJS) gagal dimuatkan daripada rangkaian. Sila semak sambungan internet dan cuba semula.');
-        return;
-      }
-
+    function buildKkmWorkbook() {
       const m = recalculateAll();
       const wb = XLSX.utils.book_new();
       const projName = document.getElementById('projName').value;
@@ -1767,4 +1775,525 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         ['2. Actual Conductor Operating Temp, t1', '=', Number(d11.t1.toFixed(2)), '°C', '', 'Formula: ta + (Ib² / Itab²) × (90 - tr)  [ta=32°C, tp=70°C, tr=30°C]', '', ''],
         ['3. Effective Impedance (r·cosθ + x·sinθ)', '=', Number((d11.rCos + d11.xSin).toFixed(3)), 'mV/A/m', '', `r·cosθ = ${d11.rCos.toFixed(3)} + x·sinθ = ${d11.xSin.toFixed(3)}`, '', ''],
         ['4. Submain Voltage Drop, VD (V)', '=', Number(d11.submainVoltDrop.toFixed(2)), 'V', '', 'Formula: ((400 + t1)/(400 + tp)) × (r·cosθ + x·sinθ) × Ib × L × 10⁻³', '', ''],
-        ['5. Submain Voltage Drop (%)', '=', Number(d11.submainPct.toFixed
+        ['5. Submain Voltage Drop (%)', '=', Number(d11.submainPct.toFixed(2)), '%', '', 'Formula: (VD / 400) × 100', '', ''],
+        ['6. Final Circuit Voltage Drop (%)', '=', Number(d11.finalVd.toFixed(2)), '%', '', 'Piawaian Litar Akhir (0.5%)', '', ''],
+        ['7. Total Voltage Drop (%)', '=', Number(d11.totalVdPct.toFixed(2)), '%', '', 'Had Maksimum KKM / MS IEC 60364 ≤ 3.5%', '', ''],
+        ['8. Protection Coordination Check', '=', d11.passIbInItab ? 'PATUH (Ib ≤ In ≤ Itab)' : 'SEMAK SAIZ', '', '', `${d11.amp.toFixed(1)}A ≤ ${d11.breakerIn}A ≤ ${d11.itab}A`, '', ''],
+        ['9. OVERALL COMPLIANCE STATUS', '=', (d11.passVd && d11.passIbInItab) ? 'LULUS' : 'PERLU SEMAKAN', '', '', '', '', '']
+      ];
+
+      // SHEET 2: LOAD LIST CALCULATION (SCHEDULE H & MECHANICAL LOADS)
+      const loadSheetData = [
+        ['JADUAL PENGIRAAN BEBAN ELEKTRIK & SCHEDULE H — BAHAGIAN PERKHIDMATAN KEJURUTERAAN (BPK KKM)'],
+        ['PROJEK :', projName, '', 'NO. RUJUKAN :', projRef, '', 'TARIKH :', todayStr],
+        ['DISEDIAKAN OLEH :', prepBy, '', 'DISEMAK OLEH :', chkBy, '', 'DISAHKAN OLEH :', appBy],
+        [],
+        ['BAHAGIAN A: BEBAN RUANG (PENCAHAYAAN, EXHAUST FAN, KIPAS & SOKET SCHEDULE H)'],
+        ['Bil.', 'Nama Ruang / Jabatan', 'Bekalan', 'Luas (m²)', 'Luminair', 'Bil. Lampu', 'Kuasa Cahaya (kW)', 'Exhaust Fan (61W)', 'Kipas (80W)', '13A SSO (250W)', '15A / Iso (1500W)', 'TCL Ruang (kW)', 'DF', 'MD Ruang (kW)']
+      ];
+
+      appState.rooms.forEach((r, idx) => {
+        const lum = LUMINAIRE_LIBRARY[r.luminaireKey] || LUMINAIRE_LIBRARY.led_panel_36;
+        const activeCount = isAuditMode ? (r.drawnQty ?? r.ledQty) : r.ledQty;
+        const lightKw = (activeCount * lum.watt) / 1000;
+        const ef = Number(r.exhaustFan) || 0;
+        const cf = Number(r.ceilingFan) || 0;
+        const s13 = Number(r.sso13) || 0;
+        const s15 = Number(r.sso15) || 0;
+        const tcl = lightKw + (ef * 0.061) + (cf * 0.080) + (s13 * 0.25) + (s15 * 1.5);
+        const md = tcl * 0.65;
+        loadSheetData.push([
+          idx + 1, r.name, r.supplyType || 'Normal', r.area, lum.label, activeCount,
+          Number(lightKw.toFixed(3)), ef, cf, s13, s15,
+          Number(tcl.toFixed(3)), 0.65, Number(md.toFixed(3))
+        ]);
+      });
+
+      loadSheetData.push([
+        '', 'JUMLAH BEBAN RUANG', '', Number(m.totalRoomArea.toFixed(1)), '', isAuditMode ? m.totalDrawnLampUnits : m.totalAutoLampUnits,
+        Number(m.totalLightKw.toFixed(3)), m.totalEfUnits, m.totalFanUnits, m.total13A, m.total15A,
+        Number(m.totalRoomTclKw.toFixed(3)), 0.65, Number(m.roomMdKw.toFixed(3))
+      ]);
+
+      loadSheetData.push([]);
+      loadSheetData.push(['BAHAGIAN B: BEBAN MEKANIKAL & PERALATAN PERUBATAN KHAS']);
+      loadSheetData.push(['Bil.', 'Peralatan Mekanikal / Perubatan', 'Kategori Bekalan', 'Unit', 'Kadar (kW/Unit)', 'Starter Piawai', 'Diversity Factor', 'TCL (kW)', 'MD (kW)']);
+
+      appState.mechLoads.forEach((mech, idx) => {
+        const tcl = mech.qty * mech.kw;
+        const md = tcl * mech.df;
+        loadSheetData.push([
+          idx + 1, mech.name, mech.category, mech.qty, mech.kw, getMotorStarter(mech.kw), mech.df,
+          Number(tcl.toFixed(3)), Number(md.toFixed(3))
+        ]);
+      });
+
+      loadSheetData.push([
+        '', 'JUMLAH BEBAN MEKANIKAL & PERUBATAN', '', '', '', '', '',
+        Number(m.totalMechTclKw.toFixed(3)), Number(m.totalMechMdKw.toFixed(3))
+      ]);
+
+      loadSheetData.push([]);
+      loadSheetData.push(['BAHAGIAN C: RINGKASAN BEBAN KESELURUHAN & SAIZ INCOMER MSB']);
+      loadSheetData.push(['Jumlah Connected Load (TCL)', Number(m.totalTclKw.toFixed(2)), 'kW']);
+      loadSheetData.push(['Jumlah Maximum Demand (MD)', Number(m.totalMdKw.toFixed(2)), 'kW']);
+      loadSheetData.push(['Jumlah Apparent Power (@ PF 0.85)', Number(m.totalMdKva.toFixed(2)), 'kVA']);
+      loadSheetData.push(['Arus Rekabentuk (Ib)', Number(m.ibAmp.toFixed(2)), 'A']);
+      loadSheetData.push(['Arus Rekabentuk + 30% Spare', Number(m.ibSpare.toFixed(2)), 'A']);
+      loadSheetData.push(['Cadangan Incomer MSB', `${m.incomer}A 4P MCCB`, m.busbarSpec]);
+      loadSheetData.push(['Ketidakseimbangan Fasa (Phase Imbalance)', `${m.imbalancePct.toFixed(2)}%`, m.imbalancePct <= 5 ? 'LULUS (≤ 5%)' : 'MELEBIHI 5%']);
+
+      // SHEET 3: LUX CALCULATION FLOOR PLAN
+      const luxSheetData = [
+        ['PENGIRAAN PENCAHAYAAN (LUMEN METHOD) & LPD — KKM'],
+        ['PROJEK :', projName, '', 'NO. RUJUKAN :', projRef, '', 'HAD LPD :', `${m.lpdLimit} W/m²`],
+        [],
+        ['Bil.', 'Nama Ruang', 'Kategori', 'L (m)', 'W (m)', 'H (m)', 'Paras Rujukan (m)', 'Luas (m²)', 'Target Lux', 'Room Index (k)', 'CoU', 'MF', 'Jenis Luminair', 'Watt/Unit', 'Lumen/Unit', 'Lampu Auto (KKM)', 'Lampu Lukisan', 'Sisihan', 'Kuasa Cahaya (W)', 'LPD (W/m²)', 'Status LPD']
+      ];
+
+      appState.rooms.forEach((r, idx) => {
+        const lum = LUMINAIRE_LIBRARY[r.luminaireKey] || LUMINAIRE_LIBRARY.led_panel_36;
+        const k = calcRoomIndex(r.length, r.width, r.height, r.refPlane);
+        const drawnCount = r.drawnQty ?? r.ledQty;
+        const activeCount = isAuditMode ? drawnCount : r.ledQty;
+        const watts = activeCount * lum.watt;
+        const lpd = r.area > 0 ? watts / r.area : 0;
+        luxSheetData.push([
+          idx + 1, r.name, r.category, r.length, r.width, r.height, r.refPlane, r.area, r.lux,
+          Number(k.toFixed(2)), Number(r.cou.toFixed(2)), r.mf, lum.label, lum.watt, lum.lumen,
+          r.ledQty, drawnCount, drawnCount - r.ledQty, watts, Number(lpd.toFixed(2)),
+          lpd <= m.lpdLimit ? 'LULUS' : 'MELEBIHI HAD'
+        ]);
+      });
+
+      luxSheetData.push([
+        '', 'JUMLAH / PURATA KESELURUHAN', '', '', '', '', '', Number(m.totalRoomArea.toFixed(1)), '', '', '', '', '', '', '',
+        m.totalAutoLampUnits, m.totalDrawnLampUnits, m.totalDrawnLampUnits - m.totalAutoLampUnits,
+        Number((m.totalLightKw * 1000).toFixed(0)), Number(m.avgLpd.toFixed(2)), m.lpdPass ? 'LULUS' : 'MELEBIHI HAD'
+      ]);
+
+      // SHEET 4: GENSET, PSCC, CAPACITOR BANK & SOLAR PV
+      const gensetCapSheetData = [
+        ['PENGIRAAN SET JANAKUASA (L-S5), PSCC, CAPACITOR BANK & SOLAR PV (LV K.32)'],
+        ['PROJEK :', projName, '', 'NO. RUJUKAN :', projRef],
+        [],
+        ['1. SAIZ SET JANAKUASA TUNGGU SEDIA (STANDBY GENSET — SPESIFIKASI L-S5)', '', ''],
+        ['Jumlah Beban Essential (MD)', Number(m.essentialKw.toFixed(2)), 'kW'],
+        ['Faktor Simpanan (Spare Capacity)', '30%', ''],
+        ['Faktor Kuasa Genset (PF)', 0.80, ''],
+        ['Kapasiti Minimum Diperlukan', Number(m.gensetReqKva.toFixed(2)), 'kVA'],
+        ['Saiz Piawai Genset Dicadangkan', `${m.chosenGenset} kVA`, '3-Fasa 400V 50Hz + ATS'],
+        [],
+        ['2. CAPACITOR BANK (POWER FACTOR CORRECTION @ 525V DETUNED)', '', ''],
+        ['Jumlah Maximum Demand (MD)', Number(m.totalMdKw.toFixed(2)), 'kW'],
+        ['Faktor Kuasa Asal (Initial PF)', d11.pfInit, ''],
+        ['Faktor Kuasa Sasaran (Target PF)', 0.95, ''],
+        ['Faktor Pendarab (tan φ1 - tan φ2)', Number(d11.multiplier.toFixed(4)), ''],
+        ['Keperluan Reaktif Bersih (Nc @ 415V)', Number(d11.nc415.toFixed(2)), 'kVAR'],
+        ['Kapasiti Terkadang (Qc @ 525V, 7% Detuned)', Number(d11.qc525.toFixed(2)), 'kVAR'],
+        ['Saiz Piawai Capacitor Bank Dicadangkan', `${d11.reqCapKvar} kVAR`, '525V Heavy Duty + 7% Detuned Reactor'],
+        [],
+        ['3. SEMAKAN PSCC & KAPASITI SOLAR PV (SPESIFIKASI LV K.32)', '', ''],
+        ['Saiz Pengubah TNB / SEB', `${d11.txKva} kVA`, ''],
+        ['Anggaran Arus Litar Pintas (PSCC di MSB)', Number(d11.psccKa.toFixed(2)), 'kA'],
+        ['Luas Bumbung Efektif (30%)', Number(d11.solarArea.toFixed(1)), 'm²'],
+        ['Anggaran Kapasiti Solar PV', Number(d11.solarKwp.toFixed(2)), 'kWp']
+      ];
+
+      const wsD11 = XLSX.utils.aoa_to_sheet(d11SheetData);
+      const wsLoad = XLSX.utils.aoa_to_sheet(loadSheetData);
+      const wsLux = XLSX.utils.aoa_to_sheet(luxSheetData);
+      const wsGenset = XLSX.utils.aoa_to_sheet(gensetCapSheetData);
+
+      wsD11['!cols'] = [{ wch: 36 }, { wch: 4 }, { wch: 16 }, { wch: 10 }, { wch: 4 }, { wch: 34 }, { wch: 4 }, { wch: 34 }];
+      wsLoad['!cols'] = [{ wch: 6 }, { wch: 32 }, { wch: 18 }, { wch: 12 }, { wch: 34 }, { wch: 12 }, { wch: 16 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 8 }, { wch: 14 }];
+      wsLux['!cols'] = [{ wch: 6 }, { wch: 30 }, { wch: 16 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 14 }, { wch: 11 }, { wch: 10 }, { wch: 12 }, { wch: 8 }, { wch: 7 }, { wch: 34 }, { wch: 10 }, { wch: 11 }, { wch: 14 }, { wch: 13 }, { wch: 10 }, { wch: 15 }, { wch: 12 }, { wch: 14 }];
+      wsGenset['!cols'] = [{ wch: 44 }, { wch: 18 }, { wch: 32 }];
+
+      XLSX.utils.book_append_sheet(wb, wsD11, 'Schedule D11');
+      XLSX.utils.book_append_sheet(wb, wsLoad, 'Load List Calculation');
+      XLSX.utils.book_append_sheet(wb, wsLux, 'Lux Calculation Floor Plan');
+      XLSX.utils.book_append_sheet(wb, wsGenset, 'Genset & Cap Bank');
+
+      return { wb, projRef };
+    }
+
+    function exportOfficialKkmExcel() {
+      if (typeof XLSX === 'undefined') {
+        alert('Pustaka Excel (SheetJS) gagal dimuatkan daripada rangkaian. Sila semak sambungan internet dan cuba semula.');
+        return;
+      }
+      const { wb, projRef } = buildKkmWorkbook();
+      const safeRef = (projRef || 'KKM_BPK').replace(/[^a-zA-Z0-9_-]/g, '_');
+      XLSX.writeFile(wb, `${safeRef}_KKM_eDesign_Audit.xlsx`);
+    }
+
+    function handleExcelImport(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        alert('Pustaka Excel (SheetJS) tidak tersedia. Sila semak sambungan internet.');
+        return;
+      }
+
+      pendingExcelFile = file;
+      const attEl = document.getElementById('attachedExcelLabel');
+      if (attEl) {
+        attEl.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          let importedRoomsCount = 0;
+          let importedMechCount = 0;
+
+          // Parse Lux Calculation Floor Plan / Load List Calculation if present
+          const luxSheetName = wb.SheetNames.find(n => n.toLowerCase().includes('lux'));
+          const loadSheetName = wb.SheetNames.find(n => n.toLowerCase().includes('load'));
+          const d11SheetName = wb.SheetNames.find(n => n.toLowerCase().includes('d11'));
+
+          if (d11SheetName) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[d11SheetName], { header: 1 });
+            rows.forEach(row => {
+              if (!Array.isArray(row)) return;
+              if (String(row[0] || '').includes('PROJEK') && row[1]) document.getElementById('projName').value = String(row[1]).trim();
+              if (String(row[6] || '').includes('RUJUKAN') && row[7]) document.getElementById('projRef').value = String(row[7]).trim();
+              if (String(row[0] || '').includes('Length of cable') && row[2]) document.getElementById('vdLength').value = Number(row[2]) || 50;
+            });
+          }
+
+          if (luxSheetName) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[luxSheetName], { header: 1 });
+            const parsedRooms = [];
+            rows.forEach(row => {
+              if (Array.isArray(row) && typeof row[0] === 'number' && row[1]) {
+                const name = String(row[1]).trim();
+                const cat = ROOM_STANDARDS[row[2]] ? row[2] : 'wad_icu';
+                const L = Number(row[3]) || 5;
+                const W = Number(row[4]) || 4;
+                const H = Number(row[5]) || 3;
+                const refP = Number(row[6]) || 0;
+                const lumLabel = String(row[12] || '');
+                const foundLumKey = Object.keys(LUMINAIRE_LIBRARY).find(k => LUMINAIRE_LIBRARY[k].label === lumLabel) || ROOM_STANDARDS[cat].defaultLuminaire;
+                const drawnQty = row[16] !== undefined ? Number(row[16]) : null;
+                parsedRooms.push(buildRoomObj(name, cat, L, W, H, refP, foundLumKey, calcAutoSso(L * W, cat), ROOM_STANDARDS[cat].defaultIso, null, 0, drawnQty));
+              }
+            });
+            if (parsedRooms.length > 0) {
+              appState.rooms = parsedRooms;
+              importedRoomsCount = parsedRooms.length;
+            }
+          }
+
+          if (loadSheetName) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[loadSheetName], { header: 1 });
+            let inPartB = false;
+            const parsedMechs = [];
+            rows.forEach(row => {
+              if (!Array.isArray(row)) return;
+              if (String(row[0] || '').includes('BAHAGIAN B')) { inPartB = true; return; }
+              if (String(row[0] || '').includes('BAHAGIAN C')) { inPartB = false; return; }
+              if (inPartB && typeof row[0] === 'number' && row[1]) {
+                parsedMechs.push({
+                  name: String(row[1]).trim(),
+                  category: String(row[2] || 'Essential (Genset)').trim(),
+                  qty: Number(row[3]) || 1,
+                  kw: Number(row[4]) || 5.0,
+                  df: Number(row[6]) || 0.85
+                });
+              }
+            });
+            if (parsedMechs.length > 0) {
+              appState.mechLoads = parsedMechs;
+              importedMechCount = parsedMechs.length;
+            }
+          }
+
+          recalculateAll();
+          alert(`Fail Excel "${file.name}" berjaya dilampirkan${importedRoomsCount || importedMechCount ? ` (${importedRoomsCount} ruang & ${importedMechCount} beban mekanikal dipulihkan)` : ''}.`);
+
+          if (document.getElementById('autoSaveOnExcel')?.checked && supabaseClient) {
+            await saveProjectToSupabase(true);
+          }
+        } catch (err) {
+          alert('Ralat semasa membaca fail Excel: ' + err.message);
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // ==================== SUPABASE INTEGRATION (POSTGRESQL + STORAGE) ====================
+    function updateSupabaseUiStatus(state, text, diagMsg = '') {
+      const badge = document.getElementById('supabaseStatusBadge');
+      const dot = document.getElementById('supabaseStatusDot');
+      const label = document.getElementById('supabaseStatusText');
+      const pill = document.getElementById('tab8StatusPill');
+      const diagBox = document.getElementById('supabaseDiagnosticBox');
+
+      if (state === 'connected') {
+        if (badge) badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 hover:opacity-90 cursor-pointer';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        if (label) label.textContent = text || 'Supabase: Bersambung ✓';
+        if (pill) {
+          pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          pill.textContent = '● Bersambung ke Supabase Cloud';
+        }
+        if (diagBox) diagBox.classList.add('hidden');
+      } else if (state === 'error') {
+        if (badge) badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1.5 hover:opacity-90 cursor-pointer';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        if (label) label.textContent = text || 'Supabase: Ralat Sambungan';
+        if (pill) {
+          pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+          pill.textContent = '● Ralat / Jadual Belum Disediakan';
+        }
+        if (diagBox && diagMsg) {
+          diagBox.innerHTML = diagMsg;
+          diagBox.classList.remove('hidden');
+        }
+      } else {
+        if (label) label.textContent = text || 'Supabase: Menyambung...';
+        if (pill) pill.textContent = '● Menyemak Sambungan...';
+      }
+    }
+
+    async function initAndLoadSupabase(showFeedback = false) {
+      const url = (document.getElementById('sbUrlInput')?.value || DEFAULT_SB_URL).trim();
+      const key = (document.getElementById('sbKeyInput')?.value || DEFAULT_SB_PUBLISHABLE).trim();
+
+      if (!window.supabase || !window.supabase.createClient) {
+        updateSupabaseUiStatus('error', 'Supabase: SDK Gagal Dimuat', 'Pustaka <code>@supabase/supabase-js</code> gagal dimuatkan daripada CDN. Semak sambungan internet anda.');
+        return;
+      }
+
+      updateSupabaseUiStatus('connecting', 'Supabase: Menyambung...');
+      try {
+        supabaseClient = window.supabase.createClient(url, key);
+        const { error } = await supabaseClient.from(SB_TABLE).select('id').limit(1);
+        if (error) {
+          // Fallback to legacy anon JWT if publishable key is rejected
+          if (key === DEFAULT_SB_PUBLISHABLE && DEFAULT_SB_LEGACY_ANON) {
+            supabaseClient = window.supabase.createClient(url, DEFAULT_SB_LEGACY_ANON);
+            const retry = await supabaseClient.from(SB_TABLE).select('id').limit(1);
+            if (retry.error) throw retry.error;
+          } else {
+            throw error;
+          }
+        }
+        updateSupabaseUiStatus('connected', 'Supabase: Bersambung ✓');
+        await loadProjectLogs();
+        if (showFeedback) alert('Sambungan ke Supabase Cloud berjaya dan senarai log telah dimuat semula!');
+      } catch (err) {
+        const msg = `<strong>Ralat Sambungan / Jadual Supabase:</strong> ${err.message || err}. Pastikan jadual <code>public.jkr_project_logs</code> dan bucket <code>jkr-project-files</code> telah dicipta menggunakan <strong>Skrip SQL Setup</strong> di bawah.`;
+        updateSupabaseUiStatus('error', 'Supabase: Perlu Setup SQL', msg);
+        const tbody = document.getElementById('logsTableBody');
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-600 font-medium">Gagal memuatkan rekod: ${err.message || 'Semak konfigurasi SQL Supabase'}</td></tr>`;
+        }
+        if (showFeedback) alert('Gagal menyambung ke Supabase: ' + (err.message || err));
+      }
+    }
+
+    async function saveProjectToSupabase(isAuto = false) {
+      if (!supabaseClient) {
+        await initAndLoadSupabase(false);
+        if (!supabaseClient) return;
+      }
+
+      const m = recalculateAll();
+      const projName = document.getElementById('projName').value || 'Projek KKM';
+      const projRef = document.getElementById('projRef').value || 'KKM/BPK(E)/2026';
+      const engineerName = document.getElementById('preparedBy').value || 'Jurutera Elektrik KKM';
+      const contractRoute = document.getElementById('contractRoute').value;
+      const modeNames = {
+        1: 'Mod 1: Cadangan Rekabentuk Asas',
+        2: 'Mod 2: Rekabentuk Terperinci',
+        3: 'Mod 3: Semakan Lukisan Perunding'
+      };
+
+      let excelFileName = null;
+      let excelFileUrl = null;
+
+      try {
+        if (pendingExcelFile) {
+          const cleanName = pendingExcelFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const storagePath = `${Date.now()}_${cleanName}`;
+          const { error: upErr } = await supabaseClient.storage
+            .from(SB_BUCKET)
+            .upload(storagePath, pendingExcelFile, { upsert: true });
+          if (!upErr) {
+            const { data: pubData } = supabaseClient.storage.from(SB_BUCKET).getPublicUrl(storagePath);
+            excelFileName = pendingExcelFile.name;
+            excelFileUrl = pubData?.publicUrl || null;
+          }
+        }
+
+        const payloadJson = {
+          form: collectFormSnapshot(),
+          appState
+        };
+
+        const rowPayload = {
+          project_name: projName,
+          project_ref: projRef,
+          engineer_name: engineerName,
+          contract_mode: contractRoute === 'dnb_2025' ? 'D&B 2025' : 'Konvensional 2026',
+          operation_mode: modeNames[appState.operationMode] || 'Mod 1',
+          total_tcl_kw: Number(m.totalTclKw.toFixed(2)),
+          total_md_kva: Number(m.totalMdKva.toFixed(2)),
+          voltage_drop_pct: Number(m.totalVdPct.toFixed(2)),
+          phase_imbalance_pct: Number(m.imbalancePct.toFixed(2)),
+          compliance_status: m.uncheckedCount === 0 ? 'PATUH PENUH' : `${m.uncheckedCount} PERLU SEMAK`,
+          excel_file_name: excelFileName,
+          excel_file_url: excelFileUrl,
+          payload_json: payloadJson
+        };
+
+        const { error: insErr } = await supabaseClient.from(SB_TABLE).insert([rowPayload]);
+        if (insErr) throw insErr;
+
+        await loadProjectLogs();
+        if (!isAuto) {
+          alert(`Rekod projek "${projName}" (${projRef}) berjaya disimpan ke Log Supabase Cloud!`);
+        }
+      } catch (err) {
+        alert('Gagal menyimpan rekod ke Supabase: ' + (err.message || err));
+      }
+    }
+
+    async function loadProjectLogs() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from(SB_TABLE)
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100);
+        if (error) throw error;
+        cachedLogs = data || [];
+        renderLogsTable();
+      } catch (err) {
+        const tbody = document.getElementById('logsTableBody');
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-600">Ralat memuatkan log: ${err.message}</td></tr>`;
+        }
+      }
+    }
+
+    function renderLogsTable() {
+      const tbody = document.getElementById('logsTableBody');
+      if (!tbody) return;
+      const q = (document.getElementById('logSearchInput')?.value || '').toLowerCase().trim();
+
+      const filtered = cachedLogs.filter(item => {
+        if (!q) return true;
+        return (
+          (item.project_name || '').toLowerCase().includes(q) ||
+          (item.project_ref || '').toLowerCase().includes(q) ||
+          (item.engineer_name || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-500">Tiada rekod projek ditemui dalam Supabase Cloud.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(row => {
+        const dt = row.created_at
+          ? new Date(row.created_at).toLocaleString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : '-';
+        const isPass = (row.compliance_status || '').includes('PATUH');
+        const excelCell = row.excel_file_url
+          ? `<a href="${row.excel_file_url}" target="_blank" rel="noopener" class="text-indigo-600 hover:underline font-semibold">📎 ${row.excel_file_name || 'Muat Turun .xlsx'}</a>`
+          : `<span class="text-slate-400">JSON Sahaja</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 text-slate-600 whitespace-nowrap">${dt}</td>
+            <td class="p-2.5">
+              <div class="font-bold text-slate-900">${row.project_name || '-'}</div>
+              <div class="text-[11px] text-slate-500 font-mono">${row.project_ref || '-'}</div>
+            </td>
+            <td class="p-2.5">
+              <div class="font-medium text-slate-800">${row.engineer_name || '-'}</div>
+              <div class="text-[11px] text-slate-500">${row.operation_mode || '-'} (${row.contract_mode || '-'})</div>
+            </td>
+            <td class="p-2.5 text-right font-semibold text-slate-800">
+              ${Number(row.total_tcl_kw || 0).toFixed(2)} kW / <span class="text-blue-700">${Number(row.total_md_kva || 0).toFixed(2)} kVA</span>
+            </td>
+            <td class="p-2.5 text-right font-semibold text-slate-700">
+              ${Number(row.voltage_drop_pct || 0).toFixed(2)}% / ${Number(row.phase_imbalance_pct || 0).toFixed(2)}%
+            </td>
+            <td class="p-2.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isPass ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
+                ${row.compliance_status || 'DIREKOD'}
+              </span>
+            </td>
+            <td class="p-2.5">${excelCell}</td>
+            <td class="p-2.5 text-center whitespace-nowrap space-x-2">
+              <button onclick="reopenProjectLog('${row.id}')" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[11px]">Buka Semula Projek</button>
+              <button onclick="deleteProjectLog('${row.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-[11px]">Padam</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function reopenProjectLog(id) {
+      const record = cachedLogs.find(r => String(r.id) === String(id));
+      if (!record || !record.payload_json) {
+        alert('Rekod ini tidak mempunyai snapshot data projek yang lengkap.');
+        return;
+      }
+      if (!confirm(`Buka semula projek "${record.project_name}" ke dalam ruang kerja aktif?`)) return;
+
+      const snap = record.payload_json;
+      if (snap.form) applyFormSnapshot(snap.form);
+      if (snap.appState && Array.isArray(snap.appState.rooms)) {
+        appState = snap.appState;
+        appState.rooms = normalizeRooms(appState.rooms);
+      }
+      setOperationMode(appState.operationMode || 1);
+      switchTab(1);
+      alert(`Projek "${record.project_name}" berjaya dipulihkan ke ruang kerja!`);
+    }
+
+    async function deleteProjectLog(id) {
+      if (!supabaseClient) return;
+      if (!confirm('Padam rekod log projek ini secara kekal daripada Supabase?')) return;
+      try {
+        const { error } = await supabaseClient.from(SB_TABLE).delete().eq('id', id);
+        if (error) throw error;
+        await loadProjectLogs();
+      } catch (err) {
+        alert('Gagal memadam rekod: ' + (err.message || err));
+      }
+    }
+
+    function toggleSqlModal() {
+      const box = document.getElementById('sqlScriptBox');
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function copySqlScript() {
+      const sqlText = document.getElementById('sqlScriptContent')?.innerText || '';
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(sqlText).then(() => alert('Skrip SQL Supabase berjaya disalin!'));
+      }
+    }
+
+    // ==================== INITIALIZE APPLICATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      restoreDraftFromLocal();
+      setOperationMode(appState.operationMode || 1);
+      initAndLoadSupabase(false);
+    });
+  </script>
+</body>
+</html>
