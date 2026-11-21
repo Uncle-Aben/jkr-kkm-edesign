@@ -164,12 +164,8 @@
     <div class="max-w-[1600px] w-full mx-auto flex-1 flex items-stretch">
 
       <!-- AUTO-HIDE LEFT SIDEBAR -->
-      <aside id="leftSidebar" class="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between p-3 space-y-4 overflow-y-auto no-print">
+<aside id="leftSidebar" class="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between p-3 space-y-4 overflow-y-auto no-print">
         <div class="space-y-4">
-function toggleSidebar() {
-   document.body.classList.toggle('sidebar-pinned');
- }
-
           <!-- Mode & Contract Control -->
           <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-2 text-xs">
             <div>
@@ -807,13 +803,10 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       try { window.localStorage.setItem(k, v); } catch (e) {}
     }
 
-    // ==================== SIDEBAR & EXPORT DROPDOWN CONTROLS ====================
+// ==================== SIDEBAR & EXPORT DROPDOWN CONTROLS ====================
     function toggleSidebar() {
-      const isPinned = document.body.classList.toggle('sidebar-pinned');
-      const pinBtn = document.getElementById('pinSidebarBtn');
-      if (pinBtn) {
-        pinBtn.textContent = isPinned ? '🔓 Auto-Hide' : '📌 Pin Menu';
-      }
+      document.body.classList.toggle('sidebar-pinned');
+    
     }
 
     function toggleExportMenu(e) {
