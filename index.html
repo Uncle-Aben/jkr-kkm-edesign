@@ -1362,7 +1362,11 @@ const ROOM_STANDARDS = {
         const fanKw = (efUnits * 0.061) + (cfUnits * 0.080);
         const ssoKw = ((Number(r.sso13) || 0) * 0.25) + ((Number(r.sso15) || 0) * 1.5);
         const rTcl = lightKw + fanKw + ssoKw;
-        const rMd = (lightKw + fanKw) * 0.90 + ssoKw * 0.55;
+        const supType = r.supplyType || 'Normal';
+        const isUps = supType === 'Essential (UPS)';
+        const ssoDf = isUps ? 1.00 : 0.55;
+        const rTcl = lightKw + fanKw + ssoKw;
+        const rMd = (lightKw + fanKw) * 0.90 + ssoKw * ssoDf;
 
         totalRoomArea += r.area;
         totalLightKw += lightKw;
@@ -1371,7 +1375,7 @@ const ROOM_STANDARDS = {
         totalEfUnits += efUnits;
         totalFanUnits += cfUnits;
         totalRoomTclKw += rTcl;
-        if ((r.supplyType || 'Normal') === 'Essential') {
+        if (supType.startsWith('Essential')) {
           essentialRoomMdKw += rMd;
         }
         total13A += (Number(r.sso13) || 0);
@@ -1813,9 +1817,11 @@ const ROOM_STANDARDS = {
             <td class="p-1.5 text-center font-bold text-slate-500">${idx + 1}</td>
             <td class="p-1.5"><input type="text" value="${r.name}" title="${r.name}" onchange="appState.rooms[${idx}].name=this.value; recalculateAll()" class="w-full min-w-[230px] border border-slate-200 rounded px-2.5 py-1 font-semibold text-slate-900" /></td>
             <td class="p-1.5">
-              <select onchange="appState.rooms[${idx}].supplyType=this.value; recalculateAll()" class="border border-slate-200 rounded px-1.5 py-1 font-bold ${sup === 'Essential' ? 'bg-amber-50 text-amber-900 border-amber-300' : 'bg-white text-slate-700'}">
+<td class="p-1.5">
+              <select onchange="appState.rooms[${idx}].supplyType=this.value; recalculateAll()" class="border border-slate-200 rounded px-1.5 py-1 font-bold ${sup === 'Essential (UPS)' ? 'bg-purple-50 text-purple-900 border-purple-300' : (sup === 'Essential' ? 'bg-amber-50 text-amber-900 border-amber-300' : 'bg-white text-slate-700')}">
                 <option value="Normal" ${sup === 'Normal' ? 'selected' : ''}>Normal</option>
                 <option value="Essential" ${sup === 'Essential' ? 'selected' : ''}>Essential</option>
+                <option value="Essential (UPS)" ${sup === 'Essential (UPS)' ? 'selected' : ''}>Essential (UPS)</option>
               </select>
             </td>
             <td class="p-1.5">
@@ -2227,8 +2233,9 @@ const ROOM_STANDARDS = {
           llRows.push([itemNo++, `${r.name} — Ceiling / Wall Fan (80W)`, r.supplyType || 'Normal', r.ceilingFan, 0.080, cfTcl, 1.00, cfMd, 'DOL', 3, cfAmp, '']);
         }
         if ((r.sso13 || 0) > 0) {
+          const sDf = (r.supplyType === 'Essential (UPS)') ? 1.00 : 0.50;
           const sTcl = Number((r.sso13 * 0.25).toFixed(3));
-          const sMd = Number((sTcl * 0.50).toFixed(3));
+          const sMd = Number((sTcl * sDf).toFixed(3));
           const sAmp = Number(((sMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
           llRows.push([itemNo++, `${r.name} — 13A Switch Socket Outlet (SSO)`, r.supplyType || 'Normal', r.sso13, 0.250, sTcl, 0.50, sMd, '-', 3, sAmp, '']);
         }
