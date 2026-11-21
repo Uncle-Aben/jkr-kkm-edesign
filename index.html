@@ -74,6 +74,9 @@
         <button onclick="resetToBlankProject()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
           <span>📄 Projek Baharu</span>
         </button>
+        <button onclick="clearSavedDraft()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 transition">
+          <span>🗑️ Padam Draf</span>
+        </button>
         <button onclick="loadSelayangPreset()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 transition">
           <span>🏥 Muat Data FHYICU (Hosp. Selayang)</span>
         </button>
@@ -105,7 +108,7 @@
     <!-- MODE BANNER -->
     <div id="modeBannerBox" class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <p id="modeDescriptionText" class="text-xs sm:text-sm font-medium text-sky-950">
-        <strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index ($k$), CoU fotometrik, bilangan lampu LED (Lumen Method), serta kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.
+        <strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), serta kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.
       </p>
       <span id="modeContractPill" class="text-xs font-bold px-2.5 py-1 rounded bg-sky-600 text-white">Konvensional (Pindaan 2026)</span>
     </div>
@@ -583,7 +586,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-slate-900">8.2 Papan Pemuka Sejarah &amp; Log Projek (Supabase Cloud)</h2>
-            <p class="text-xs text-slate-500">Klik <strong>Buka Semula Projek</strong> untuk memulihkan keseluruhan data bilik, mekanikal, kabel dan SLD ke dalam ruang kerja aktif.</p>
+            <p class="text-xs text-slate-500">Klik <strong>Buka Semula Projek</strong> untuk memulihkan keseluruhan data ke ruang kerja aktif, atau <strong>Padam</strong> untuk membuang rekod daripada Supabase.</p>
           </div>
           <input type="text" id="logSearchInput" oninput="renderLogsTable()" placeholder="Cari nama projek, no. rujukan, jurutera..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs w-full sm:w-64" />
         </div>
@@ -780,7 +783,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
     let appState = getDefaultState();
 
-    // ==================== AUTO-SAVE & LOAD DRAFT ====================
+    // ==================== AUTO-SAVE, LOAD & DELETE DRAFT ====================
     function saveDraftToLocal() {
       const snapshot = {
         form: {
@@ -811,6 +814,45 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       safeSet(DRAFT_KEY, JSON.stringify(snapshot));
       const badge = document.getElementById('draftSavedBadge');
       if (badge) badge.textContent = 'Draf Auto-Simpan ✓';
+    }
+
+    function clearSavedDraft() {
+      if (!confirm('Padam draf auto-simpan daripada pelayar dan pulihkan borang kepada tetapan lalai asal?')) return;
+      try {
+        window.localStorage.removeItem(DRAFT_KEY);
+        window.localStorage.removeItem('kkm_edesign_draft_v2');
+      } catch (e) {}
+      delete memStore[DRAFT_KEY];
+      delete memStore['kkm_edesign_draft_v2'];
+
+      document.getElementById('projName').value = 'Projek Naik Taraf Wad Perubatan & Klinik Pakar (Blok B)';
+      document.getElementById('projRef').value = 'KKM/BPK(E)/2026/014';
+      document.getElementById('facilityType').value = 'hospital';
+      document.getElementById('execMethod').value = 'Konvensional Perunding';
+      document.getElementById('contractRoute').value = 'konv_2026';
+      document.getElementById('headerContractSelect').value = 'konv_2026';
+      document.getElementById('coastalZone').value = 'gt5';
+      document.getElementById('numFloors').value = 4;
+      document.getElementById('maxFloorArea').value = 1150;
+      document.getElementById('solarMandatoryCheck').checked = false;
+      document.getElementById('preparedBy').value = 'Ir. Ahmad Zulkifli bin Hassan (Jurutera Elektrik)';
+      document.getElementById('checkedBy').value = 'Ir. Siti Aminah binti Mohd Noor (Jurutera Elektrik Kanan)';
+      document.getElementById('approvedBy').value = 'Ir. Ts. Hj. Abdul Rahman bin Ismail (Ketua Penolong Pengarah Kanan)';
+      document.getElementById('pdaAcArea').value = 950;
+      document.getElementById('pdaNonAcArea').value = 350;
+      document.getElementById('pdaStaff').value = 48;
+      document.getElementById('vdCurrent').value = 180;
+      document.getElementById('vdLength').value = 65;
+      document.getElementById('vdCableSize').value = '0.42';
+      document.getElementById('vdFinalPct').value = 1.2;
+      document.getElementById('psccTxKva').value = '500';
+      document.getElementById('roofArea').value = 850;
+
+      appState = getDefaultState();
+      setOperationMode(1);
+      switchTab(1);
+      const badge = document.getElementById('draftSavedBadge');
+      if (badge) badge.textContent = 'Draf Dipadam ✓';
     }
 
     function normalizeRooms(rooms) {
@@ -873,7 +915,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     function resetToBlankProject() {
-      if (!confirm('Kosongkan borang untuk memulakan Cadangan Rekabentuk KKM baharu?')) return;
+      if (!confirm('Mulakan templat Cadangan Rekabentuk KKM baharu?')) return;
       document.getElementById('projName').value = 'Cadangan Kerja-Kerja Elektrik Fasiliti KKM Baharu';
       document.getElementById('projRef').value = 'KKM/BPK(E)/2026/BARU';
       document.getElementById('facilityType').value = 'hospital';
@@ -1135,7 +1177,6 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const lpdLimit = contractRoute === 'dnb_2025' ? 10.0 : 12.0;
       const lpdPass = avgLpd <= lpdLimit;
 
-      // Fluorescent Compliance Alert
       const fluoAlertBox = document.getElementById('luminaireComplianceAlert');
       if (hasFluorescent) {
         fluoAlertBox.classList.remove('hidden');
@@ -1218,7 +1259,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       return parseFloat(document.getElementById('roofArea')?.value) || 850;
     }
 
-    // ==================== RENDER TAB 2: SOA TABLE (ROOM INDEX, CoU, REF PLANE & LUMINAIRES) ====================
+    // ==================== RENDER TAB 2: SOA TABLE ====================
     function renderSoaTable(lpdLimit = 12.0) {
       const isAuditMode = appState.operationMode === 3;
       const thDrawn = document.getElementById('thDrawnLamps');
@@ -1560,7 +1601,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       }
     }
 
-    // ==================== SUPABASE CONNECTION & LOGGING ====================
+    // ==================== SUPABASE CONNECTION, LOGGING & DELETE ====================
     function setSupabaseBadge(status, text, diagMsg = '') {
       const badge = document.getElementById('supabaseStatusBadge');
       const dot = document.getElementById('supabaseStatusDot');
@@ -1707,6 +1748,28 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       switchTab(8);
     }
 
+    async function deleteProjectLog(rowId) {
+      const row = cachedLogs.find(r => String(r.id) === String(rowId));
+      if (!row) return;
+      if (!confirm(`Padam rekod projek "${row.project_name}" daripada pangkalan data Supabase?`)) return;
+      if (!supabaseClient) await initAndLoadSupabase(true);
+      if (!supabaseClient) return;
+
+      if (row.excel_file_url && row.excel_file_url.includes(`/${SB_BUCKET}/`)) {
+        const storagePath = row.excel_file_url.split(`/${SB_BUCKET}/`)[1];
+        if (storagePath) {
+          await supabaseClient.storage.from(SB_BUCKET).remove([decodeURIComponent(storagePath)]);
+        }
+      }
+
+      const { error } = await supabaseClient.from(SB_TABLE).delete().eq('id', row.id);
+      if (error) {
+        alert('Gagal memadam rekod daripada Supabase: ' + error.message);
+        return;
+      }
+      await loadProjectLogs();
+    }
+
     function renderLogsTable() {
       const tbody = document.getElementById('logsTableBody');
       const query = (document.getElementById('logSearchInput').value || '').toLowerCase();
@@ -1721,7 +1784,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         return;
       }
 
-      tbody.innerHTML = filtered.map((row, idx) => {
+      tbody.innerHTML = filtered.map(row => {
         const dt = new Date(row.created_at).toLocaleString('ms-MY', { dateStyle: 'medium', timeStyle: 'short' });
         const pass = (row.compliance_status || '').includes('PATUH');
         return `
@@ -1741,13 +1804,55 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
             <td class="p-2.5">
               ${row.excel_file_url ? `<a href="${row.excel_file_url}" target="_blank" class="text-blue-600 hover:underline font-semibold">📎 ${row.excel_file_name || 'Muat Turun .xlsx'}</a>` : '<span class="text-slate-400">Rekod JSON</span>'}
             </td>
-            <td class="p-2.5 text-center">
-              <button onclick="restoreProjectLog(${idx})" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">Buka Semula Projek</button>
+            <td class="p-2.5 text-center whitespace-nowrap space-x-1">
+              <button onclick="restoreProjectLog('${row.id}')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">Buka Semula Projek</button>
+              <button onclick="deleteProjectLog('${row.id}')" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold">Padam</button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    function restoreProjectLog(idx) {
-      const
+    function restoreProjectLog(rowId) {
+      const row = cachedLogs.find(r => String(r.id) === String(rowId));
+      if (!row || !row.payload_json) return;
+      const { form, appState: savedState } = row.payload_json;
+      if (form) {
+        Object.keys(form).forEach(k => {
+          const el = document.getElementById(k);
+          if (!el) return;
+          if (el.type === 'checkbox') el.checked = Boolean(form[k]);
+          else el.value = form[k];
+        });
+        document.getElementById('headerContractSelect').value = document.getElementById('contractRoute').value;
+      }
+      if (savedState) {
+        appState = savedState;
+        appState.rooms = normalizeRooms(appState.rooms);
+        setOperationMode(appState.operationMode || 1);
+      }
+      recalculateAll();
+      switchTab(1);
+    }
+
+    function toggleSqlModal() {
+      document.getElementById('sqlScriptBox').classList.toggle('hidden');
+    }
+
+    function copySqlScript() {
+      const text = document.getElementById('sqlScriptContent').textContent;
+      navigator.clipboard.writeText(text);
+      alert('Skrip SQL berjaya disalin!');
+    }
+
+    // ==================== INITIALIZE ON LOAD ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('sbUrlInput').value = safeGet('kkm_sb_url', DEFAULT_SB_URL);
+      document.getElementById('sbKeyInput').value = safeGet('kkm_sb_key', DEFAULT_SB_PUBLISHABLE);
+      restoreDraftFromLocal();
+      setOperationMode(appState.operationMode || 1);
+      initAndLoadSupabase(false);
+    });
+  </script>
+</body>
+</html>
