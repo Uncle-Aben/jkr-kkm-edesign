@@ -872,8 +872,9 @@ function toggleSidebar() {
     }
 
     // ==================== KKM ROOM LIGHTING, EXHAUST FAN & SOCKET STANDARDS ====================
-    const ROOM_STANDARDS = {
-      wad_icu: { label: 'Wad / ICU / Isolasi (300 Lux)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.25, defaultIso: 0, efMode: 'none', defaultFan: 0, defaultSupply: 'Essential' },
+const ROOM_STANDARDS = {
+      wad_icu: { label: 'Wad Am / Isolasi Biasa (300 Lux — Schedule H)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.25, defaultIso: 0, efMode: 'none', defaultFan: 0, defaultSupply: 'Essential' },
+      icu_kump2: { label: 'ICU / Hybrid ICU / Kump. 2 (300 Lux — MS IEC 60364-7-710)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.52, defaultIso: 1, efMode: 'none', defaultFan: 0, defaultSupply: 'Essential' },
       prosedur_ot: { label: 'Bilik Prosedur / Rawatan / OT (500 Lux)', lux: 500, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_40', mf: 0.80, ssoPerM2: 0.15, defaultIso: 2, efMode: 'single', defaultFan: 0, defaultSupply: 'Essential' },
       klinik_pejabat: { label: 'Klinik / Kaunter / Farmasi (400 Lux)', lux: 400, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.12, defaultIso: 1, efMode: 'none', defaultFan: 0, defaultSupply: 'Normal' },
       koridor_utiliti: { label: 'Tandas / Utiliti / Sluice / Stor (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_dl_18', mf: 0.80, ssoPerM2: 0.05, defaultIso: 0, efMode: 'per12m2', defaultFan: 0, defaultSupply: 'Normal' },
