@@ -12,7 +12,7 @@
     .nav-item { transition: all 0.15s ease; }
     .nav-item.active { background-color: #0f172a; color: #ffffff; font-weight: 600; border-left: 4px solid #f59e0b; }
 
-/* Auto-Hide Sidebar dengan Zon Hover Kiri */
+    /* Auto-Hide Sidebar dengan Zon Hover Kiri */
     #leftSidebar {
       position: fixed;
       top: 56px;
@@ -87,7 +87,7 @@
     <header class="bg-slate-900 text-white px-3 sm:px-4 py-2.5 shadow-md border-b border-slate-800 sticky top-0 z-30 no-print">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <button onclick="toggleSidebar()" title="Sorok / Papar Panel Navigasi Kiri" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <button onclick="toggleSidebar()" title="Kunci / Auto-Hide Panel Navigasi Kiri" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
           <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex flex-col items-center justify-center leading-none shrink-0 shadow">
@@ -160,12 +160,19 @@
       </div>
     </header>
 
-    <!-- WORKSPACE BODY: COLLAPSIBLE LEFT SIDEBAR + FLUID MAIN CONTENT -->
+    <!-- WORKSPACE BODY: AUTO-HIDE LEFT SIDEBAR + FLUID MAIN CONTENT -->
     <div class="max-w-[1600px] w-full mx-auto flex-1 flex items-stretch">
 
-      <!-- COLLAPSIBLE LEFT SIDEBAR -->
-      <aside id="leftSidebar" class="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between p-3 space-y-4 no-print">
+      <!-- AUTO-HIDE LEFT SIDEBAR -->
+      <aside id="leftSidebar" class="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between p-3 space-y-4 overflow-y-auto no-print">
         <div class="space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Navigasi Projek</span>
+            <button onclick="toggleSidebar()" id="pinSidebarBtn" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 border border-slate-300 transition">
+              📌 Pin Menu
+            </button>
+          </div>
+
           <!-- Mode & Contract Control -->
           <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-2 text-xs">
             <div>
@@ -201,7 +208,7 @@
           </div>
         </div>
 
-        <!-- Project File Utilities (Safely Isolated at Bottom of Sidebar) -->
+        <!-- Project File Utilities -->
         <div class="border-t border-slate-200 pt-3 space-y-1.5 text-xs">
           <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pengurusan Fail Projek</div>
           <button onclick="resetToBlankProject()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium flex items-center gap-2">
@@ -218,7 +225,7 @@
       </aside>
 
       <!-- MAIN FLUID WORKSPACE -->
-      <main class="flex-1 min-w-0 p-3 sm:p-4 space-y-4">
+      <main class="flex-1 min-w-0 p-3 sm:p-4 space-y-4 transition-all duration-200">
 
         <!-- MODE BANNER -->
         <div id="modeBannerBox" class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-2 flex flex-wrap items-center justify-between gap-2 no-print">
@@ -420,7 +427,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan (Room Index &amp; CoU), Exhaust Fan &amp; Schedule H</h2>
-              <p id="soaSubtitleHint" class="text-xs text-slate-500">Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong>, pilih <strong>Bekalan (Normal/Essential)</strong> dan <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, <strong>Lampu Auto</strong>, dan <strong>Exhaust Fan (⌈Luas/12m²⌉)</strong> secara automatik.</p>
+              <p id="soaSubtitleHint" class="text-xs text-slate-500">Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong>, pilih <strong>Bekalan (Normal/Essential)</strong> dan <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, <strong>Lampu Auto</strong>, <strong>Exhaust Fan</strong>, dan pecahan automatik soket katil (<strong>Wad Am: 50% Ess / 50% Normal</strong> | <strong>ICU Kump. 2: 50% DB-LP / 50% DB-UPS</strong>).</p>
             </div>
             <button onclick="addRoomRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold no-print">+ Tambah Ruang SOA</button>
           </div>
@@ -461,7 +468,7 @@
           </div>
 
           <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] text-slate-600 flex flex-wrap justify-between gap-2">
-            <div><strong>Formula Lumen &amp; Exhaust Fan:</strong> <code>N = (Lux × Luas) / (Lumen × CoU × MF)</code> • <code>Exhaust Fan Auto = ⌈Luas / 12m²⌉ (61W/unit, 10–15 ACH)</code> • <code>Kipas = 80W/unit</code></div>
+            <div><strong>Formula Lumen &amp; Pecahan Soket Katil:</strong> <code>N = (Lux × Luas) / (Lumen × CoU × MF)</code> • <code>Wad Am (Kump. 1): 50% Essential + 50% Normal</code> • <code>ICU (Kump. 2): 50% DB-LP (DF 0.50) + 50% DB-UPS (DF 1.00)</code></div>
             <div><strong>Jadual CoU Fotometrik:</strong> Pantulan Piawai 70% Siling / 50% Dinding / 20% Lantai (Interpolasi CIBSE) • MF = 0.80 (Klinikal) / 0.70 (M&amp;E)</div>
           </div>
         </div>
@@ -804,8 +811,12 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     // ==================== SIDEBAR & EXPORT DROPDOWN CONTROLS ====================
-function toggleSidebar() {
-      document.body.classList.toggle('sidebar-pinned');
+    function toggleSidebar() {
+      const isPinned = document.body.classList.toggle('sidebar-pinned');
+      const pinBtn = document.getElementById('pinSidebarBtn');
+      if (pinBtn) {
+        pinBtn.textContent = isPinned ? '🔓 Auto-Hide' : '📌 Pin Menu';
+      }
     }
 
     function toggleExportMenu(e) {
@@ -872,14 +883,34 @@ function toggleSidebar() {
     }
 
     // ==================== KKM ROOM LIGHTING, EXHAUST FAN & SOCKET STANDARDS ====================
-const ROOM_STANDARDS = {
-      wad_icu: { label: 'Wad Am / Isolasi Biasa (300 Lux — Schedule H)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.25, defaultIso: 0, efMode: 'none', defaultFan: 0, defaultSupply: 'Essential' },
-      icu_kump2: { label: 'ICU / Hybrid ICU / Kump. 2 (300 Lux — MS IEC 60364-7-710)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.52, defaultIso: 1, efMode: 'none', defaultFan: 0, defaultSupply: 'Essential' },
-      prosedur_ot: { label: 'Bilik Prosedur / Rawatan / OT (500 Lux)', lux: 500, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_40', mf: 0.80, ssoPerM2: 0.15, defaultIso: 2, efMode: 'single', defaultFan: 0, defaultSupply: 'Essential' },
-      klinik_pejabat: { label: 'Klinik / Kaunter / Farmasi (400 Lux)', lux: 400, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.12, defaultIso: 1, efMode: 'none', defaultFan: 0, defaultSupply: 'Normal' },
-      koridor_utiliti: { label: 'Tandas / Utiliti / Sluice / Stor (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_dl_18', mf: 0.80, ssoPerM2: 0.05, defaultIso: 0, efMode: 'per12m2', defaultFan: 0, defaultSupply: 'Normal' },
-      me_server: { label: 'Bilik M&E / Server / HICT (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_t8_18', mf: 0.70, ssoPerM2: 0.15, defaultIso: 1, efMode: 'single', defaultFan: 0, defaultSupply: 'Essential' }
+    // Bedhead Auto-Split Standards (MS IEC 60364-7-710 & Schedule H KKM):
+    // - Wad Am (Group 1): 50% Essential (DB-LP Genset) + 50% Normal (DB-LP Normal)
+    // - ICU / Hybrid ICU (Group 2): 50% Essential (DB-LP Genset) + 50% Essential (DB-UPS, DF=1.0)
+    const ROOM_STANDARDS = {
+      wad_icu: { label: 'Wad Am / Isolasi Biasa (300 Lux — Schedule H)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.25, upsRatio: 0.0, normalSplitRatio: 0.50, defaultIso: 0, efMode: 'none', defaultFan: 0, defaultSupply: 'Essential' },
+      icu_kump2: { label: 'ICU / Hybrid ICU / Kump. 2 (300 Lux — MS IEC 60364-7-710)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.52, upsRatio: 0.50, normalSplitRatio: 0.0, defaultIso: 1, efMode: 'none', defaultFan: 0, defaultSupply: 'Essential' },
+      prosedur_ot: { label: 'Bilik Prosedur / Rawatan / OT (500 Lux)', lux: 500, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_40', mf: 0.80, ssoPerM2: 0.15, upsRatio: 0.50, normalSplitRatio: 0.0, defaultIso: 2, efMode: 'single', defaultFan: 0, defaultSupply: 'Essential' },
+      klinik_pejabat: { label: 'Klinik / Kaunter / Farmasi (400 Lux)', lux: 400, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.12, upsRatio: 0.0, normalSplitRatio: 0.0, defaultIso: 1, efMode: 'none', defaultFan: 0, defaultSupply: 'Normal' },
+      koridor_utiliti: { label: 'Tandas / Utiliti / Sluice / Stor (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_dl_18', mf: 0.80, ssoPerM2: 0.05, upsRatio: 0.0, normalSplitRatio: 0.0, defaultIso: 0, efMode: 'per12m2', defaultFan: 0, defaultSupply: 'Normal' },
+      me_server: { label: 'Bilik M&E / Server / HICT (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_t8_18', mf: 0.70, ssoPerM2: 0.15, upsRatio: 0.60, normalSplitRatio: 0.0, defaultIso: 1, efMode: 'single', defaultFan: 0, defaultSupply: 'Essential' }
     };
+
+    function splitRoomSockets(r) {
+      const totalSso = Number(r.sso13) || 0;
+      const std = ROOM_STANDARDS[r.category] || ROOM_STANDARDS.wad_icu;
+      const sup = r.supplyType || 'Normal';
+      if (sup === 'Normal') {
+        return { normSso: totalSso, essSso: 0, upsSso: 0 };
+      }
+      if (sup === 'Essential (UPS)') {
+        return { normSso: 0, essSso: 0, upsSso: totalSso };
+      }
+      // Essential supply: split automatically according to room medical group
+      const upsSso = Math.round(totalSso * (std.upsRatio || 0));
+      const normSso = Math.round(totalSso * (std.normalSplitRatio || 0));
+      const essSso = Math.max(0, totalSso - upsSso - normSso);
+      return { normSso, essSso, upsSso };
+    }
 
     function calcAutoExhaustFan(area, category) {
       const std = ROOM_STANDARDS[category] || ROOM_STANDARDS.wad_icu;
@@ -1190,7 +1221,7 @@ const ROOM_STANDARDS = {
 
       const bannerBox = document.getElementById('modeBannerBox');
       const descMap = {
-        1: '<strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan (Rule of Thumb), Kipas &amp; kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.',
+        1: '<strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan (Rule of Thumb), Kipas &amp; pecahan automatik soket katil (Wad Am vs ICU Kump. 2) untuk diserahkan kepada Perunding.',
         2: '<strong class="text-sky-800">MOD 2 — REKABENTUK TERPERINCI (BPK KKM):</strong> Pengiraan kejuruteraan terperinci untuk Lukisan Tender, Jadual Kadar Harga (BQ) dan kelulusan TNB / SEB.',
         3: '<strong class="text-amber-900">MOD 3 — SEMAKAN LUKISAN PERUNDING (AUDIT DRAWING):</strong> Membandingkan kiraan piawai KKM dengan bilangan lampu/beban sebenar daripada lukisan yang dikemukakan oleh Perunding.'
       };
@@ -1345,10 +1376,10 @@ const ROOM_STANDARDS = {
       document.getElementById('pdaGensetNote').textContent = `${Math.round(gRatio * 100)}% MD (${facilityType.toUpperCase()})`;
       document.getElementById('pdaPaSpeakers').textContent = `${Math.ceil((acArea + nonAcArea) / 40)} unit`;
 
-      // Tab 2 SOA, Lighting, Exhaust Fan (61W) & Ceiling/Wall Fan (80W) + Essential Room Tracking
+      // Tab 2 SOA, Lighting, Exhaust Fan (61W), Ceiling Fan (80W) & Auto-Split Bedhead Sockets
       const isAuditMode = appState.operationMode === 3;
       let totalRoomArea = 0, totalLightKw = 0, totalLampUnits = 0, totalDrawnUnits = 0, totalEfUnits = 0, totalFanUnits = 0;
-      let totalRoomTclKw = 0, essentialRoomMdKw = 0, total13A = 0, total15A = 0, hasFluorescent = false;
+      let totalRoomTclKw = 0, totalRoomMdKw = 0, essentialRoomMdKw = 0, total13A = 0, total15A = 0, hasFluorescent = false;
 
       appState.rooms.forEach(r => {
         const lum = LUMINAIRE_LIBRARY[r.luminaireKey] || LUMINAIRE_LIBRARY.led_panel_36;
@@ -1360,13 +1391,25 @@ const ROOM_STANDARDS = {
         const efUnits = Number(r.exhaustFan) || 0;
         const cfUnits = Number(r.ceilingFan) || 0;
         const fanKw = (efUnits * 0.061) + (cfUnits * 0.080);
-        const ssoKw = ((Number(r.sso13) || 0) * 0.25) + ((Number(r.sso15) || 0) * 1.5);
-        const rTcl = lightKw + fanKw + ssoKw;
+
+        const { normSso, essSso, upsSso } = splitRoomSockets(r);
+        const normSsoKw = normSso * 0.25;
+        const essSsoKw = essSso * 0.25;
+        const upsSsoKw = upsSso * 0.25;
+        const isoKw = (Number(r.sso15) || 0) * 1.5;
+
+        const rTcl = lightKw + fanKw + normSsoKw + essSsoKw + upsSsoKw + isoKw;
+        const lightFanMd = (lightKw + fanKw) * 0.90;
+        const normSsoMd = normSsoKw * 0.50;
+        const essSsoMd = essSsoKw * 0.50;
+        const upsSsoMd = upsSsoKw * 1.00;
+        const isoMd = isoKw * 0.60;
+        const rMd = lightFanMd + normSsoMd + essSsoMd + upsSsoMd + isoMd;
+
         const supType = r.supplyType || 'Normal';
-        const isUps = supType === 'Essential (UPS)';
-        const ssoDf = isUps ? 1.00 : 0.55;
-        const rTcl = lightKw + fanKw + ssoKw;
-        const rMd = (lightKw + fanKw) * 0.90 + ssoKw * ssoDf;
+        if (supType.startsWith('Essential')) {
+          essentialRoomMdKw += (lightFanMd + essSsoMd + upsSsoMd + isoMd);
+        }
 
         totalRoomArea += r.area;
         totalLightKw += lightKw;
@@ -1375,9 +1418,7 @@ const ROOM_STANDARDS = {
         totalEfUnits += efUnits;
         totalFanUnits += cfUnits;
         totalRoomTclKw += rTcl;
-        if (supType.startsWith('Essential')) {
-          essentialRoomMdKw += rMd;
-        }
+        totalRoomMdKw += rMd;
         total13A += (Number(r.sso13) || 0);
         total15A += (Number(r.sso15) || 0);
       });
@@ -1407,8 +1448,7 @@ const ROOM_STANDARDS = {
       });
 
       const totalTclKw = totalRoomTclKw + totalMechTclKw;
-      const roomMdKw = totalRoomTclKw * 0.65;
-      const totalMdKw = roomMdKw + totalMechMdKw;
+      const totalMdKw = totalRoomMdKw + totalMechMdKw;
       const totalMdKva = totalMdKw / 0.85;
       const ibAmp = (totalMdKva * 1000) / (Math.sqrt(3) * 400);
       const ibSpare = ibAmp * 1.30;
@@ -1496,9 +1536,8 @@ const ROOM_STANDARDS = {
       const fromBoard = document.getElementById('d11FromBoard').value || 'EXISTING MSB / EMSB';
       const toBoard = document.getElementById('d11ToBoard').value || 'SSB / DB UTAMA';
       const todayStr = new Date().toLocaleDateString('ms-MY');
-      const mdfRatio = m.totalTclKw > 0 ? (m.totalMdKw / m.totalTclKw) : 0.85;
 
-      // Load List Rows
+      // Load List Rows (with automatic bedhead socket split)
       let itemNo = 1;
       let llBodyHtml = '';
       appState.rooms.forEach(r => {
@@ -1519,12 +1558,27 @@ const ROOM_STANDARDS = {
           const cfAmp = (cfTcl * 1000) / (1.732 * 400 * 0.85);
           llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — Ceiling / Wall Fan (80W)</td><td class="text-center">${r.supplyType || 'Normal'}</td><td class="text-right">${r.ceilingFan}</td><td class="text-right">0.080</td><td class="text-right">${cfTcl.toFixed(2)}</td><td class="text-right">1.00</td><td class="text-right">${cfTcl.toFixed(2)}</td><td class="text-center">DOL</td><td class="text-center">3</td><td class="text-right">${cfAmp.toFixed(2)}</td></tr>`;
         }
-        if ((r.sso13 || 0) > 0) {
-          const sTcl = r.sso13 * 0.25;
-          const sMd = sTcl * 0.50;
-          const sAmp = (sMd * 1000) / (1.732 * 400 * 0.85);
-          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — 13A Switch Socket Outlet (SSO)</td><td class="text-center">${r.supplyType || 'Normal'}</td><td class="text-right">${r.sso13}</td><td class="text-right">0.250</td><td class="text-right">${sTcl.toFixed(2)}</td><td class="text-right">0.50</td><td class="text-right">${sMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${sAmp.toFixed(2)}</td></tr>`;
+
+        const { normSso, essSso, upsSso } = splitRoomSockets(r);
+        if (normSso > 0) {
+          const nTcl = normSso * 0.25;
+          const nMd = nTcl * 0.50;
+          const nAmp = (nMd * 1000) / (1.732 * 400 * 0.85);
+          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — 13A SSO (DB-LP Normal)</td><td class="text-center">Normal</td><td class="text-right">${normSso}</td><td class="text-right">0.250</td><td class="text-right">${nTcl.toFixed(2)}</td><td class="text-right">0.50</td><td class="text-right">${nMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${nAmp.toFixed(2)}</td></tr>`;
         }
+        if (essSso > 0) {
+          const eTcl = essSso * 0.25;
+          const eMd = eTcl * 0.50;
+          const eAmp = (eMd * 1000) / (1.732 * 400 * 0.85);
+          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — 13A SSO (DB-LP Essential)</td><td class="text-center">Essential</td><td class="text-right">${essSso}</td><td class="text-right">0.250</td><td class="text-right">${eTcl.toFixed(2)}</td><td class="text-right">0.50</td><td class="text-right">${eMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${eAmp.toFixed(2)}</td></tr>`;
+        }
+        if (upsSso > 0) {
+          const uTcl = upsSso * 0.25;
+          const uMd = uTcl * 1.00;
+          const uAmp = (uMd * 1000) / (1.732 * 400 * 0.85);
+          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — 13A SSO (DB-UPS Kritikal)</td><td class="text-center">Essential (UPS)</td><td class="text-right">${upsSso}</td><td class="text-right">0.250</td><td class="text-right">${uTcl.toFixed(2)}</td><td class="text-right">1.00</td><td class="text-right">${uMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${uAmp.toFixed(2)}</td></tr>`;
+        }
+
         if ((r.sso15 || 0) > 0) {
           const iTcl = r.sso15 * 1.50;
           const iMd = iTcl * 0.60;
@@ -1784,8 +1838,8 @@ const ROOM_STANDARDS = {
       if (thDiff) thDiff.classList.toggle('hidden', !isAuditMode);
       if (hint) {
         hint.innerHTML = isAuditMode
-          ? '<span class="text-amber-800 font-semibold">Mod Semakan Lukisan Aktif:</span> Bandingkan <strong>Lampu Auto (Formula KKM)</strong> dengan <strong>Lampu Lukisan</strong> daripada pelan perunding, serta semak <strong>Sisihan</strong>, <strong>Exhaust Fan (61W)</strong> dan <strong>Kipas (80W)</strong>.'
-          : 'Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong>, pilih <strong>Bekalan (Normal/Essential)</strong> dan <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, <strong>Lampu Auto</strong>, dan <strong>Exhaust Fan (⌈Luas/12m²⌉)</strong> secara automatik.';
+          ? '<span class="text-amber-800 font-semibold">Mod Semakan Lukisan Aktif:</span> Bandingkan <strong>Lampu Auto (Formula KKM)</strong> dengan <strong>Lampu Lukisan</strong> daripada pelan perunding, serta semak <strong>Sisihan</strong>, <strong>Exhaust Fan (61W)</strong> dan pecahan automatik soket katil.'
+          : 'Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong>, pilih <strong>Bekalan (Normal/Essential)</strong> dan <strong>Kategori Piawai</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, <strong>Lampu Auto</strong>, dan pecahan automatik soket katil (<strong>Wad Am: 50% Ess / 50% Normal</strong> | <strong>ICU Kump. 2: 50% DB-LP / 50% DB-UPS</strong>).';
       }
 
       const tbody = document.getElementById('soaTableBody');
@@ -1803,6 +1857,10 @@ const ROOM_STANDARDS = {
         const fanKw = ((Number(r.exhaustFan) || 0) * 0.061) + ((Number(r.ceilingFan) || 0) * 0.080);
         const lpd = r.area > 0 ? (lightKw * 1000) / r.area : 0;
         const tcl = lightKw + fanKw + ((Number(r.sso13) || 0) * 0.25) + ((Number(r.sso15) || 0) * 1.5);
+        const { normSso, essSso, upsSso } = splitRoomSockets(r);
+        const splitHint = upsSso > 0
+          ? `Pecahan Auto ICU: ${essSso} DB-LP + ${upsSso} DB-UPS`
+          : (normSso > 0 && essSso > 0 ? `Pecahan Auto Wad: ${essSso} Essential + ${normSso} Normal` : `100% ${sup}`);
 
         const catOptions = Object.keys(ROOM_STANDARDS).map(key =>
           `<option value="${key}" ${cat === key ? 'selected' : ''}>${ROOM_STANDARDS[key].label}</option>`
@@ -1817,7 +1875,6 @@ const ROOM_STANDARDS = {
             <td class="p-1.5 text-center font-bold text-slate-500">${idx + 1}</td>
             <td class="p-1.5"><input type="text" value="${r.name}" title="${r.name}" onchange="appState.rooms[${idx}].name=this.value; recalculateAll()" class="w-full min-w-[230px] border border-slate-200 rounded px-2.5 py-1 font-semibold text-slate-900" /></td>
             <td class="p-1.5">
-<td class="p-1.5">
               <select onchange="appState.rooms[${idx}].supplyType=this.value; recalculateAll()" class="border border-slate-200 rounded px-1.5 py-1 font-bold ${sup === 'Essential (UPS)' ? 'bg-purple-50 text-purple-900 border-purple-300' : (sup === 'Essential' ? 'bg-amber-50 text-amber-900 border-amber-300' : 'bg-white text-slate-700')}">
                 <option value="Normal" ${sup === 'Normal' ? 'selected' : ''}>Normal</option>
                 <option value="Essential" ${sup === 'Essential' ? 'selected' : ''}>Essential</option>
@@ -1863,7 +1920,7 @@ const ROOM_STANDARDS = {
             ` : ''}
             <td class="p-1.5 text-right bg-cyan-50/40"><input type="number" min="0" value="${r.exhaustFan || 0}" onchange="appState.rooms[${idx}].exhaustFan=+this.value; recalculateAll()" title="Auto Rule of Thumb: ⌈Luas/12m²⌉ (61W/unit)" class="w-14 text-right border border-cyan-300 bg-white rounded px-1.5 py-1 font-semibold text-cyan-900" /></td>
             <td class="p-1.5 text-right bg-cyan-50/40"><input type="number" min="0" value="${r.ceilingFan || 0}" onchange="appState.rooms[${idx}].ceilingFan=+this.value; recalculateAll()" title="Bilangan Kipas Siling / Dinding (80W/unit)" class="w-14 text-right border border-cyan-300 bg-white rounded px-1.5 py-1 font-semibold text-cyan-900" /></td>
-            <td class="p-1.5 text-right"><input type="number" min="0" value="${r.sso13}" onchange="appState.rooms[${idx}].sso13=+this.value; recalculateAll()" class="w-14 text-right border border-slate-200 rounded px-1.5 py-1" /></td>
+            <td class="p-1.5 text-right"><input type="number" min="0" value="${r.sso13}" title="${splitHint}" onchange="appState.rooms[${idx}].sso13=+this.value; recalculateAll()" class="w-14 text-right border border-slate-200 rounded px-1.5 py-1 font-semibold" /></td>
             <td class="p-1.5 text-right"><input type="number" min="0" value="${r.sso15}" onchange="appState.rooms[${idx}].sso15=+this.value; recalculateAll()" class="w-12 text-right border border-slate-200 rounded px-1.5 py-1" /></td>
             <td class="p-1.5 text-right font-bold ${lpd > lpdLimit ? 'text-rose-600' : 'text-emerald-700'}">${lpd.toFixed(2)}</td>
             <td class="p-1.5 text-right font-bold text-slate-900">${tcl.toFixed(2)}</td>
@@ -2211,7 +2268,7 @@ const ROOM_STANDARDS = {
       ];
 
       let itemNo = 1;
-      llRows.push(['', 'A. DB-LP / DB-SSO (BEBAN RUANG: PENCAHAYAAN, EXHAUST FAN & SOKET)', '', '', '', '', '', '', '', '', '', '']);
+      llRows.push(['', 'A. DB-LP / DB-SSO / DB-UPS (BEBAN RUANG: PENCAHAYAAN, EXHAUST FAN & SOKET)', '', '', '', '', '', '', '', '', '', '']);
       appState.rooms.forEach(r => {
         const lum = LUMINAIRE_LIBRARY[r.luminaireKey] || LUMINAIRE_LIBRARY.led_panel_36;
         const lamps = isAuditMode ? (r.drawnQty ?? r.ledQty) : r.ledQty;
@@ -2232,13 +2289,27 @@ const ROOM_STANDARDS = {
           const cfAmp = Number(((cfMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
           llRows.push([itemNo++, `${r.name} — Ceiling / Wall Fan (80W)`, r.supplyType || 'Normal', r.ceilingFan, 0.080, cfTcl, 1.00, cfMd, 'DOL', 3, cfAmp, '']);
         }
-        if ((r.sso13 || 0) > 0) {
-          const sDf = (r.supplyType === 'Essential (UPS)') ? 1.00 : 0.50;
-          const sTcl = Number((r.sso13 * 0.25).toFixed(3));
-          const sMd = Number((sTcl * sDf).toFixed(3));
-          const sAmp = Number(((sMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
-          llRows.push([itemNo++, `${r.name} — 13A Switch Socket Outlet (SSO)`, r.supplyType || 'Normal', r.sso13, 0.250, sTcl, 0.50, sMd, '-', 3, sAmp, '']);
+
+        const { normSso, essSso, upsSso } = splitRoomSockets(r);
+        if (normSso > 0) {
+          const nTcl = Number((normSso * 0.25).toFixed(3));
+          const nMd = Number((nTcl * 0.50).toFixed(3));
+          const nAmp = Number(((nMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
+          llRows.push([itemNo++, `${r.name} — 13A SSO (DB-LP Normal)`, 'Normal', normSso, 0.250, nTcl, 0.50, nMd, '-', 3, nAmp, 'Auto-Split']);
         }
+        if (essSso > 0) {
+          const eTcl = Number((essSso * 0.25).toFixed(3));
+          const eMd = Number((eTcl * 0.50).toFixed(3));
+          const eAmp = Number(((eMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
+          llRows.push([itemNo++, `${r.name} — 13A SSO (DB-LP Essential)`, 'Essential', essSso, 0.250, eTcl, 0.50, eMd, '-', 3, eAmp, 'Auto-Split']);
+        }
+        if (upsSso > 0) {
+          const uTcl = Number((upsSso * 0.25).toFixed(3));
+          const uMd = Number((uTcl * 1.00).toFixed(3));
+          const uAmp = Number(((uMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
+          llRows.push([itemNo++, `${r.name} — 13A SSO (DB-UPS Kritikal)`, 'Essential (UPS)', upsSso, 0.250, uTcl, 1.00, uMd, '-', 3, uAmp, 'Group 2 UPS']);
+        }
+
         if ((r.sso15 || 0) > 0) {
           const iTcl = Number((r.sso15 * 1.50).toFixed(3));
           const iMd = Number((iTcl * 0.60).toFixed(3));
