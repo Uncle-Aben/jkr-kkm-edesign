@@ -12,9 +12,27 @@
     .nav-item { transition: all 0.15s ease; }
     .nav-item.active { background-color: #0f172a; color: #ffffff; font-weight: 600; border-left: 4px solid #f59e0b; }
 
-    /* Collapsible Sidebar Transition */
-    #leftSidebar { transition: width 0.2s ease, transform 0.2s ease; }
-    body.sidebar-collapsed #leftSidebar { width: 0px !important; overflow: hidden !important; border-right: none !important; padding: 0 !important; }
+/* Auto-Hide Sidebar dengan Zon Hover Kiri */
+    #leftSidebar {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      bottom: 0;
+      z-index: 40;
+      width: 260px;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      box-shadow: none;
+    }
+    #leftHoverZone:hover + #appShell #leftSidebar,
+    #leftSidebar:hover,
+    body.sidebar-pinned #leftSidebar {
+      transform: translateX(0);
+      box-shadow: 6px 0 24px rgba(15, 23, 42, 0.16);
+    }
+    body.sidebar-pinned main {
+      margin-left: 260px;
+    }
 
     /* Mod Projektor */
     html.projector-mode { font-size: 108%; }
@@ -58,6 +76,9 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- ZON PENGESAN HOVER KIRI UNTUK AUTO-HIDE SIDEBAR -->
+  <div id="leftHoverZone" class="fixed top-14 left-0 bottom-0 w-3.5 z-30 no-print" title="Gerakkan tetikus ke sini untuk buka menu"></div>
 
   <!-- ==================== MAIN INTERACTIVE APP SHELL ==================== -->
   <div id="appShell" class="min-h-screen flex flex-col">
@@ -783,8 +804,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     // ==================== SIDEBAR & EXPORT DROPDOWN CONTROLS ====================
-    function toggleSidebar() {
-      document.body.classList.toggle('sidebar-collapsed');
+function toggleSidebar() {
+      document.body.classList.toggle('sidebar-pinned');
     }
 
     function toggleExportMenu(e) {
