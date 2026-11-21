@@ -105,7 +105,7 @@
     <!-- MODE BANNER -->
     <div id="modeBannerBox" class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <p id="modeDescriptionText" class="text-xs sm:text-sm font-medium text-sky-950">
-        <strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira keperluan Lux, bilangan lampu LED (Lumen Method), kuantiti titik Norma KKM 2024 &amp; Schedule H secara automatik untuk diserahkan kepada Perunding.
+        <strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index ($k$), CoU fotometrik, bilangan lampu LED (Lumen Method), serta kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.
       </p>
       <span id="modeContractPill" class="text-xs font-bold px-2.5 py-1 rounded bg-sky-600 text-white">Konvensional (Pindaan 2026)</span>
     </div>
@@ -155,7 +155,7 @@
     <!-- 8 NAVIGATION TABS -->
     <nav class="flex overflow-x-auto gap-1.5 pb-1 no-print" id="tabNav">
       <button onclick="switchTab(1)" id="tabBtn1" class="tab-btn active px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">1. Profil &amp; Anggaran PDA</button>
-      <button onclick="switchTab(2)" id="tabBtn2" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">2. Jadual SOA, Lux &amp; Schedule H</button>
+      <button onclick="switchTab(2)" id="tabBtn2" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">2. Jadual SOA, Lux (Room Index &amp; CoU) &amp; Schedule H</button>
       <button onclick="switchTab(3)" id="tabBtn3" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">3. Beban Mekanikal &amp; Perubatan</button>
       <button onclick="switchTab(4)" id="tabBtn4" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">4. DB, Phase Balancing &amp; Skematik SLD</button>
       <button onclick="switchTab(5)" id="tabBtn5" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">5. Kabel, Susut Voltan ≤ 3.5%, PSCC &amp; Solar PV</button>
@@ -309,36 +309,48 @@
       </div>
     </div>
 
-    <!-- ==================== TAB 2: JADUAL SOA, LUX & SCHEDULE H ==================== -->
+    <!-- ==================== TAB 2: JADUAL SOA, LUX (ROOM INDEX & CoU) & SCHEDULE H ==================== -->
     <div id="tabPanel2" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
-          <h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan Automatik (MS 1525) &amp; Schedule H (Norma KKM 2024)</h2>
-          <p id="soaSubtitleHint" class="text-xs text-slate-500">Pilih <strong>Kategori Ruang KKM</strong> dan masukkan <strong>Luas (m²)</strong> — nilai Lux, bilangan lampu LED (Lumen Method: CoU 0.65, MF 0.80) dan mata kuasa dijana secara automatik.</p>
+          <h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan (Room Index &amp; CoU) &amp; Schedule H (KKM)</h2>
+          <p id="soaSubtitleHint" class="text-xs text-slate-500">Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong> dan pilih <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, dan <strong>Bilangan Lampu</strong> secara automatik.</p>
         </div>
         <button onclick="addRoomRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ Tambah Ruang SOA</button>
       </div>
+
+      <div id="luminaireComplianceAlert" class="hidden p-3 rounded-lg bg-rose-50 border border-rose-300 text-xs text-rose-950 font-medium"></div>
 
       <div class="overflow-x-auto">
         <table class="w-full text-xs border-collapse">
           <thead>
             <tr class="bg-slate-900 text-white text-left">
-              <th class="p-2.5 rounded-tl-lg">Nama Ruang / Jabatan KKM</th>
-              <th class="p-2.5">Kategori Piawai (MS 1525 / KKM)</th>
-              <th class="p-2.5 text-right">Luas (m²)</th>
-              <th class="p-2.5 text-right">Lux Piawai</th>
-              <th class="p-2.5 text-right">Lampu Auto (Formula)</th>
-              <th id="thDrawnLamps" class="p-2.5 text-right hidden bg-amber-900 text-amber-200">Lampu Lukisan (Audit)</th>
-              <th class="p-2.5 text-right">Watt/Unit</th>
-              <th class="p-2.5 text-right">13A SSO</th>
-              <th class="p-2.5 text-right">15A / Isolator</th>
-              <th class="p-2.5 text-right">LPD (W/m²)</th>
-              <th class="p-2.5 text-right">TCL (kW)</th>
-              <th class="p-2.5 text-center rounded-tr-lg">Padam</th>
+              <th class="p-2 rounded-tl-lg">Nama Ruang / Jabatan KKM</th>
+              <th class="p-2">Kategori Piawai (MS 1525)</th>
+              <th class="p-2 text-right">L (m)</th>
+              <th class="p-2 text-right">W (m)</th>
+              <th class="p-2 text-right">H (m)</th>
+              <th class="p-2">Paras Rujukan</th>
+              <th class="p-2 text-right">Luas (m²)</th>
+              <th class="p-2 text-right">Indeks (k)</th>
+              <th class="p-2 text-right">CoU</th>
+              <th class="p-2">Jenis Luminair (LED / Fluorescent)</th>
+              <th class="p-2 text-right">Lampu Auto</th>
+              <th id="thDrawnLamps" class="p-2 text-right hidden bg-amber-900 text-amber-200">Lampu Lukisan</th>
+              <th class="p-2 text-right">13A SSO</th>
+              <th class="p-2 text-right">15A / Iso</th>
+              <th class="p-2 text-right">LPD (W/m²)</th>
+              <th class="p-2 text-right">TCL (kW)</th>
+              <th class="p-2 text-center rounded-tr-lg">Padam</th>
             </tr>
           </thead>
           <tbody id="soaTableBody" class="divide-y divide-slate-200"></tbody>
         </table>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] text-slate-600 flex flex-wrap justify-between gap-2">
+        <div><strong>Formula Lumen Method Aktif:</strong> <code>N = (Lux × Luas) / (Lumen × CoU × MF)</code> • <code>k = (L × W) / (Hm × (L + W))</code> • <code>Hm = H − Paras Rujukan</code></div>
+        <div><strong>Jadual CoU Fotometrik:</strong> Pantulan Piawai 70% Siling / 50% Dinding / 20% Lantai (Interpolasi CIBSE) • MF = 0.80 (Klinikal) / 0.70 (M&amp;E)</div>
       </div>
     </div>
 
@@ -611,7 +623,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
   <script>
     // ==================== SAFE MEMORY & AUTO-DRAFT STORAGE ====================
     const memStore = {};
-    const DRAFT_KEY = 'kkm_edesign_draft_v2';
+    const DRAFT_KEY = 'kkm_edesign_draft_v3';
     function safeGet(k, fallback) {
       try { return window.localStorage.getItem(k) || memStore[k] || fallback; } catch (e) { return memStore[k] || fallback; }
     }
@@ -620,25 +632,103 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       try { window.localStorage.setItem(k, v); } catch (e) {}
     }
 
-    // ==================== KKM ROOM LIGHTING & SOCKET STANDARDS (MS 1525 & NORMA KKM 2024) ====================
+    // ==================== KKM ROOM LIGHTING & SOCKET STANDARDS (MS 1525) ====================
     const ROOM_STANDARDS = {
-      wad_icu: { label: 'Wad / ICU / Isolasi (300 Lux)', lux: 300, watt: 36, lumen: 3800, ssoPerM2: 0.25, defaultIso: 0 },
-      prosedur_ot: { label: 'Bilik Prosedur / Rawatan / OT (500 Lux)', lux: 500, watt: 36, lumen: 3800, ssoPerM2: 0.15, defaultIso: 2 },
-      klinik_pejabat: { label: 'Klinik / Kaunter / Farmasi (400 Lux)', lux: 400, watt: 36, lumen: 3800, ssoPerM2: 0.12, defaultIso: 1 },
-      koridor_utiliti: { label: 'Koridor / Utiliti / Tandas / Stor (200 Lux)', lux: 200, watt: 18, lumen: 1900, ssoPerM2: 0.05, defaultIso: 0 },
-      me_server: { label: 'Bilik M&E / Server / HICT (200 Lux)', lux: 200, watt: 18, lumen: 1900, ssoPerM2: 0.15, defaultIso: 1 }
+      wad_icu: { label: 'Wad / ICU / Isolasi (300 Lux)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.25, defaultIso: 0 },
+      prosedur_ot: { label: 'Bilik Prosedur / Rawatan / OT (500 Lux)', lux: 500, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_40', mf: 0.80, ssoPerM2: 0.15, defaultIso: 2 },
+      klinik_pejabat: { label: 'Klinik / Kaunter / Farmasi (400 Lux)', lux: 400, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.12, defaultIso: 1 },
+      koridor_utiliti: { label: 'Koridor / Utiliti / Tandas / Stor (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_dl_18', mf: 0.80, ssoPerM2: 0.05, defaultIso: 0 },
+      me_server: { label: 'Bilik M&E / Server / HICT (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_t8_18', mf: 0.70, ssoPerM2: 0.15, defaultIso: 1 }
     };
 
-    function calcAutoLamps(area, category) {
-      const std = ROOM_STANDARDS[category] || ROOM_STANDARDS.wad_icu;
-      if (!area || area <= 0) return 1;
-      // Lumen Method: N = (Lux * Area) / (LDL * CoU * MF), CoU=0.65, MF=0.80
-      return Math.max(1, Math.ceil((std.lux * area) / (std.lumen * 0.65 * 0.80)));
+    // ==================== LUMINAIRE LIBRARY (LED & LEGACY FLUORESCENT WITH BALLAST) ====================
+    const LUMINAIRE_LIBRARY = {
+      led_panel_36: { label: 'LED Panel 600×600 (36W | 3,800 lm)', watt: 36, lumen: 3800, type: 'LED' },
+      led_panel_40: { label: 'LED Panel 600×1200 (40W | 4,400 lm)', watt: 40, lumen: 4400, type: 'LED' },
+      led_t8_3x9:   { label: 'LED Louver 3×9W T8 (27W | 2,900 lm)', watt: 27, lumen: 2900, type: 'LED' },
+      led_t8_18:    { label: 'LED Batten 1×18W T8 (18W | 1,900 lm)', watt: 18, lumen: 1900, type: 'LED' },
+      led_dl_24:    { label: 'LED Downlight 24W (24W | 2,250 lm)', watt: 24, lumen: 2250, type: 'LED' },
+      led_dl_18:    { label: 'LED Downlight 18W (18W | 1,800 lm)', watt: 18, lumen: 1800, type: 'LED' },
+      led_dl_12:    { label: 'LED Downlight 12W (12W | 1,100 lm)', watt: 12, lumen: 1100, type: 'LED' },
+      led_hb_100:   { label: 'LED Highbay 100W (100W | 12,000 lm)', watt: 100, lumen: 12000, type: 'LED' },
+      fluo_1x36:    { label: '⚠️ Fluorescent T8 1×36W + Ballast (42W | 2,850 lm)', watt: 42, lumen: 2850, type: 'Fluorescent' },
+      fluo_2x36:    { label: '⚠️ Fluorescent T8 2×36W + Ballast (84W | 5,700 lm)', watt: 84, lumen: 5700, type: 'Fluorescent' },
+      fluo_1x18:    { label: '⚠️ Fluorescent T8 1×18W + Ballast (22W | 1,150 lm)', watt: 22, lumen: 1150, type: 'Fluorescent' },
+      fluo_plc_2x18:{ label: '⚠️ Fluorescent PL-C 2×18W + Ballast (40W | 2,100 lm)', watt: 40, lumen: 2100, type: 'Fluorescent' }
+    };
+
+    // ==================== CIBSE PHOTOMETRIC CoU TABLE (70/50/20 REFLECTANCES) ====================
+    const COU_TABLE_70_50_20 = [
+      [0.60, 0.36],
+      [0.80, 0.44],
+      [1.00, 0.50],
+      [1.25, 0.55],
+      [1.50, 0.59],
+      [2.00, 0.65],
+      [2.50, 0.69],
+      [3.00, 0.72],
+      [4.00, 0.75],
+      [5.00, 0.78]
+    ];
+
+    function calcRoomIndex(L, W, H, refPlane) {
+      const hm = Math.max(0.5, (H || 3.0) - (refPlane || 0.0));
+      if (!L || !W || L <= 0 || W <= 0) return 1.0;
+      return (L * W) / (hm * (L + W));
+    }
+
+    function getAutoCoU(k) {
+      if (k <= COU_TABLE_70_50_20[0][0]) return COU_TABLE_70_50_20[0][1];
+      const last = COU_TABLE_70_50_20[COU_TABLE_70_50_20.length - 1];
+      if (k >= last[0]) return last[1];
+      for (let i = 0; i < COU_TABLE_70_50_20.length - 1; i++) {
+        const [k1, c1] = COU_TABLE_70_50_20[i];
+        const [k2, c2] = COU_TABLE_70_50_20[i + 1];
+        if (k1 <= k && k <= k2) {
+          return Number((c1 + ((k - k1) * (c2 - c1)) / (k2 - k1)).toFixed(2));
+        }
+      }
+      return 0.55;
+    }
+
+    function calcLumenMethodLamps(lux, area, lumen, cou, mf) {
+      const denom = (lumen || 3800) * (cou || 0.55) * (mf || 0.80);
+      if (!area || area <= 0 || denom <= 0) return 1;
+      return Math.max(1, Math.ceil((lux * area) / denom));
     }
 
     function calcAutoSso(area, category) {
       const std = ROOM_STANDARDS[category] || ROOM_STANDARDS.wad_icu;
       return Math.max(2, Math.round(area * std.ssoPerM2));
+    }
+
+    function buildRoomObj(name, category, L, W, H, refPlane, lumKey, sso13, sso15, drawnOverride = null) {
+      const std = ROOM_STANDARDS[category] || ROOM_STANDARDS.wad_icu;
+      const lum = LUMINAIRE_LIBRARY[lumKey] || LUMINAIRE_LIBRARY[std.defaultLuminaire];
+      const area = Number((L * W).toFixed(2));
+      const k = calcRoomIndex(L, W, H, refPlane);
+      const cou = getAutoCoU(k);
+      const mf = std.mf;
+      const autoQty = calcLumenMethodLamps(std.lux, area, lum.lumen, cou, mf);
+      return {
+        name,
+        category,
+        length: L,
+        width: W,
+        height: H,
+        refPlane,
+        area,
+        lux: std.lux,
+        cou,
+        mf,
+        luminaireKey: lumKey,
+        ledWatt: lum.watt,
+        lumen: lum.lumen,
+        ledQty: autoQty,
+        drawnQty: drawnOverride !== null ? drawnOverride : autoQty,
+        sso13,
+        sso15
+      };
     }
 
     // ==================== SUPABASE CONFIG ====================
@@ -657,11 +747,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       return {
         operationMode: 1,
         rooms: [
-          { name: 'Wad Perubatan Am (28 Katil)', category: 'wad_icu', area: 420, lux: 300, ledQty: calcAutoLamps(420, 'wad_icu'), drawnQty: calcAutoLamps(420, 'wad_icu'), ledWatt: 36, sso13: 36, sso15: 2 },
-          { name: 'Klinik Pakar & Bilik Konsultasi', category: 'klinik_pejabat', area: 340, lux: 400, ledQty: calcAutoLamps(340, 'klinik_pejabat'), drawnQty: calcAutoLamps(340, 'klinik_pejabat'), ledWatt: 36, sso13: 32, sso15: 2 },
-          { name: 'Bilik Rawatan & Prosedur Minor', category: 'prosedur_ot', area: 140, lux: 500, ledQty: calcAutoLamps(140, 'prosedur_ot'), drawnQty: calcAutoLamps(140, 'prosedur_ot'), ledWatt: 36, sso13: 18, sso15: 2 },
-          { name: 'Kaunter Jururawat, Farmasi & Rekod', category: 'klinik_pejabat', area: 180, lux: 400, ledQty: calcAutoLamps(180, 'klinik_pejabat'), drawnQty: calcAutoLamps(180, 'klinik_pejabat'), ledWatt: 36, sso13: 24, sso15: 1 },
-          { name: 'Koridor Utama, Lobi & Ruang Menunggu', category: 'koridor_utiliti', area: 220, lux: 200, ledQty: calcAutoLamps(220, 'koridor_utiliti'), drawnQty: calcAutoLamps(220, 'koridor_utiliti'), ledWatt: 18, sso13: 10, sso15: 0 }
+          buildRoomObj('Wad Perubatan Am (28 Katil)', 'wad_icu', 28.0, 15.0, 3.0, 0.0, 'led_panel_36', 36, 2),
+          buildRoomObj('Klinik Pakar & Bilik Konsultasi', 'klinik_pejabat', 20.0, 17.0, 3.0, 0.8, 'led_panel_36', 32, 2),
+          buildRoomObj('Bilik Rawatan & Prosedur Minor', 'prosedur_ot', 14.0, 10.0, 3.0, 0.8, 'led_panel_40', 18, 2),
+          buildRoomObj('Kaunter Jururawat, Farmasi & Rekod', 'klinik_pejabat', 15.0, 12.0, 3.0, 0.8, 'led_panel_36', 24, 1),
+          buildRoomObj('Koridor Utama, Lobi & Ruang Menunggu', 'koridor_utiliti', 22.0, 10.0, 3.0, 0.0, 'led_dl_18', 10, 0)
         ],
         mechLoads: [
           { name: 'Sistem Penyaman Udara (AHU / FCU Chiller)', category: 'Non-Essential', qty: 2, kw: 28.0, df: 0.85 },
@@ -723,6 +813,44 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       if (badge) badge.textContent = 'Draf Auto-Simpan ✓';
     }
 
+    function normalizeRooms(rooms) {
+      return (rooms || []).map(r => {
+        const area = r.area || 50;
+        const side = Number(Math.sqrt(area).toFixed(2));
+        const L = r.length || side;
+        const W = r.width || side;
+        const H = r.height || 3.0;
+        const refPlane = r.refPlane !== undefined ? r.refPlane : 0.0;
+        const cat = r.category && ROOM_STANDARDS[r.category] ? r.category : 'wad_icu';
+        const lumKey = r.luminaireKey && LUMINAIRE_LIBRARY[r.luminaireKey] ? r.luminaireKey : 'led_panel_36';
+        const lum = LUMINAIRE_LIBRARY[lumKey];
+        const k = calcRoomIndex(L, W, H, refPlane);
+        const cou = r.cou || getAutoCoU(k);
+        const mf = r.mf || 0.80;
+        const lux = r.lux || ROOM_STANDARDS[cat].lux;
+        const autoQty = calcLumenMethodLamps(lux, L * W, lum.lumen, cou, mf);
+        return {
+          name: r.name || 'Ruang KKM',
+          category: cat,
+          length: L,
+          width: W,
+          height: H,
+          refPlane,
+          area: Number((L * W).toFixed(2)),
+          lux,
+          cou,
+          mf,
+          luminaireKey: lumKey,
+          ledWatt: lum.watt,
+          lumen: lum.lumen,
+          ledQty: autoQty,
+          drawnQty: r.drawnQty !== undefined ? r.drawnQty : autoQty,
+          sso13: r.sso13 || 4,
+          sso15: r.sso15 || 0
+        };
+      });
+    }
+
     function restoreDraftFromLocal() {
       const raw = safeGet(DRAFT_KEY, null);
       if (!raw) return;
@@ -739,6 +867,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         }
         if (parsed.appState) {
           appState = parsed.appState;
+          appState.rooms = normalizeRooms(appState.rooms);
         }
       } catch (e) {}
     }
@@ -761,7 +890,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('roofArea').value = 250;
 
       appState.rooms = [
-        { name: 'Ruang Rawatan / Wad Utama', category: 'wad_icu', area: 200, lux: 300, ledQty: calcAutoLamps(200, 'wad_icu'), drawnQty: calcAutoLamps(200, 'wad_icu'), ledWatt: 36, sso13: calcAutoSso(200, 'wad_icu'), sso15: 1 }
+        buildRoomObj('Wad / Ruang Rawatan Utama', 'wad_icu', 20.0, 10.0, 3.0, 0.0, 'led_panel_36', calcAutoSso(200, 'wad_icu'), 1)
       ];
       appState.mechLoads = [
         { name: 'Sistem Penyaman Udara (HVAC)', category: 'Essential (Genset)', qty: 1, kw: 25.0, df: 0.85 }
@@ -796,11 +925,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('roofArea').value = 172;
 
       appState.rooms = [
-        { name: 'Isolation Room (10 Katil ICU)', category: 'wad_icu', area: 141.00, lux: 300, ledQty: calcAutoLamps(141, 'wad_icu'), drawnQty: 20, ledWatt: 27, sso13: 73, sso15: 0 },
-        { name: 'Ante Room (Kawalan & Jururawat)', category: 'wad_icu', area: 14.10, lux: 300, ledQty: calcAutoLamps(14.1, 'wad_icu'), drawnQty: 8, ledWatt: 18, sso13: 14, sso15: 0 },
-        { name: 'Doffing & Shower Room', category: 'koridor_utiliti', area: 4.24, lux: 200, ledQty: calcAutoLamps(4.24, 'koridor_utiliti'), drawnQty: 5, ledWatt: 18, sso13: 6, sso15: 0 },
-        { name: 'Toilet & Dirty Utility (Termasuk EL)', category: 'koridor_utiliti', area: 6.86, lux: 200, ledQty: calcAutoLamps(6.86, 'koridor_utiliti'), drawnQty: 4, ledWatt: 28, sso13: 6, sso15: 0 },
-        { name: 'Consumable Room & Linen Store', category: 'koridor_utiliti', area: 5.80, lux: 200, ledQty: calcAutoLamps(5.80, 'koridor_utiliti'), drawnQty: 9, ledWatt: 12, sso13: 12, sso15: 0 }
+        buildRoomObj('Isolation Room (10 Katil ICU)', 'wad_icu', 14.1, 10.0, 3.0, 0.0, 'led_t8_3x9', 73, 0, 20),
+        buildRoomObj('Ante Room (Kawalan & Jururawat)', 'wad_icu', 4.7, 3.0, 3.0, 0.0, 'led_t8_18', 14, 0, 8),
+        buildRoomObj('Doffing & Shower Room', 'koridor_utiliti', 2.12, 2.0, 3.0, 0.0, 'led_t8_18', 6, 0, 5),
+        buildRoomObj('Toilet & Dirty Utility (Termasuk EL)', 'koridor_utiliti', 3.43, 2.0, 3.0, 0.0, 'led_dl_24', 6, 0, 4),
+        buildRoomObj('Consumable Room & Linen Store', 'koridor_utiliti', 2.9, 2.0, 3.0, 0.0, 'led_dl_12', 12, 0, 9)
       ];
       appState.mechLoads = [
         { name: 'Mech Panel (CW AHU 25.6 Ton, HEPA Exhaust & Pam DCW)', category: 'Essential (Genset)', qty: 1, kw: 58.0, df: 0.80 }
@@ -836,7 +965,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
       const bannerBox = document.getElementById('modeBannerBox');
       const descMap = {
-        1: '<strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira keperluan Lux, bilangan lampu LED (Lumen Method), kuantiti titik Norma KKM 2024 &amp; Schedule H secara automatik untuk diserahkan kepada Perunding.',
+        1: '<strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), serta kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.',
         2: '<strong class="text-sky-800">MOD 2 — REKABENTUK TERPERINCI (BPK KKM):</strong> Pengiraan kejuruteraan terperinci untuk Lukisan Tender, Jadual Kadar Harga (BQ) dan kelulusan TNB / SEB.',
         3: '<strong class="text-amber-900">MOD 3 — SEMAKAN LUKISAN PERUNDING (AUDIT DRAWING):</strong> Membandingkan kiraan piawai KKM dengan bilangan lampu/beban sebenar daripada lukisan yang dikemukakan oleh Perunding.'
       };
@@ -868,28 +997,68 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       }
     }
 
-    // ==================== ROOM CATEGORY & AREA AUTO-DESIGN HANDLERS ====================
+    // ==================== ROOM DIMENSION, CoU & LUMINAIRE HANDLERS ====================
+    function recalcRoomPhysics(r, updateSockets = false) {
+      const std = ROOM_STANDARDS[r.category] || ROOM_STANDARDS.wad_icu;
+      const lum = LUMINAIRE_LIBRARY[r.luminaireKey] || LUMINAIRE_LIBRARY[std.defaultLuminaire];
+      r.area = Number(((r.length || 1) * (r.width || 1)).toFixed(2));
+      const k = calcRoomIndex(r.length, r.width, r.height, r.refPlane);
+      r.cou = getAutoCoU(k);
+      r.mf = std.mf;
+      r.lux = std.lux;
+      r.ledWatt = lum.watt;
+      r.lumen = lum.lumen;
+      r.ledQty = calcLumenMethodLamps(r.lux, r.area, r.lumen, r.cou, r.mf);
+      if (appState.operationMode !== 3) {
+        r.drawnQty = r.ledQty;
+      }
+      if (updateSockets) {
+        r.sso13 = calcAutoSso(r.area, r.category);
+        r.sso15 = std.defaultIso;
+      }
+    }
+
     function onRoomCategoryChange(idx, newCat) {
       const r = appState.rooms[idx];
       const std = ROOM_STANDARDS[newCat] || ROOM_STANDARDS.wad_icu;
       r.category = newCat;
-      r.lux = std.lux;
-      r.ledWatt = std.watt;
-      r.ledQty = calcAutoLamps(r.area, newCat);
-      r.drawnQty = r.ledQty;
-      r.sso13 = calcAutoSso(r.area, newCat);
-      r.sso15 = std.defaultIso;
+      r.refPlane = std.defaultRefPlane;
+      r.luminaireKey = std.defaultLuminaire;
+      recalcRoomPhysics(r, true);
       recalculateAll();
     }
 
-    function onRoomAreaChange(idx, newArea) {
+    function onRoomDimensionChange(idx, field, val) {
       const r = appState.rooms[idx];
-      r.area = Math.max(1, parseFloat(newArea) || 1);
-      r.ledQty = calcAutoLamps(r.area, r.category);
+      if (field === 'refPlane') {
+        r.refPlane = parseFloat(val) || 0.0;
+      } else {
+        r[field] = Math.max(0.5, parseFloat(val) || 1.0);
+      }
+      recalcRoomPhysics(r, field === 'length' || field === 'width');
+      recalculateAll();
+    }
+
+    function onRoomCoUOverride(idx, newCou) {
+      const r = appState.rooms[idx];
+      r.cou = Math.min(0.95, Math.max(0.15, parseFloat(newCou) || 0.55));
+      r.ledQty = calcLumenMethodLamps(r.lux, r.area, r.lumen, r.cou, r.mf);
       if (appState.operationMode !== 3) {
         r.drawnQty = r.ledQty;
       }
-      r.sso13 = calcAutoSso(r.area, r.category);
+      recalculateAll();
+    }
+
+    function onRoomLuminaireChange(idx, newLumKey) {
+      const r = appState.rooms[idx];
+      const lum = LUMINAIRE_LIBRARY[newLumKey] || LUMINAIRE_LIBRARY.led_panel_36;
+      r.luminaireKey = newLumKey;
+      r.ledWatt = lum.watt;
+      r.lumen = lum.lumen;
+      r.ledQty = calcLumenMethodLamps(r.lux, r.area, r.lumen, r.cou, r.mf);
+      if (appState.operationMode !== 3) {
+        r.drawnQty = r.ledQty;
+      }
       recalculateAll();
     }
 
@@ -945,12 +1114,16 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('pdaGensetNote').textContent = `${Math.round(gRatio * 100)}% MD (${facilityType.toUpperCase()})`;
       document.getElementById('pdaPaSpeakers').textContent = `${Math.ceil((acArea + nonAcArea) / 40)} unit`;
 
-      // Tab 2 SOA & Lighting (Mod 1/2 uses auto ledQty; Mod 3 uses drawnQty from consultant drawing)
+      // Tab 2 SOA & Lighting
       const isAuditMode = appState.operationMode === 3;
-      let totalRoomArea = 0, totalLightKw = 0, totalRoomTclKw = 0, total13A = 0, total15A = 0;
+      let totalRoomArea = 0, totalLightKw = 0, totalRoomTclKw = 0, total13A = 0, total15A = 0, hasFluorescent = false;
       appState.rooms.forEach(r => {
+        const lum = LUMINAIRE_LIBRARY[r.luminaireKey] || LUMINAIRE_LIBRARY.led_panel_36;
+        if (lum.type === 'Fluorescent') hasFluorescent = true;
+        r.area = Number(((r.length || 1) * (r.width || 1)).toFixed(2));
+        r.ledQty = calcLumenMethodLamps(r.lux, r.area, lum.lumen, r.cou, r.mf);
         const activeLampCount = isAuditMode ? (r.drawnQty ?? r.ledQty) : r.ledQty;
-        const lightKw = (activeLampCount * r.ledWatt) / 1000;
+        const lightKw = (activeLampCount * lum.watt) / 1000;
         const ssoKw = (r.sso13 * 0.25) + (r.sso15 * 1.5);
         totalRoomArea += r.area;
         totalLightKw += lightKw;
@@ -961,6 +1134,17 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const avgLpd = totalRoomArea > 0 ? (totalLightKw * 1000) / totalRoomArea : 0;
       const lpdLimit = contractRoute === 'dnb_2025' ? 10.0 : 12.0;
       const lpdPass = avgLpd <= lpdLimit;
+
+      // Fluorescent Compliance Alert
+      const fluoAlertBox = document.getElementById('luminaireComplianceAlert');
+      if (hasFluorescent) {
+        fluoAlertBox.classList.remove('hidden');
+        fluoAlertBox.innerHTML = isAuditMode
+          ? '⚠️ <strong>Amaran Audit Pencahayaan:</strong> Terdapat penggunaan lampu <strong>Fluorescent (dengan kehilangan kuasa ballast)</strong> dalam jadual ini. Hanya dibenarkan untuk semakan bangunan sedia ada; bagi projek baharu/naik taraf KKM, wajib ditukar kepada <strong>LED</strong> (Pindaan 2026 &amp; D&amp;B 2025).'
+          : '🚫 <strong>Tidak Patuh Piawaian Rekabentuk Baharu (Pindaan 2026 &amp; D&amp;B 2025):</strong> Lampu <strong>Fluorescent</strong> tidak dibenarkan untuk cadangan rekabentuk baharu KKM. Sila tukar pilihan luminair kepada <strong>LED</strong>.';
+      } else {
+        fluoAlertBox.classList.add('hidden');
+      }
 
       // Tab 3 Mechanical & Medical
       let totalMechTclKw = 0, totalMechMdKw = 0, essentialKw = totalLightKw * 0.4;
@@ -1009,7 +1193,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800';
       document.getElementById('kpiLpdSub').textContent = `Had ${contractRoute === 'dnb_2025' ? 'D&B' : 'Konv.'}: ≤ ${lpdLimit.toFixed(1)} W/m²`;
 
-      const uncheckedCount = appState.auditItems.filter(a => !a.checked).length;
+      const uncheckedCount = appState.auditItems.filter(a => !a.checked).length + (hasFluorescent && !isAuditMode ? 1 : 0);
       const kpiAuditEl = document.getElementById('kpiAudit');
       if (uncheckedCount === 0) {
         kpiAuditEl.textContent = '8/8 PATUH PENUH';
@@ -1034,7 +1218,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       return parseFloat(document.getElementById('roofArea')?.value) || 850;
     }
 
-    // ==================== RENDER TAB 2: SOA TABLE (AUTO LUX & AUTO LAMPS) ====================
+    // ==================== RENDER TAB 2: SOA TABLE (ROOM INDEX, CoU, REF PLANE & LUMINAIRES) ====================
     function renderSoaTable(lpdLimit = 12.0) {
       const isAuditMode = appState.operationMode === 3;
       const thDrawn = document.getElementById('thDrawnLamps');
@@ -1042,17 +1226,20 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       if (thDrawn) thDrawn.classList.toggle('hidden', !isAuditMode);
       if (hint) {
         hint.innerHTML = isAuditMode
-          ? '<span class="text-amber-800 font-semibold">Mod Semakan Lukisan Aktif:</span> Masukkan bilangan lampu daripada pelan perunding pada kolum <strong>Lampu Lukisan (Audit)</strong> untuk mengira LPD sebenar.'
-          : 'Pilih <strong>Kategori Ruang KKM</strong> dan masukkan <strong>Luas (m²)</strong> — nilai <strong>Lux Piawai</strong>, <strong>Bil. Lampu LED (Lumen Method)</strong> dan mata kuasa dijana secara automatik.';
+          ? '<span class="text-amber-800 font-semibold">Mod Semakan Lukisan Aktif:</span> Bandingkan <strong>Lampu Auto (Formula KKM)</strong> dengan <strong>Lampu Lukisan</strong> daripada pelan perunding (menyokong semakan lampu LED &amp; Fluorescent sedia ada).'
+          : 'Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong> dan pilih <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, dan <strong>Lampu Auto</strong> secara automatik.';
       }
 
       const tbody = document.getElementById('soaTableBody');
       tbody.innerHTML = appState.rooms.map((r, idx) => {
         const cat = r.category || 'wad_icu';
-        const autoCount = calcAutoLamps(r.area, cat);
+        const lumKey = r.luminaireKey || 'led_panel_36';
+        const lum = LUMINAIRE_LIBRARY[lumKey] || LUMINAIRE_LIBRARY.led_panel_36;
+        const k = calcRoomIndex(r.length, r.width, r.height, r.refPlane);
+        const autoCount = calcLumenMethodLamps(r.lux, r.area, lum.lumen, r.cou, r.mf);
         r.ledQty = autoCount;
         const activeCount = isAuditMode ? (r.drawnQty ?? autoCount) : autoCount;
-        const lightKw = (activeCount * r.ledWatt) / 1000;
+        const lightKw = (activeCount * lum.watt) / 1000;
         const lpd = r.area > 0 ? (lightKw * 1000) / r.area : 0;
         const tcl = lightKw + (r.sso13 * 0.25) + (r.sso15 * 1.5);
 
@@ -1060,50 +1247,61 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           `<option value="${key}" ${cat === key ? 'selected' : ''}>${ROOM_STANDARDS[key].label}</option>`
         ).join('');
 
+        const lumOptions = Object.keys(LUMINAIRE_LIBRARY).map(key =>
+          `<option value="${key}" ${lumKey === key ? 'selected' : ''}>${LUMINAIRE_LIBRARY[key].label}</option>`
+        ).join('');
+
         return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-2"><input type="text" value="${r.name}" onchange="appState.rooms[${idx}].name=this.value; recalculateAll()" class="w-full min-w-[160px] border border-slate-200 rounded px-2 py-1 font-medium" /></td>
-            <td class="p-2">
-              <select onchange="onRoomCategoryChange(${idx}, this.value)" class="border border-slate-200 rounded px-2 py-1 bg-white font-medium text-slate-800">
+          <tr class="hover:bg-slate-50 ${lum.type === 'Fluorescent' ? 'bg-rose-50/40' : ''}">
+            <td class="p-1.5"><input type="text" value="${r.name}" onchange="appState.rooms[${idx}].name=this.value; recalculateAll()" class="w-full min-w-[140px] border border-slate-200 rounded px-2 py-1 font-medium" /></td>
+            <td class="p-1.5">
+              <select onchange="onRoomCategoryChange(${idx}, this.value)" class="border border-slate-200 rounded px-1.5 py-1 bg-white font-medium text-slate-800 max-w-[175px]">
                 ${catOptions}
               </select>
             </td>
-            <td class="p-2 text-right"><input type="number" step="0.1" value="${r.area}" onchange="onRoomAreaChange(${idx}, this.value)" class="w-20 text-right border border-blue-300 bg-blue-50/40 rounded px-2 py-1 font-bold" /></td>
-            <td class="p-2 text-right">
-              <span class="inline-block px-2 py-1 rounded bg-slate-100 text-slate-700 font-bold" title="Ditetapkan automatik mengikut MS 1525">${r.lux} lx</span>
+            <td class="p-1.5 text-right"><input type="number" step="0.1" value="${r.length}" onchange="onRoomDimensionChange(${idx}, 'length', this.value)" class="w-14 text-right border border-blue-300 bg-blue-50/40 rounded px-1.5 py-1 font-bold" /></td>
+            <td class="p-1.5 text-right"><input type="number" step="0.1" value="${r.width}" onchange="onRoomDimensionChange(${idx}, 'width', this.value)" class="w-14 text-right border border-blue-300 bg-blue-50/40 rounded px-1.5 py-1 font-bold" /></td>
+            <td class="p-1.5 text-right"><input type="number" step="0.1" value="${r.height}" onchange="onRoomDimensionChange(${idx}, 'height', this.value)" class="w-14 text-right border border-blue-300 bg-blue-50/40 rounded px-1.5 py-1 font-bold" /></td>
+            <td class="p-1.5">
+              <select onchange="onRoomDimensionChange(${idx}, 'refPlane', this.value)" class="border border-slate-200 rounded px-1.5 py-1 bg-white font-medium text-slate-800">
+                <option value="0" ${Number(r.refPlane) === 0 ? 'selected' : ''}>0.0m (Lantai)</option>
+                <option value="0.8" ${Number(r.refPlane) === 0.8 ? 'selected' : ''}>0.8m (Meja)</option>
+              </select>
             </td>
-            <td class="p-2 text-right">
-              <span class="inline-block px-2 py-1 rounded bg-sky-100 text-sky-900 font-extrabold" title="Dikira automatik melalui Lumen Method">${autoCount} unit</span>
+            <td class="p-1.5 text-right font-semibold text-slate-700">${r.area.toFixed(1)}</td>
+            <td class="p-1.5 text-right">
+              <span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-bold" title="Room Index k = (L×W)/(Hm×(L+W))">${k.toFixed(2)}</span>
+            </td>
+            <td class="p-1.5 text-right">
+              <input type="number" step="0.01" min="0.15" max="0.95" value="${r.cou.toFixed(2)}" onchange="onRoomCoUOverride(${idx}, this.value)" title="CoU automatik daripada jadual CIBSE 70/50/20 (boleh diubah suai)" class="w-14 text-right border border-slate-200 rounded px-1.5 py-1 font-semibold text-indigo-800 bg-indigo-50/30" />
+            </td>
+            <td class="p-1.5">
+              <select onchange="onRoomLuminaireChange(${idx}, this.value)" class="border border-slate-200 rounded px-1.5 py-1 bg-white font-medium text-slate-800 max-w-[195px]">
+                ${lumOptions}
+              </select>
+            </td>
+            <td class="p-1.5 text-right">
+              <span class="inline-block px-2 py-1 rounded bg-sky-100 text-sky-900 font-extrabold">${autoCount}</span>
             </td>
             ${isAuditMode ? `
-              <td class="p-2 text-right bg-amber-50/60">
-                <input type="number" value="${activeCount}" onchange="appState.rooms[${idx}].drawnQty=+this.value; recalculateAll()" class="w-16 text-right border border-amber-400 bg-white rounded px-2 py-1 font-bold text-amber-900" />
+              <td class="p-1.5 text-right bg-amber-50/60">
+                <input type="number" value="${activeCount}" onchange="appState.rooms[${idx}].drawnQty=+this.value; recalculateAll()" class="w-14 text-right border border-amber-400 bg-white rounded px-1.5 py-1 font-bold text-amber-900" />
               </td>
             ` : ''}
-            <td class="p-2 text-right"><input type="number" value="${r.ledWatt}" onchange="appState.rooms[${idx}].ledWatt=+this.value; recalculateAll()" class="w-16 text-right border border-slate-200 rounded px-2 py-1" /></td>
-            <td class="p-2 text-right"><input type="number" value="${r.sso13}" onchange="appState.rooms[${idx}].sso13=+this.value; recalculateAll()" class="w-16 text-right border border-slate-200 rounded px-2 py-1" /></td>
-            <td class="p-2 text-right"><input type="number" value="${r.sso15}" onchange="appState.rooms[${idx}].sso15=+this.value; recalculateAll()" class="w-16 text-right border border-slate-200 rounded px-2 py-1" /></td>
-            <td class="p-2 text-right font-bold ${lpd > lpdLimit ? 'text-rose-600' : 'text-emerald-700'}">${lpd.toFixed(2)}</td>
-            <td class="p-2 text-right font-bold text-slate-900">${tcl.toFixed(2)}</td>
-            <td class="p-2 text-center"><button onclick="appState.rooms.splice(${idx},1); recalculateAll()" class="text-rose-600 hover:underline font-semibold">Padam</button></td>
+            <td class="p-1.5 text-right"><input type="number" value="${r.sso13}" onchange="appState.rooms[${idx}].sso13=+this.value; recalculateAll()" class="w-14 text-right border border-slate-200 rounded px-1.5 py-1" /></td>
+            <td class="p-1.5 text-right"><input type="number" value="${r.sso15}" onchange="appState.rooms[${idx}].sso15=+this.value; recalculateAll()" class="w-12 text-right border border-slate-200 rounded px-1.5 py-1" /></td>
+            <td class="p-1.5 text-right font-bold ${lpd > lpdLimit ? 'text-rose-600' : 'text-emerald-700'}">${lpd.toFixed(2)}</td>
+            <td class="p-1.5 text-right font-bold text-slate-900">${tcl.toFixed(2)}</td>
+            <td class="p-1.5 text-center"><button onclick="appState.rooms.splice(${idx},1); recalculateAll()" class="text-rose-600 hover:underline font-semibold">Padam</button></td>
           </tr>
         `;
       }).join('');
     }
 
     function addRoomRow() {
-      const autoLamps = calcAutoLamps(60, 'klinik_pejabat');
-      appState.rooms.push({
-        name: 'Bilik Konsultasi / Rawatan Baharu',
-        category: 'klinik_pejabat',
-        area: 60,
-        lux: 400,
-        ledQty: autoLamps,
-        drawnQty: autoLamps,
-        ledWatt: 36,
-        sso13: calcAutoSso(60, 'klinik_pejabat'),
-        sso15: 1
-      });
+      appState.rooms.push(
+        buildRoomObj('Bilik Konsultasi / Wad Baharu', 'wad_icu', 10.0, 6.0, 3.0, 0.0, 'led_panel_36', calcAutoSso(60, 'wad_icu'), 1)
+      );
       recalculateAll();
     }
 
@@ -1293,10 +1491,27 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(projInfo), 'Ringkasan_KKM');
 
-      const soaRows = [['Nama Ruang', 'Kategori Piawai', 'Luas (m2)', 'Lux Piawai', 'Bil LED', 'Watt/LED', '13A SSO', '15A/Isolator']];
+      const soaRows = [['Nama Ruang', 'Kategori Piawai', 'L (m)', 'W (m)', 'H (m)', 'Paras Rujukan (m)', 'Luas (m2)', 'Room Index (k)', 'CoU', 'Jenis Luminair', 'Lux Piawai', 'Bil Lampu', 'Watt/Unit', '13A SSO', '15A/Isolator']];
       appState.rooms.forEach(r => {
         const lamps = isAuditMode ? (r.drawnQty ?? r.ledQty) : r.ledQty;
-        soaRows.push([r.name, ROOM_STANDARDS[r.category]?.label || r.category, r.area, r.lux, lamps, r.ledWatt, r.sso13, r.sso15]);
+        const k = calcRoomIndex(r.length, r.width, r.height, r.refPlane);
+        soaRows.push([
+          r.name,
+          ROOM_STANDARDS[r.category]?.label || r.category,
+          r.length,
+          r.width,
+          r.height,
+          r.refPlane,
+          r.area,
+          Number(k.toFixed(2)),
+          r.cou,
+          LUMINAIRE_LIBRARY[r.luminaireKey]?.label || r.luminaireKey,
+          r.lux,
+          lamps,
+          r.ledWatt,
+          r.sso13,
+          r.sso15
+        ]);
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(soaRows), 'Jadual_SOA_KKM');
 
@@ -1322,18 +1537,17 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           if (rows.length > 0) {
             appState.rooms = rows.map(r => {
               const area = Number(r['Luas (m2)']) || 50;
-              const lamps = Number(r['Bil LED']) || calcAutoLamps(area, 'wad_icu');
-              return {
-                name: r['Nama Ruang'] || 'Ruang Import',
-                category: 'wad_icu',
-                area,
-                lux: Number(r['Lux Piawai'] || r['Lux']) || 300,
-                ledQty: lamps,
-                drawnQty: lamps,
-                ledWatt: Number(r['Watt/LED']) || 36,
-                sso13: Number(r['13A SSO']) || 4,
-                sso15: Number(r['15A/Isolator']) || 0
-              };
+              const side = Number(Math.sqrt(area).toFixed(2));
+              const L = Number(r['L (m)']) || side;
+              const W = Number(r['W (m)']) || side;
+              const H = Number(r['H (m)']) || 3.0;
+              const refPlane = r['Paras Rujukan (m)'] !== undefined ? Number(r['Paras Rujukan (m)']) : 0.0;
+              const obj = buildRoomObj(r['Nama Ruang'] || 'Ruang Import', 'wad_icu', L, W, H, refPlane, 'led_panel_36', Number(r['13A SSO']) || 4, Number(r['15A/Isolator']) || 0);
+              if (r['CoU']) obj.cou = Number(r['CoU']);
+              if (r['Bil Lampu'] || r['Bil LED']) {
+                obj.drawnQty = Number(r['Bil Lampu'] || r['Bil LED']);
+              }
+              return obj;
             });
           }
         }
@@ -1536,43 +1750,4 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     function restoreProjectLog(idx) {
-      const row = cachedLogs[idx];
-      if (!row || !row.payload_json) return;
-      const { form, appState: savedState } = row.payload_json;
-      if (form) {
-        Object.keys(form).forEach(k => {
-          const el = document.getElementById(k);
-          if (!el) return;
-          if (el.type === 'checkbox') el.checked = Boolean(form[k]);
-          else el.value = form[k];
-        });
-      }
-      if (savedState) {
-        appState = savedState;
-        setOperationMode(appState.operationMode || 1);
-      }
-      recalculateAll();
-      switchTab(1);
-    }
-
-    function toggleSqlModal() {
-      document.getElementById('sqlScriptBox').classList.toggle('hidden');
-    }
-
-    function copySqlScript() {
-      const text = document.getElementById('sqlScriptContent').textContent;
-      navigator.clipboard.writeText(text);
-      alert('Skrip SQL berjaya disalin!');
-    }
-
-    // ==================== INITIALIZE ON LOAD ====================
-    window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('sbUrlInput').value = safeGet('kkm_sb_url', DEFAULT_SB_URL);
-      document.getElementById('sbKeyInput').value = safeGet('kkm_sb_key', DEFAULT_SB_PUBLISHABLE);
-      restoreDraftFromLocal();
-      setOperationMode(appState.operationMode || 1);
-      initAndLoadSupabase(false);
-    });
-  </script>
-</body>
-</html>
+      const
