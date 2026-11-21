@@ -12,7 +12,7 @@
     .tab-btn { white-space: nowrap; transition: all 0.15s ease; }
     .tab-btn.active { background-color: #0f172a; color: #ffffff; border-color: #0f172a; font-weight: 600; }
 
-    /* Mod Projektor: Kekalkan gaya fon asal, luaskan paparan penuh skrin & tajamkan kontras jadual/SLD */
+    /* Mod Projektor: Luaskan paparan penuh skrin & tajamkan kontras jadual/SLD */
     html.projector-mode { font-size: 108%; }
     html.projector-mode body { background-color: #e2e8f0; }
     html.projector-mode .proj-container { max-width: 100% !important; padding-left: 1.5rem; padding-right: 1.5rem; }
@@ -45,6 +45,7 @@
               <span id="supabaseStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
               <span id="supabaseStatusText">Supabase: Menyambung...</span>
             </button>
+            <span id="draftSavedBadge" class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">Draf Auto-Simpan ✓</span>
           </div>
           <p id="headerSubtitle" class="text-xs text-slate-300 mt-0.5">Projek Naik Taraf Wad Perubatan &amp; Klinik Pakar (Blok B) • KKM/BPK(E)/2026/014 • Konvensional Perunding</p>
         </div>
@@ -52,9 +53,9 @@
 
       <div class="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-2 no-print">
         <div class="inline-flex rounded-lg bg-slate-800 p-1 border border-slate-700 text-xs">
-          <button onclick="setOperationMode(1)" id="modeBtn1" class="px-2.5 py-1 rounded-md font-semibold bg-amber-500 text-slate-950 transition">Mod 1: Cadangan Dalaman (Baseline Perunding)</button>
+          <button onclick="setOperationMode(1)" id="modeBtn1" class="px-2.5 py-1 rounded-md font-semibold bg-amber-500 text-slate-950 transition">Mod 1: Cadangan Rekabentuk Asas</button>
           <button onclick="setOperationMode(2)" id="modeBtn2" class="px-2.5 py-1 rounded-md font-medium text-slate-300 hover:text-white transition">Mod 2: Rekabentuk Terperinci</button>
-          <button onclick="setOperationMode(3)" id="modeBtn3" class="px-2.5 py-1 rounded-md font-medium text-slate-300 hover:text-white transition">Mod 3: Audit &amp; Semakan Perunding</button>
+          <button onclick="setOperationMode(3)" id="modeBtn3" class="px-2.5 py-1 rounded-md font-medium text-slate-300 hover:text-white transition">Mod 3: Semakan Lukisan Perunding</button>
         </div>
         <div>
           <select id="headerContractSelect" onchange="syncContractFromHeader(this.value)" class="bg-slate-800 text-amber-300 text-xs font-semibold border border-slate-700 rounded-md px-2.5 py-1 focus:outline-none">
@@ -70,11 +71,17 @@
   <div class="bg-white border-b border-slate-200 px-4 py-2 no-print">
     <div class="proj-container max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-2">
-        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+        <button onclick="resetToBlankProject()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+          <span>📄 Projek Baharu</span>
+        </button>
+        <button onclick="loadSelayangPreset()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 transition">
+          <span>🏥 Muat Data FHYICU (Hosp. Selayang)</span>
+        </button>
+        <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
           <span>📥 Import Excel (.xlsx)</span>
           <input type="file" id="excelFileInput" accept=".xlsx,.xls" class="hidden" onchange="handleExcelImport(event)" />
         </label>
-        <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition">
+        <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition">
           <span>📤 Eksport Excel (.xlsx)</span>
         </button>
         <button onclick="saveProjectToSupabase()" id="btnTopSaveSupabase" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
@@ -96,9 +103,9 @@
   <main class="proj-container max-w-[1440px] w-full mx-auto px-4 py-4 flex-1 space-y-4">
 
     <!-- MODE BANNER -->
-    <div class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div id="modeBannerBox" class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <p id="modeDescriptionText" class="text-xs sm:text-sm font-medium text-sky-950">
-        <strong class="text-sky-800">MOD 1 — CADANGAN DALAMAN (BASELINE PERUNDING):</strong> Menjana anggaran beban, kuantiti titik KKM 2024, serta Schedule H &amp; HICT untuk diserahkan kepada Perunding.
+        <strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira keperluan Lux, bilangan lampu LED (Lumen Method), kuantiti titik Norma KKM 2024 &amp; Schedule H secara automatik untuk diserahkan kepada Perunding.
       </p>
       <span id="modeContractPill" class="text-xs font-bold px-2.5 py-1 rounded bg-sky-600 text-white">Konvensional (Pindaan 2026)</span>
     </div>
@@ -149,11 +156,11 @@
     <nav class="flex overflow-x-auto gap-1.5 pb-1 no-print" id="tabNav">
       <button onclick="switchTab(1)" id="tabBtn1" class="tab-btn active px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">1. Profil &amp; Anggaran PDA</button>
       <button onclick="switchTab(2)" id="tabBtn2" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">2. Jadual SOA, Lux &amp; Schedule H</button>
-      <button onclick="switchTab(3)" id="tabBtn3" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">3. Beban Mekanikal (CKM) &amp; Khas</button>
+      <button onclick="switchTab(3)" id="tabBtn3" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">3. Beban Mekanikal &amp; Perubatan</button>
       <button onclick="switchTab(4)" id="tabBtn4" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">4. DB, Phase Balancing &amp; Skematik SLD</button>
       <button onclick="switchTab(5)" id="tabBtn5" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">5. Kabel, Susut Voltan ≤ 3.5%, PSCC &amp; Solar PV</button>
       <button onclick="switchTab(6)" id="tabBtn6" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">6. ELV, ICT &amp; Schedule HICT</button>
-      <button onclick="switchTab(7)" id="tabBtn7" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">7. Senarai Semak Audit 2026 &amp; Lukisan</button>
+      <button onclick="switchTab(7)" id="tabBtn7" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">7. Senarai Semak Pematuhan &amp; Audit</button>
       <button onclick="switchTab(8)" id="tabBtn8" class="tab-btn px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white">8. Log Projek &amp; Supabase</button>
     </nav>
 
@@ -180,7 +187,7 @@
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Jenis Fasiliti Kesihatan KKM</label>
             <select id="facilityType" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium bg-white">
-              <option value="hospital">Hospital (Wad / OT / X-Ray — Genset 50%)</option>
+              <option value="hospital">Hospital (Wad / ICU / OT / X-Ray — Genset 50%)</option>
               <option value="kk1_3">Klinik Kesihatan Jenis 1 – 3 (Genset 35%)</option>
               <option value="kk4_7">Klinik Kesihatan Jenis 4 – 7 / Kuarters (Genset 25%)</option>
               <option value="pkd_makmal">Pejabat Kesihatan Daerah / Makmal Kesihatan Awam (Genset 30%)</option>
@@ -189,7 +196,7 @@
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Kaedah Pelaksanaan</label>
             <select id="execMethod" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium bg-white">
-              <option value="Konvensional Perunding">Konvensional Perunding (Baseline KKM – Mod 1)</option>
+              <option value="Konvensional Perunding">Konvensional Perunding (Cadangan Asas KKM)</option>
               <option value="Konvensional Dalaman">Konvensional Dalaman (Rekabentuk BPK KKM)</option>
               <option value="Design & Build">Design &amp; Build (Semakan Kontraktor)</option>
             </select>
@@ -215,7 +222,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Luas Lantai Maksimum / Blok (m²)</label>
-            <input type="number" id="maxFloorArea" value="1150" min="50" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium" />
+            <input type="number" id="maxFloorArea" value="1150" min="10" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium" />
           </div>
         </div>
 
@@ -306,8 +313,8 @@
     <div id="tabPanel2" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
-          <h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan (Lux) &amp; Schedule H (Norma KKM 2024)</h2>
-          <p class="text-xs text-slate-500">Pengiraan beban lampu LED, mata kuasa 13A/15A, isolator dan Lighting Power Density (LPD W/m²) mengikut MS 1525 &amp; Garis Panduan KKM.</p>
+          <h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan Automatik (MS 1525) &amp; Schedule H (Norma KKM 2024)</h2>
+          <p id="soaSubtitleHint" class="text-xs text-slate-500">Pilih <strong>Kategori Ruang KKM</strong> dan masukkan <strong>Luas (m²)</strong> — nilai Lux, bilangan lampu LED (Lumen Method: CoU 0.65, MF 0.80) dan mata kuasa dijana secara automatik.</p>
         </div>
         <button onclick="addRoomRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ Tambah Ruang SOA</button>
       </div>
@@ -317,15 +324,17 @@
           <thead>
             <tr class="bg-slate-900 text-white text-left">
               <th class="p-2.5 rounded-tl-lg">Nama Ruang / Jabatan KKM</th>
+              <th class="p-2.5">Kategori Piawai (MS 1525 / KKM)</th>
               <th class="p-2.5 text-right">Luas (m²)</th>
-              <th class="p-2.5 text-right">Sasaran Lux</th>
-              <th class="p-2.5 text-right">Bil. Lampu LED</th>
-              <th class="p-2.5 text-right">Watt/Lampu</th>
+              <th class="p-2.5 text-right">Lux Piawai</th>
+              <th class="p-2.5 text-right">Lampu Auto (Formula)</th>
+              <th id="thDrawnLamps" class="p-2.5 text-right hidden bg-amber-900 text-amber-200">Lampu Lukisan (Audit)</th>
+              <th class="p-2.5 text-right">Watt/Unit</th>
               <th class="p-2.5 text-right">13A SSO</th>
               <th class="p-2.5 text-right">15A / Isolator</th>
               <th class="p-2.5 text-right">LPD (W/m²)</th>
-              <th class="p-2.5 text-right">TCL Ruang (kW)</th>
-              <th class="p-2.5 text-center rounded-tr-lg">Tindakan</th>
+              <th class="p-2.5 text-right">TCL (kW)</th>
+              <th class="p-2.5 text-center rounded-tr-lg">Padam</th>
             </tr>
           </thead>
           <tbody id="soaTableBody" class="divide-y divide-slate-200"></tbody>
@@ -333,7 +342,7 @@
       </div>
     </div>
 
-    <!-- ==================== TAB 3: BEBAN MEKANIKAL (CKM) & KHAS ==================== -->
+    <!-- ==================== TAB 3: BEBAN MEKANIKAL & KHAS ==================== -->
     <div id="tabPanel3" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
@@ -455,7 +464,7 @@
     <div id="tabPanel6" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
       <div class="border-b border-slate-100 pb-3">
         <h2 class="text-base font-bold text-slate-900">6. Sistem ELV Perubatan, ICT &amp; Schedule HICT KKM</h2>
-        <p class="text-xs text-slate-500">Anggaran kuantiti sistem Nurse Call (Wad/OT), Public Address (PA), CCTV IP, Kad Akses dan Rangkaian Data Cat6A (HIS / TPC-OHCIS).</p>
+        <p class="text-xs text-slate-500">Anggaran kuantiti sistem Nurse Call (Wad/ICU/OT), Public Address (PA), CCTV IP, Kad Akses dan Rangkaian Data Cat6A (HIS / TPC-OHCIS).</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs" id="elvGrid"></div>
     </div>
@@ -464,7 +473,7 @@
     <div id="tabPanel7" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
-          <h2 class="text-base font-bold text-slate-900">7. Senarai Semak Audit Rekabentuk Elektrik KKM (Pindaan 2026 &amp; D&amp;B 2025)</h2>
+          <h2 class="text-base font-bold text-slate-900">7. Senarai Semak Pematuhan Piawaian KKM &amp; Semakan Lukisan Perunding</h2>
           <p class="text-xs text-slate-500">Tandakan setiap item pematuhan teknikal MS IEC 60364-7-710 (Lokasi Perubatan) dan Garis Panduan BPK KKM.</p>
         </div>
         <span id="auditTabSummary" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900">7 / 8 Item Disahkan</span>
@@ -600,14 +609,36 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
   </footer>
 
   <script>
-    // ==================== SAFE MEMORY STORAGE ====================
+    // ==================== SAFE MEMORY & AUTO-DRAFT STORAGE ====================
     const memStore = {};
+    const DRAFT_KEY = 'kkm_edesign_draft_v2';
     function safeGet(k, fallback) {
       try { return window.localStorage.getItem(k) || memStore[k] || fallback; } catch (e) { return memStore[k] || fallback; }
     }
     function safeSet(k, v) {
       memStore[k] = v;
       try { window.localStorage.setItem(k, v); } catch (e) {}
+    }
+
+    // ==================== KKM ROOM LIGHTING & SOCKET STANDARDS (MS 1525 & NORMA KKM 2024) ====================
+    const ROOM_STANDARDS = {
+      wad_icu: { label: 'Wad / ICU / Isolasi (300 Lux)', lux: 300, watt: 36, lumen: 3800, ssoPerM2: 0.25, defaultIso: 0 },
+      prosedur_ot: { label: 'Bilik Prosedur / Rawatan / OT (500 Lux)', lux: 500, watt: 36, lumen: 3800, ssoPerM2: 0.15, defaultIso: 2 },
+      klinik_pejabat: { label: 'Klinik / Kaunter / Farmasi (400 Lux)', lux: 400, watt: 36, lumen: 3800, ssoPerM2: 0.12, defaultIso: 1 },
+      koridor_utiliti: { label: 'Koridor / Utiliti / Tandas / Stor (200 Lux)', lux: 200, watt: 18, lumen: 1900, ssoPerM2: 0.05, defaultIso: 0 },
+      me_server: { label: 'Bilik M&E / Server / HICT (200 Lux)', lux: 200, watt: 18, lumen: 1900, ssoPerM2: 0.15, defaultIso: 1 }
+    };
+
+    function calcAutoLamps(area, category) {
+      const std = ROOM_STANDARDS[category] || ROOM_STANDARDS.wad_icu;
+      if (!area || area <= 0) return 1;
+      // Lumen Method: N = (Lux * Area) / (LDL * CoU * MF), CoU=0.65, MF=0.80
+      return Math.max(1, Math.ceil((std.lux * area) / (std.lumen * 0.65 * 0.80)));
+    }
+
+    function calcAutoSso(area, category) {
+      const std = ROOM_STANDARDS[category] || ROOM_STANDARDS.wad_icu;
+      return Math.max(2, Math.round(area * std.ssoPerM2));
     }
 
     // ==================== SUPABASE CONFIG ====================
@@ -621,39 +652,166 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     let cachedLogs = [];
     let pendingExcelFile = null;
 
-    // ==================== APPLICATION STATE ====================
-    let appState = {
-      operationMode: 1,
-      rooms: [
-        { name: 'Wad Perubatan Am (28 Katil)', area: 420, lux: 300, ledQty: 48, ledWatt: 28, sso13: 36, sso15: 4 },
-        { name: 'Klinik Pakar & Bilik Konsultasi', area: 340, lux: 400, ledQty: 44, ledWatt: 32, sso13: 32, sso15: 2 },
-        { name: 'Bilik Rawatan & Prosedur Minor', area: 140, lux: 500, ledQty: 24, ledWatt: 36, sso13: 18, sso15: 4 },
-        { name: 'Kaunter Jururawat, Farmasi & Rekod', area: 180, lux: 400, ledQty: 22, ledWatt: 28, sso13: 24, sso15: 2 },
-        { name: 'Koridor Utama, Lobi & Ruang Menunggu', area: 220, lux: 200, ledQty: 26, ledWatt: 22, sso13: 10, sso15: 0 }
-      ],
-      mechLoads: [
-        { name: 'Sistem Penyaman Udara (AHU / FCU Chiller)', category: 'Non-Essential', qty: 2, kw: 28.0, df: 0.85 },
-        { name: 'Penyaman Udara Split Unit (Bilik Kritikal / Farmasi)', category: 'Essential (Genset)', qty: 6, kw: 2.5, df: 0.80 },
-        { name: 'Lif Katil Hospital & Bomba (1500 kg)', category: 'Essential (Genset)', qty: 1, kw: 22.0, df: 0.75 },
-        { name: 'Set Pam Air Domestik & Pam Bomba Jockey', category: 'Essential (Genset)', qty: 2, kw: 7.5, df: 0.80 },
-        { name: 'Peralatan Diagnostik & X-Ray / Autoclave KKM', category: 'Essential (UPS/IPS)', qty: 2, kw: 6.0, df: 0.75 }
-      ],
-      dbList: [
-        { code: 'DB-WAD-L1', desc: 'Agihan Wad Perubatan & Kaunter Jururawat', l1: 11.4, l2: 11.1, l3: 11.6 },
-        { code: 'DB-KLINIK-G', desc: 'Agihan Klinik Pakar, Rawatan & Farmasi', l1: 12.2, l2: 12.5, l3: 12.0 },
-        { code: 'EMSB-KRITIKAL', desc: 'Beban Kritikal Perubatan, Lif & Koridor Kecemasan', l1: 11.5, l2: 11.2, l3: 11.4 }
-      ],
-      auditItems: [
-        { id: 'a1', title: 'Pematuhan Had LPD Pencahayaan (Konvensional ≤ 12 W/m² | D&B ≤ 10 W/m²)', ref: 'Pindaan 2026 & MS 1525', checked: true },
-        { id: 'a2', title: 'Electrical Isolation Switch (EIS) di Tangga Bomba Setiap Tingkat (Bangunan ≥ 1,000 m²)', ref: 'Spesifikasi LV A.28 & K.2', checked: true },
-        { id: 'a3', title: 'Susut Voltan Maksimum Keseluruhan Litar ≤ 3.5% (Submain ≤ 1.5% + Akhir ≤ 2.0%)', ref: 'MS IEC 60364-5-52', checked: true },
-        { id: 'a4', title: 'Ketidakseimbangan Fasa (Phase Imbalance) di MSB / EMSB ≤ 5.0%', ref: 'Garis Panduan Rekabentuk KKM', checked: true },
-        { id: 'a5', title: 'Saiz Set Janakuasa (Genset) Mencukupi Beban Essential + 30% Spare Capacity', ref: 'Spesifikasi L-S5', checked: true },
-        { id: 'a6', title: 'Sistem IPS (Isolated Power Supply) & Equipotential Bonding di Bilik Prosedur / Kumpulan 2', ref: 'MS IEC 60364-7-710', checked: true },
-        { id: 'a7', title: 'Surge Protection Device (SPD Type 1+2) pada MSB, EMSB & Panel ELV/ICT', ref: 'MS IEC 62305', checked: true },
-        { id: 'a8', title: 'Ujian Rintangan Pembumian (Earthing ≤ 1.0 Ohm bagi Fasiliti Perubatan / ICT)', ref: 'Spesifikasi L-S12', checked: false }
-      ]
-    };
+    // ==================== DEFAULT APPLICATION STATE ====================
+    function getDefaultState() {
+      return {
+        operationMode: 1,
+        rooms: [
+          { name: 'Wad Perubatan Am (28 Katil)', category: 'wad_icu', area: 420, lux: 300, ledQty: calcAutoLamps(420, 'wad_icu'), drawnQty: calcAutoLamps(420, 'wad_icu'), ledWatt: 36, sso13: 36, sso15: 2 },
+          { name: 'Klinik Pakar & Bilik Konsultasi', category: 'klinik_pejabat', area: 340, lux: 400, ledQty: calcAutoLamps(340, 'klinik_pejabat'), drawnQty: calcAutoLamps(340, 'klinik_pejabat'), ledWatt: 36, sso13: 32, sso15: 2 },
+          { name: 'Bilik Rawatan & Prosedur Minor', category: 'prosedur_ot', area: 140, lux: 500, ledQty: calcAutoLamps(140, 'prosedur_ot'), drawnQty: calcAutoLamps(140, 'prosedur_ot'), ledWatt: 36, sso13: 18, sso15: 2 },
+          { name: 'Kaunter Jururawat, Farmasi & Rekod', category: 'klinik_pejabat', area: 180, lux: 400, ledQty: calcAutoLamps(180, 'klinik_pejabat'), drawnQty: calcAutoLamps(180, 'klinik_pejabat'), ledWatt: 36, sso13: 24, sso15: 1 },
+          { name: 'Koridor Utama, Lobi & Ruang Menunggu', category: 'koridor_utiliti', area: 220, lux: 200, ledQty: calcAutoLamps(220, 'koridor_utiliti'), drawnQty: calcAutoLamps(220, 'koridor_utiliti'), ledWatt: 18, sso13: 10, sso15: 0 }
+        ],
+        mechLoads: [
+          { name: 'Sistem Penyaman Udara (AHU / FCU Chiller)', category: 'Non-Essential', qty: 2, kw: 28.0, df: 0.85 },
+          { name: 'Penyaman Udara Split Unit (Bilik Kritikal / Farmasi)', category: 'Essential (Genset)', qty: 6, kw: 2.5, df: 0.80 },
+          { name: 'Lif Katil Hospital & Bomba (1500 kg)', category: 'Essential (Genset)', qty: 1, kw: 22.0, df: 0.75 },
+          { name: 'Set Pam Air Domestik & Pam Bomba Jockey', category: 'Essential (Genset)', qty: 2, kw: 7.5, df: 0.80 },
+          { name: 'Peralatan Diagnostik & X-Ray / Autoclave KKM', category: 'Essential (UPS/IPS)', qty: 2, kw: 6.0, df: 0.75 }
+        ],
+        dbList: [
+          { code: 'DB-WAD-L1', desc: 'Agihan Wad Perubatan & Kaunter Jururawat', l1: 11.4, l2: 11.1, l3: 11.6 },
+          { code: 'DB-KLINIK-G', desc: 'Agihan Klinik Pakar, Rawatan & Farmasi', l1: 12.2, l2: 12.5, l3: 12.0 },
+          { code: 'EMSB-KRITIKAL', desc: 'Beban Kritikal Perubatan, Lif & Koridor Kecemasan', l1: 11.5, l2: 11.2, l3: 11.4 }
+        ],
+        auditItems: [
+          { id: 'a1', title: 'Pematuhan Had LPD Pencahayaan (Konvensional ≤ 12 W/m² | D&B ≤ 10 W/m²)', ref: 'Pindaan 2026 & MS 1525', checked: true },
+          { id: 'a2', title: 'Electrical Isolation Switch (EIS) di Tangga Bomba Setiap Tingkat (Bangunan ≥ 1,000 m²)', ref: 'Spesifikasi LV A.28 & K.2', checked: true },
+          { id: 'a3', title: 'Susut Voltan Maksimum Keseluruhan Litar ≤ 3.5% (Submain ≤ 1.5% + Akhir ≤ 2.0%)', ref: 'MS IEC 60364-5-52', checked: true },
+          { id: 'a4', title: 'Ketidakseimbangan Fasa (Phase Imbalance) di MSB / EMSB ≤ 5.0%', ref: 'Garis Panduan Rekabentuk KKM', checked: true },
+          { id: 'a5', title: 'Saiz Set Janakuasa (Genset) Mencukupi Beban Essential + 30% Spare Capacity', ref: 'Spesifikasi L-S5', checked: true },
+          { id: 'a6', title: 'Sistem IPS (Isolated Power Supply) & Equipotential Bonding di Bilik Prosedur / Kumpulan 2', ref: 'MS IEC 60364-7-710', checked: true },
+          { id: 'a7', title: 'Surge Protection Device (SPD Type 1+2) pada MSB, EMSB & Panel ELV/ICT', ref: 'MS IEC 62305', checked: true },
+          { id: 'a8', title: 'Ujian Rintangan Pembumian (Earthing ≤ 1.0 Ohm bagi Fasiliti Perubatan / ICT)', ref: 'Spesifikasi L-S12', checked: false }
+        ]
+      };
+    }
+
+    let appState = getDefaultState();
+
+    // ==================== AUTO-SAVE & LOAD DRAFT ====================
+    function saveDraftToLocal() {
+      const snapshot = {
+        form: {
+          projName: document.getElementById('projName').value,
+          projRef: document.getElementById('projRef').value,
+          facilityType: document.getElementById('facilityType').value,
+          execMethod: document.getElementById('execMethod').value,
+          contractRoute: document.getElementById('contractRoute').value,
+          coastalZone: document.getElementById('coastalZone').value,
+          numFloors: document.getElementById('numFloors').value,
+          maxFloorArea: document.getElementById('maxFloorArea').value,
+          solarMandatoryCheck: document.getElementById('solarMandatoryCheck').checked,
+          preparedBy: document.getElementById('preparedBy').value,
+          checkedBy: document.getElementById('checkedBy').value,
+          approvedBy: document.getElementById('approvedBy').value,
+          pdaAcArea: document.getElementById('pdaAcArea').value,
+          pdaNonAcArea: document.getElementById('pdaNonAcArea').value,
+          pdaStaff: document.getElementById('pdaStaff').value,
+          vdCurrent: document.getElementById('vdCurrent').value,
+          vdLength: document.getElementById('vdLength').value,
+          vdCableSize: document.getElementById('vdCableSize').value,
+          vdFinalPct: document.getElementById('vdFinalPct').value,
+          psccTxKva: document.getElementById('psccTxKva').value,
+          roofArea: document.getElementById('roofArea').value
+        },
+        appState
+      };
+      safeSet(DRAFT_KEY, JSON.stringify(snapshot));
+      const badge = document.getElementById('draftSavedBadge');
+      if (badge) badge.textContent = 'Draf Auto-Simpan ✓';
+    }
+
+    function restoreDraftFromLocal() {
+      const raw = safeGet(DRAFT_KEY, null);
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.form) {
+          Object.keys(parsed.form).forEach(k => {
+            const el = document.getElementById(k);
+            if (!el) return;
+            if (el.type === 'checkbox') el.checked = Boolean(parsed.form[k]);
+            else el.value = parsed.form[k];
+          });
+          document.getElementById('headerContractSelect').value = document.getElementById('contractRoute').value;
+        }
+        if (parsed.appState) {
+          appState = parsed.appState;
+        }
+      } catch (e) {}
+    }
+
+    function resetToBlankProject() {
+      if (!confirm('Kosongkan borang untuk memulakan Cadangan Rekabentuk KKM baharu?')) return;
+      document.getElementById('projName').value = 'Cadangan Kerja-Kerja Elektrik Fasiliti KKM Baharu';
+      document.getElementById('projRef').value = 'KKM/BPK(E)/2026/BARU';
+      document.getElementById('facilityType').value = 'hospital';
+      document.getElementById('execMethod').value = 'Konvensional Perunding';
+      document.getElementById('numFloors').value = 1;
+      document.getElementById('maxFloorArea').value = 250;
+      document.getElementById('pdaAcArea').value = 200;
+      document.getElementById('pdaNonAcArea').value = 50;
+      document.getElementById('pdaStaff').value = 20;
+      document.getElementById('vdCurrent').value = 60;
+      document.getElementById('vdLength').value = 50;
+      document.getElementById('vdCableSize').value = '1.15';
+      document.getElementById('vdFinalPct').value = 1.0;
+      document.getElementById('roofArea').value = 250;
+
+      appState.rooms = [
+        { name: 'Ruang Rawatan / Wad Utama', category: 'wad_icu', area: 200, lux: 300, ledQty: calcAutoLamps(200, 'wad_icu'), drawnQty: calcAutoLamps(200, 'wad_icu'), ledWatt: 36, sso13: calcAutoSso(200, 'wad_icu'), sso15: 1 }
+      ];
+      appState.mechLoads = [
+        { name: 'Sistem Penyaman Udara (HVAC)', category: 'Essential (Genset)', qty: 1, kw: 25.0, df: 0.85 }
+      ];
+      appState.dbList = [
+        { code: 'DB-UTAMA-1', desc: 'Agihan Beban Ruang & Pencahayaan', l1: 6.0, l2: 6.0, l3: 6.0 },
+        { code: 'DB-MEKANIKAL', desc: 'Agihan Penyaman Udara & Pam', l1: 8.5, l2: 8.3, l3: 8.2 }
+      ];
+      setOperationMode(1);
+      switchTab(1);
+    }
+
+    function loadSelayangPreset() {
+      document.getElementById('projName').value = 'Pembekalan Field Hybrid ICU (FHYICU) 10 Katil - Hospital Selayang';
+      document.getElementById('projRef').value = 'KKM/BPK(E)/HSEL/FHYICU-10B';
+      document.getElementById('facilityType').value = 'hospital';
+      document.getElementById('execMethod').value = 'Konvensional Perunding';
+      document.getElementById('contractRoute').value = 'konv_2026';
+      document.getElementById('headerContractSelect').value = 'konv_2026';
+      document.getElementById('numFloors').value = 1;
+      document.getElementById('maxFloorArea').value = 172;
+      document.getElementById('preparedBy').value = 'En. Norzaris Zaili / En. Ikhwan Zayadi';
+      document.getElementById('checkedBy').value = 'En. Ikhwan Zayadi / Ir. Lukman B. Salleh';
+      document.getElementById('approvedBy').value = 'En. Salim Kamaruddin (Pengurus FEMS)';
+      document.getElementById('pdaAcArea').value = 172;
+      document.getElementById('pdaNonAcArea').value = 0;
+      document.getElementById('pdaStaff').value = 40;
+      document.getElementById('vdCurrent').value = 124;
+      document.getElementById('vdLength').value = 220;
+      document.getElementById('vdCableSize').value = '0.42';
+      document.getElementById('vdFinalPct').value = 0.5;
+      document.getElementById('roofArea').value = 172;
+
+      appState.rooms = [
+        { name: 'Isolation Room (10 Katil ICU)', category: 'wad_icu', area: 141.00, lux: 300, ledQty: calcAutoLamps(141, 'wad_icu'), drawnQty: 20, ledWatt: 27, sso13: 73, sso15: 0 },
+        { name: 'Ante Room (Kawalan & Jururawat)', category: 'wad_icu', area: 14.10, lux: 300, ledQty: calcAutoLamps(14.1, 'wad_icu'), drawnQty: 8, ledWatt: 18, sso13: 14, sso15: 0 },
+        { name: 'Doffing & Shower Room', category: 'koridor_utiliti', area: 4.24, lux: 200, ledQty: calcAutoLamps(4.24, 'koridor_utiliti'), drawnQty: 5, ledWatt: 18, sso13: 6, sso15: 0 },
+        { name: 'Toilet & Dirty Utility (Termasuk EL)', category: 'koridor_utiliti', area: 6.86, lux: 200, ledQty: calcAutoLamps(6.86, 'koridor_utiliti'), drawnQty: 4, ledWatt: 28, sso13: 6, sso15: 0 },
+        { name: 'Consumable Room & Linen Store', category: 'koridor_utiliti', area: 5.80, lux: 200, ledQty: calcAutoLamps(5.80, 'koridor_utiliti'), drawnQty: 9, ledWatt: 12, sso13: 12, sso15: 0 }
+      ];
+      appState.mechLoads = [
+        { name: 'Mech Panel (CW AHU 25.6 Ton, HEPA Exhaust & Pam DCW)', category: 'Essential (Genset)', qty: 1, kw: 58.0, df: 0.80 }
+      ];
+      appState.dbList = [
+        { code: 'DB-LP1 & DB-LP2', desc: 'Agihan Pencahayaan & Soket Am ICU', l1: 6.3, l2: 6.2, l3: 6.2 },
+        { code: 'DB-UPS (30 kVA)', desc: 'Bekalan Kritikal Katil ICU & Pemantauan', l1: 3.4, l2: 3.3, l3: 3.3 },
+        { code: 'PANEL-MECH', desc: 'CW AHU 25.6 Ton, HEPA Exhaust & Pam', l1: 19.4, l2: 19.3, l3: 19.3 }
+      ];
+      recalculateAll();
+    }
 
     // ==================== TAB & MODE NAVIGATION ====================
     function switchTab(tabNum) {
@@ -675,11 +833,16 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           btn.className = 'px-2.5 py-1 rounded-md font-medium text-slate-300 hover:text-white transition';
         }
       });
+
+      const bannerBox = document.getElementById('modeBannerBox');
       const descMap = {
-        1: '<strong class="text-sky-800">MOD 1 — CADANGAN DALAMAN (BASELINE PERUNDING):</strong> Menjana anggaran beban, kuantiti titik KKM 2024, serta Schedule H &amp; HICT untuk diserahkan kepada Perunding.',
+        1: '<strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira keperluan Lux, bilangan lampu LED (Lumen Method), kuantiti titik Norma KKM 2024 &amp; Schedule H secara automatik untuk diserahkan kepada Perunding.',
         2: '<strong class="text-sky-800">MOD 2 — REKABENTUK TERPERINCI (BPK KKM):</strong> Pengiraan kejuruteraan terperinci untuk Lukisan Tender, Jadual Kadar Harga (BQ) dan kelulusan TNB / SEB.',
-        3: '<strong class="text-sky-800">MOD 3 — AUDIT &amp; SEMAKAN PERUNDING:</strong> Menyemak pematuhan lukisan &amp; pengiraan perunding terhadap MS IEC 60364, Pindaan 2026 &amp; Norma KKM.'
+        3: '<strong class="text-amber-900">MOD 3 — SEMAKAN LUKISAN PERUNDING (AUDIT DRAWING):</strong> Membandingkan kiraan piawai KKM dengan bilangan lampu/beban sebenar daripada lukisan yang dikemukakan oleh Perunding.'
       };
+      bannerBox.className = mode === 3
+        ? 'bg-amber-50 border border-amber-300 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2'
+        : 'bg-sky-50 border border-sky-200 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-2';
       document.getElementById('modeDescriptionText').innerHTML = descMap[mode];
       recalculateAll();
     }
@@ -703,6 +866,31 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow transition'
           : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-amber-400 hover:bg-amber-500 text-slate-950 transition';
       }
+    }
+
+    // ==================== ROOM CATEGORY & AREA AUTO-DESIGN HANDLERS ====================
+    function onRoomCategoryChange(idx, newCat) {
+      const r = appState.rooms[idx];
+      const std = ROOM_STANDARDS[newCat] || ROOM_STANDARDS.wad_icu;
+      r.category = newCat;
+      r.lux = std.lux;
+      r.ledWatt = std.watt;
+      r.ledQty = calcAutoLamps(r.area, newCat);
+      r.drawnQty = r.ledQty;
+      r.sso13 = calcAutoSso(r.area, newCat);
+      r.sso15 = std.defaultIso;
+      recalculateAll();
+    }
+
+    function onRoomAreaChange(idx, newArea) {
+      const r = appState.rooms[idx];
+      r.area = Math.max(1, parseFloat(newArea) || 1);
+      r.ledQty = calcAutoLamps(r.area, r.category);
+      if (appState.operationMode !== 3) {
+        r.drawnQty = r.ledQty;
+      }
+      r.sso13 = calcAutoSso(r.area, r.category);
+      recalculateAll();
     }
 
     // ==================== CORE ENGINEERING CALCULATIONS ====================
@@ -757,9 +945,12 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('pdaGensetNote').textContent = `${Math.round(gRatio * 100)}% MD (${facilityType.toUpperCase()})`;
       document.getElementById('pdaPaSpeakers').textContent = `${Math.ceil((acArea + nonAcArea) / 40)} unit`;
 
+      // Tab 2 SOA & Lighting (Mod 1/2 uses auto ledQty; Mod 3 uses drawnQty from consultant drawing)
+      const isAuditMode = appState.operationMode === 3;
       let totalRoomArea = 0, totalLightKw = 0, totalRoomTclKw = 0, total13A = 0, total15A = 0;
       appState.rooms.forEach(r => {
-        const lightKw = (r.ledQty * r.ledWatt) / 1000;
+        const activeLampCount = isAuditMode ? (r.drawnQty ?? r.ledQty) : r.ledQty;
+        const lightKw = (activeLampCount * r.ledWatt) / 1000;
         const ssoKw = (r.sso13 * 0.25) + (r.sso15 * 1.5);
         totalRoomArea += r.area;
         totalLightKw += lightKw;
@@ -771,6 +962,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const lpdLimit = contractRoute === 'dnb_2025' ? 10.0 : 12.0;
       const lpdPass = avgLpd <= lpdLimit;
 
+      // Tab 3 Mechanical & Medical
       let totalMechTclKw = 0, totalMechMdKw = 0, essentialKw = totalLightKw * 0.4;
       appState.mechLoads.forEach(m => {
         const tcl = m.qty * m.kw;
@@ -827,12 +1019,13 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         kpiAuditEl.className = 'text-base font-extrabold text-rose-600 mt-0.5';
       }
 
-      renderSoaTable();
+      renderSoaTable(lpdLimit);
       renderMechTable();
       const imbalancePct = renderDbAndSld(incomer, chosenGenset);
       const totalVdPct = renderCableAndSolar(roofAreaVal(), solarCheck);
       renderElvGrid(totalRoomArea, total13A);
       renderAuditChecklist();
+      saveDraftToLocal();
 
       return { totalTclKw, totalMdKva, totalVdPct, imbalancePct, uncheckedCount };
     }
@@ -841,23 +1034,56 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       return parseFloat(document.getElementById('roofArea')?.value) || 850;
     }
 
-    // ==================== RENDER TAB 2: SOA TABLE ====================
-    function renderSoaTable() {
+    // ==================== RENDER TAB 2: SOA TABLE (AUTO LUX & AUTO LAMPS) ====================
+    function renderSoaTable(lpdLimit = 12.0) {
+      const isAuditMode = appState.operationMode === 3;
+      const thDrawn = document.getElementById('thDrawnLamps');
+      const hint = document.getElementById('soaSubtitleHint');
+      if (thDrawn) thDrawn.classList.toggle('hidden', !isAuditMode);
+      if (hint) {
+        hint.innerHTML = isAuditMode
+          ? '<span class="text-amber-800 font-semibold">Mod Semakan Lukisan Aktif:</span> Masukkan bilangan lampu daripada pelan perunding pada kolum <strong>Lampu Lukisan (Audit)</strong> untuk mengira LPD sebenar.'
+          : 'Pilih <strong>Kategori Ruang KKM</strong> dan masukkan <strong>Luas (m²)</strong> — nilai <strong>Lux Piawai</strong>, <strong>Bil. Lampu LED (Lumen Method)</strong> dan mata kuasa dijana secara automatik.';
+      }
+
       const tbody = document.getElementById('soaTableBody');
       tbody.innerHTML = appState.rooms.map((r, idx) => {
-        const lightKw = (r.ledQty * r.ledWatt) / 1000;
+        const cat = r.category || 'wad_icu';
+        const autoCount = calcAutoLamps(r.area, cat);
+        r.ledQty = autoCount;
+        const activeCount = isAuditMode ? (r.drawnQty ?? autoCount) : autoCount;
+        const lightKw = (activeCount * r.ledWatt) / 1000;
         const lpd = r.area > 0 ? (lightKw * 1000) / r.area : 0;
         const tcl = lightKw + (r.sso13 * 0.25) + (r.sso15 * 1.5);
+
+        const catOptions = Object.keys(ROOM_STANDARDS).map(key =>
+          `<option value="${key}" ${cat === key ? 'selected' : ''}>${ROOM_STANDARDS[key].label}</option>`
+        ).join('');
+
         return `
           <tr class="hover:bg-slate-50">
-            <td class="p-2"><input type="text" value="${r.name}" onchange="appState.rooms[${idx}].name=this.value; recalculateAll()" class="w-full border border-slate-200 rounded px-2 py-1 font-medium" /></td>
-            <td class="p-2 text-right"><input type="number" value="${r.area}" onchange="appState.rooms[${idx}].area=+this.value; recalculateAll()" class="w-20 text-right border border-slate-200 rounded px-2 py-1" /></td>
-            <td class="p-2 text-right"><input type="number" value="${r.lux}" onchange="appState.rooms[${idx}].lux=+this.value; recalculateAll()" class="w-20 text-right border border-slate-200 rounded px-2 py-1" /></td>
-            <td class="p-2 text-right"><input type="number" value="${r.ledQty}" onchange="appState.rooms[${idx}].ledQty=+this.value; recalculateAll()" class="w-16 text-right border border-slate-200 rounded px-2 py-1" /></td>
+            <td class="p-2"><input type="text" value="${r.name}" onchange="appState.rooms[${idx}].name=this.value; recalculateAll()" class="w-full min-w-[160px] border border-slate-200 rounded px-2 py-1 font-medium" /></td>
+            <td class="p-2">
+              <select onchange="onRoomCategoryChange(${idx}, this.value)" class="border border-slate-200 rounded px-2 py-1 bg-white font-medium text-slate-800">
+                ${catOptions}
+              </select>
+            </td>
+            <td class="p-2 text-right"><input type="number" step="0.1" value="${r.area}" onchange="onRoomAreaChange(${idx}, this.value)" class="w-20 text-right border border-blue-300 bg-blue-50/40 rounded px-2 py-1 font-bold" /></td>
+            <td class="p-2 text-right">
+              <span class="inline-block px-2 py-1 rounded bg-slate-100 text-slate-700 font-bold" title="Ditetapkan automatik mengikut MS 1525">${r.lux} lx</span>
+            </td>
+            <td class="p-2 text-right">
+              <span class="inline-block px-2 py-1 rounded bg-sky-100 text-sky-900 font-extrabold" title="Dikira automatik melalui Lumen Method">${autoCount} unit</span>
+            </td>
+            ${isAuditMode ? `
+              <td class="p-2 text-right bg-amber-50/60">
+                <input type="number" value="${activeCount}" onchange="appState.rooms[${idx}].drawnQty=+this.value; recalculateAll()" class="w-16 text-right border border-amber-400 bg-white rounded px-2 py-1 font-bold text-amber-900" />
+              </td>
+            ` : ''}
             <td class="p-2 text-right"><input type="number" value="${r.ledWatt}" onchange="appState.rooms[${idx}].ledWatt=+this.value; recalculateAll()" class="w-16 text-right border border-slate-200 rounded px-2 py-1" /></td>
             <td class="p-2 text-right"><input type="number" value="${r.sso13}" onchange="appState.rooms[${idx}].sso13=+this.value; recalculateAll()" class="w-16 text-right border border-slate-200 rounded px-2 py-1" /></td>
             <td class="p-2 text-right"><input type="number" value="${r.sso15}" onchange="appState.rooms[${idx}].sso15=+this.value; recalculateAll()" class="w-16 text-right border border-slate-200 rounded px-2 py-1" /></td>
-            <td class="p-2 text-right font-bold ${lpd > 12 ? 'text-rose-600' : 'text-emerald-700'}">${lpd.toFixed(2)}</td>
+            <td class="p-2 text-right font-bold ${lpd > lpdLimit ? 'text-rose-600' : 'text-emerald-700'}">${lpd.toFixed(2)}</td>
             <td class="p-2 text-right font-bold text-slate-900">${tcl.toFixed(2)}</td>
             <td class="p-2 text-center"><button onclick="appState.rooms.splice(${idx},1); recalculateAll()" class="text-rose-600 hover:underline font-semibold">Padam</button></td>
           </tr>
@@ -866,7 +1092,18 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     function addRoomRow() {
-      appState.rooms.push({ name: 'Bilik Pemeriksaan / Utiliti Baharu', area: 60, lux: 300, ledQty: 8, ledWatt: 28, sso13: 6, sso15: 1 });
+      const autoLamps = calcAutoLamps(60, 'klinik_pejabat');
+      appState.rooms.push({
+        name: 'Bilik Konsultasi / Rawatan Baharu',
+        category: 'klinik_pejabat',
+        area: 60,
+        lux: 400,
+        ledQty: autoLamps,
+        drawnQty: autoLamps,
+        ledWatt: 36,
+        sso13: calcAutoSso(60, 'klinik_pejabat'),
+        sso15: 1
+      });
       recalculateAll();
     }
 
@@ -951,16 +1188,16 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           <line x1="640" y1="127" x2="640" y2="155" stroke="#334155" stroke-width="2" />
 
           <rect x="60" y="155" width="200" height="42" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
-          <text x="160" y="173" fill="#0c4a6e" font-size="10" font-weight="bold" text-anchor="middle">DB-WAD-L1 (63A TPN)</text>
-          <text x="160" y="187" fill="#0369a1" font-size="9" text-anchor="middle">Wad Perubatan &amp; Nurse Call</text>
+          <text x="160" y="173" fill="#0c4a6e" font-size="10" font-weight="bold" text-anchor="middle">${appState.dbList[0]?.code || 'DB-1'} (63A TPN)</text>
+          <text x="160" y="187" fill="#0369a1" font-size="9" text-anchor="middle">Beban Pencahayaan &amp; Soket Am</text>
 
           <rect x="300" y="155" width="200" height="42" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
-          <text x="400" y="173" fill="#0c4a6e" font-size="10" font-weight="bold" text-anchor="middle">DB-KLINIK-G (63A TPN)</text>
-          <text x="400" y="187" fill="#0369a1" font-size="9" text-anchor="middle">Klinik Pakar, Rawatan &amp; Farmasi</text>
+          <text x="400" y="173" fill="#0c4a6e" font-size="10" font-weight="bold" text-anchor="middle">${appState.dbList[1]?.code || 'DB-2'} (63A TPN)</text>
+          <text x="400" y="187" fill="#0369a1" font-size="9" text-anchor="middle">Beban Klinik / UPS Kritikal</text>
 
           <rect x="540" y="155" width="200" height="42" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
-          <text x="640" y="173" fill="#78350f" font-size="10" font-weight="bold" text-anchor="middle">EMSB-KRITIKAL (100A TPN)</text>
-          <text x="640" y="187" fill="#92400e" font-size="9" text-anchor="middle">Lif Bomba, IPS &amp; Lampu Kecemasan</text>
+          <text x="640" y="173" fill="#78350f" font-size="10" font-weight="bold" text-anchor="middle">${appState.dbList[2]?.code || 'EMSB'} (100A TPN)</text>
+          <text x="640" y="187" fill="#92400e" font-size="9" text-anchor="middle">Mekanikal, HVAC &amp; Perubatan</text>
         </svg>
       `;
       return imbPct;
@@ -1004,11 +1241,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     // ==================== RENDER TAB 6: ELV & HICT ====================
     function renderElvGrid(totalArea, total13A) {
       const items = [
-        { title: 'Sistem Panggilan Jururawat (Nurse Call)', qty: '28 Bedhead + 4 Toilet Pull-Cord', std: 'Spesifikasi KKM & HTM 08-03' },
-        { title: 'Sistem Siar Raya & Kecemasan (PA)', qty: `${Math.ceil(totalArea / 40)} Unit Ceiling Speaker (6W)`, std: 'Spesifikasi L-S27' },
-        { title: 'Rangkaian Data Berstruktur (HICT)', qty: `${Math.ceil(total13A * 0.8)} Mata Cat6A + Rack 42U`, std: 'Schedule HICT KKM' },
-        { title: 'Sistem Kamera Litar Tertutup (CCTV IP)', qty: '16 Unit Kamera PoE + NVR 30 Hari', std: 'Kawalan Keselamatan Fasiliti' },
-        { title: 'Kawalan Akses Pintu (Card Access)', qty: '6 Pintu EM-Lock (Farmasi / Rekod / OT)', std: 'Integrasi Fire Alarm Override' },
+        { title: 'Sistem Panggilan Jururawat (Nurse Call)', qty: '10–28 Bedhead + Toilet Pull-Cord', std: 'Spesifikasi KKM & HTM 08-03' },
+        { title: 'Sistem Siar Raya & Kecemasan (PA)', qty: `${Math.max(2, Math.ceil(totalArea / 40))} Unit Ceiling Speaker (6W)`, std: 'Spesifikasi L-S27' },
+        { title: 'Rangkaian Data Berstruktur (HICT)', qty: `${Math.max(4, Math.ceil(total13A * 0.8))} Mata Cat6A + Rack 42U`, std: 'Schedule HICT KKM' },
+        { title: 'Sistem Kamera Litar Tertutup (CCTV IP)', qty: '8–16 Unit Kamera PoE + NVR 30 Hari', std: 'Kawalan Keselamatan Fasiliti' },
+        { title: 'Kawalan Akses Pintu (Card Access)', qty: '4–6 Pintu EM-Lock (Antechamber / Farmasi)', std: 'Integrasi Fire Alarm Override' },
         { title: 'Sistem Penggera Kebakaran (Addressable)', qty: '1 Panel FACP + Smoke/Heat Detector', std: 'Keperluan Bomba (UBBL)' }
       ];
       document.getElementById('elvGrid').innerHTML = items.map(it => `
@@ -1041,6 +1278,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     // ==================== EXCEL IMPORT & EXPORT ====================
     function exportToExcel() {
       const wb = XLSX.utils.book_new();
+      const isAuditMode = appState.operationMode === 3;
       const projInfo = [
         ['KKM e-DESIGN & AUDIT SUITE — BAHAGIAN PERKHIDMATAN KEJURUTERAAN (BPK KKM)'],
         ['Nama Projek', document.getElementById('projName').value],
@@ -1055,8 +1293,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(projInfo), 'Ringkasan_KKM');
 
-      const soaRows = [['Nama Ruang', 'Luas (m2)', 'Lux', 'Bil LED', 'Watt/LED', '13A SSO', '15A/Isolator']];
-      appState.rooms.forEach(r => soaRows.push([r.name, r.area, r.lux, r.ledQty, r.ledWatt, r.sso13, r.sso15]));
+      const soaRows = [['Nama Ruang', 'Kategori Piawai', 'Luas (m2)', 'Lux Piawai', 'Bil LED', 'Watt/LED', '13A SSO', '15A/Isolator']];
+      appState.rooms.forEach(r => {
+        const lamps = isAuditMode ? (r.drawnQty ?? r.ledQty) : r.ledQty;
+        soaRows.push([r.name, ROOM_STANDARDS[r.category]?.label || r.category, r.area, r.lux, lamps, r.ledWatt, r.sso13, r.sso15]);
+      });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(soaRows), 'Jadual_SOA_KKM');
 
       const mechRows = [['Peralatan', 'Kategori', 'Unit', 'kW/Unit', 'Diversity Factor']];
@@ -1064,7 +1305,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mechRows), 'Beban_Mekanikal');
 
       const safeRef = (document.getElementById('projRef').value || 'KKM_Projek').replace(/[^a-zA-Z0-9_-]/g, '_');
-      XLSX.writeFile(wb, `${safeRef}_Audit_KKM_2026.xlsx`);
+      XLSX.writeFile(wb, `${safeRef}_Cadangan_KKM_2026.xlsx`);
     }
 
     async function handleExcelImport(event) {
@@ -1079,15 +1320,21 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         if (wb.Sheets['Jadual_SOA_KKM']) {
           const rows = XLSX.utils.sheet_to_json(wb.Sheets['Jadual_SOA_KKM']);
           if (rows.length > 0) {
-            appState.rooms = rows.map(r => ({
-              name: r['Nama Ruang'] || 'Ruang Import',
-              area: Number(r['Luas (m2)']) || 50,
-              lux: Number(r['Lux']) || 300,
-              ledQty: Number(r['Bil LED']) || 6,
-              ledWatt: Number(r['Watt/LED']) || 28,
-              sso13: Number(r['13A SSO']) || 4,
-              sso15: Number(r['15A/Isolator']) || 0
-            }));
+            appState.rooms = rows.map(r => {
+              const area = Number(r['Luas (m2)']) || 50;
+              const lamps = Number(r['Bil LED']) || calcAutoLamps(area, 'wad_icu');
+              return {
+                name: r['Nama Ruang'] || 'Ruang Import',
+                category: 'wad_icu',
+                area,
+                lux: Number(r['Lux Piawai'] || r['Lux']) || 300,
+                ledQty: lamps,
+                drawnQty: lamps,
+                ledWatt: Number(r['Watt/LED']) || 36,
+                sso13: Number(r['13A SSO']) || 4,
+                sso15: Number(r['15A/Isolator']) || 0
+              };
+            });
           }
         }
         recalculateAll();
@@ -1201,12 +1448,19 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           coastalZone: document.getElementById('coastalZone').value,
           numFloors: document.getElementById('numFloors').value,
           maxFloorArea: document.getElementById('maxFloorArea').value,
+          solarMandatoryCheck: document.getElementById('solarMandatoryCheck').checked,
           preparedBy: document.getElementById('preparedBy').value,
           checkedBy: document.getElementById('checkedBy').value,
           approvedBy: document.getElementById('approvedBy').value,
           pdaAcArea: document.getElementById('pdaAcArea').value,
           pdaNonAcArea: document.getElementById('pdaNonAcArea').value,
-          pdaStaff: document.getElementById('pdaStaff').value
+          pdaStaff: document.getElementById('pdaStaff').value,
+          vdCurrent: document.getElementById('vdCurrent').value,
+          vdLength: document.getElementById('vdLength').value,
+          vdCableSize: document.getElementById('vdCableSize').value,
+          vdFinalPct: document.getElementById('vdFinalPct').value,
+          psccTxKva: document.getElementById('psccTxKva').value,
+          roofArea: document.getElementById('roofArea').value
         },
         appState
       };
@@ -1288,7 +1542,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       if (form) {
         Object.keys(form).forEach(k => {
           const el = document.getElementById(k);
-          if (el) el.value = form[k];
+          if (!el) return;
+          if (el.type === 'checkbox') el.checked = Boolean(form[k]);
+          else el.value = form[k];
         });
       }
       if (savedState) {
@@ -1313,7 +1569,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('sbUrlInput').value = safeGet('kkm_sb_url', DEFAULT_SB_URL);
       document.getElementById('sbKeyInput').value = safeGet('kkm_sb_key', DEFAULT_SB_PUBLISHABLE);
-      recalculateAll();
+      restoreDraftFromLocal();
+      setOperationMode(appState.operationMode || 1);
       initAndLoadSupabase(false);
     });
   </script>
