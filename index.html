@@ -166,12 +166,9 @@
       <!-- AUTO-HIDE LEFT SIDEBAR -->
       <aside id="leftSidebar" class="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between p-3 space-y-4 overflow-y-auto no-print">
         <div class="space-y-4">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Navigasi Projek</span>
-            <button onclick="toggleSidebar()" id="pinSidebarBtn" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 border border-slate-300 transition">
-              📌 Pin Menu
-            </button>
-          </div>
+function toggleSidebar() {
+   document.body.classList.toggle('sidebar-pinned');
+ }
 
           <!-- Mode & Contract Control -->
           <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-2 text-xs">
