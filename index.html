@@ -1643,304 +1643,102 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       return parseFloat(document.getElementById('roofArea')?.value) || 250;
     }
 
-    // ==================== GENERATE FULL KKM SCHEMATIC SLD SVG (A3/A4 ENGINEERING DRAWING) ====================
+// ==================== GENERATE FULL KKM SCHEMATIC SLD SVG (A3 CAD-DETAIL ENGINE) ====================
     function buildFullSchematicSvg(m) {
       const d11 = m.d11Data;
       const db = m.dbSummary;
+      const isAuditMode = appState.operationMode === 3;
       const projName = (document.getElementById('projName').value || 'CADANGAN KERJA-KERJA ELEKTRIK FASILITI KKM').toUpperCase();
       const projRef = document.getElementById('projRef').value || 'KKM/BPK(E)/2026/001';
       const prepBy = document.getElementById('preparedBy').value || 'JURUTERA ELEKTRIK';
       const chkBy = document.getElementById('checkedBy').value || 'JURUTERA ELEKTRIK KANAN';
       const appBy = document.getElementById('approvedBy').value || 'KPPK BPK KKM';
-      const fromBoard = document.getElementById('d11FromBoard').value || 'EXISTING MSB';
+      const fromBoard = (document.getElementById('d11FromBoard').value || 'EXISTING MSB').toUpperCase();
       const todayStr = new Date().toLocaleDateString('ms-MY');
       const beds = parseInt(document.getElementById('bedCountInput')?.value, 10) || 10;
       const includeElv = Boolean(document.getElementById('includeElvCheck')?.checked);
 
-      // Auto Final Circuit MCB Calculations (MS IEC 60364 & KKM Guidelines)
-      const mcb6Norm = db.normLightFanCount > 0 ? Math.ceil(db.normLightFanCount / 8) : 0;
-      const mcb20Norm = db.totalSsoNormal > 0 ? Math.ceil(db.totalSsoNormal / 3) : 0;
-      const spareNorm = Math.max(2, Math.ceil((mcb6Norm + mcb20Norm) * 0.2));
+      // 1. Kumpul item beban mengikut kategori DB daripada Tab 2
+      const normLightCircuits = [];
+      const normPowerCircuits = [];
+      const essLightCircuits = [];
+      const essPowerCircuits = [];
+      const upsPowerCircuits = [];
 
-      const mcb6Ess = db.essLightFanCount > 0 ? Math.ceil(db.essLightFanCount / 8) : 0;
-      const mcb20Ess = db.totalSsoGenset > 0 ? Math.ceil(db.totalSsoGenset / 3) : 0;
-      const mcbIsoEss = db.essIsoCount || 0;
-      const spareEss = Math.max(2, Math.ceil((mcb6Ess + mcb20Ess + mcbIsoEss) * 0.2));
+      let normLumItems = [];
+      let essLumItems = [];
 
-      const mcb20Ups = db.totalSsoUps > 0 ? Math.ceil(db.totalSsoUps / 2) : 0;
-      const spareUps = mcb20Ups > 0 ? Math.max(2, Math.ceil(mcb20Ups * 0.2)) : 0;
-      const upsKvaList = [5, 10, 15, 20, 30, 40, 60, 80, 100];
-      const upsReqKva = (db.dbUpsMd * 1.25) / 0.85;
-      const upsKva = db.dbUpsMd > 0 ? (upsKvaList.find(s => s >= upsReqKva) || 100) : 0;
+      appState.rooms.forEach(r => {
+        const std = ROOM_STANDARDS[r.category] || ROOM_STANDARDS.wad_icu;
+        const lum = LUMINAIRE_LIBRARY[r.luminaireKey] || LUMINAIRE_LIBRARY.led_panel_36;
+        const lamps = isAuditMode ? (r.drawnQty ?? r.ledQty) : r.ledQty;
+        const shortLum = lum.label.split('(')[0].trim().toUpperCase();
+        const isEss = std.roomSupply === 'Essential';
 
-      const brkNorm = getStandardBreaker(db.dbNormMd);
-      const brkEss = getStandardBreaker(db.dbEssMd);
-      const brkUps = getStandardBreaker(db.dbUpsMd);
-      const brkMech = getStandardBreaker(db.totalMechMdKw);
+        if (lamps > 0) {
+          (isEss ? essLumItems : normLumItems).push({ qty: lamps, desc: shortLum });
+        }
+        if ((r.exhaustFan || 0) > 0) {
+          (isEss ? essLumItems : normLumItems).push({ qty: r.exhaustFan, desc: 'EXHAUST FAN (61W)' });
+        }
+        if ((r.ceilingFan || 0) > 0) {
+          (isEss ? essLumItems : normLumItems).push({ qty: r.ceilingFan, desc: 'CEILING / WALL FAN' });
+        }
+        if ((r.sso15 || 0) > 0) {
+          for (let i = 0; i < r.sso15; i++) {
+            (isEss ? essPowerCircuits : normPowerCircuits).push({
+              amp: '20A',
+              cableKey: 'ISO_4MM',
+              cable1: '2 X 1C - 4 SQ. mm PVC COPPER CABLE C/W',
+              cable2: '1 X 1C - 4 SQ.mm EARTH CABLE IN CONCEALED CONDUIT',
+              load1: '1 NO. 15A SSO / ISOLATOR POINT',
+              load2: `(${r.name.toUpperCase()})`
+            });
+          }
+        }
+      });
 
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" class="w-full h-auto border border-black bg-white font-sans">
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#000"/>
-          </marker>
-        </defs>
+      // Pecah beban pencahayaan kepada litar 6A SPN MCB (maksimum 8 mata/litar)
+      function packLightingCircuits(items, targetList) {
+        let bucket = [];
+        let count = 0;
+        items.forEach(it => {
+          let rem = it.qty;
+          while (rem > 0) {
+            const take = Math.min(rem, 8 - count);
+            bucket.push(`${take} NO${take > 1 ? 'S' : ''}. ${it.desc}`);
+            count += take;
+            rem -= take;
+            if (count >= 8) {
+              targetList.push({
+                amp: '6A',
+                cableKey: 'LIGHT_1_5MM',
+                cable1: '2 X 1C - 1.5 SQ. mm PVC COPPER CABLE C/W',
+                cable2: '1 X 1C - 1.5 SQ.mm EARTH CABLE IN CONCEALED CONDUIT',
+                load1: bucket[0] || 'LED LIGHTING POINT',
+                load2: bucket.slice(1).join(', ')
+              });
+              bucket = [];
+              count = 0;
+            }
+          }
+        });
+        if (bucket.length > 0) {
+          targetList.push({
+            amp: '6A',
+            cableKey: 'LIGHT_1_5MM',
+            cable1: '2 X 1C - 1.5 SQ. mm PVC COPPER CABLE C/W',
+            cable2: '1 X 1C - 1.5 SQ.mm EARTH CABLE IN CONCEALED CONDUIT',
+            load1: bucket[0],
+            load2: bucket.slice(1).join(', ')
+          });
+        }
+      }
 
-        <!-- OUTER DRAWING BORDER -->
-        <rect x="8" y="8" width="1164" height="744" fill="none" stroke="#000" stroke-width="2"/>
-        <rect x="13" y="13" width="1154" height="734" fill="none" stroke="#000" stroke-width="0.8"/>
+      packLightingCircuits(normLumItems, normLightCircuits);
+      packLightingCircuits(essLumItems, essLightCircuits);
 
-${includeElv ? `
-        <!-- TOP LEFT: ELV / ICT SCHEMATIC BOX -->
-        <rect x="20" y="20" width="320" height="125" fill="none" stroke="#000" stroke-width="1"/>
-        <text x="180" y="34" font-size="8.5" font-weight="bold" text-anchor="middle" text-decoration="underline">TELEPHONE, HICT DATA &amp; NURSE CALL SCHEMATIC</text>
-        <rect x="35" y="75" width="70" height="26" fill="none" stroke="#000"/>
-        <text x="70" y="87" font-size="7" font-weight="bold" text-anchor="middle">EXISTING</text>
-        <text x="70" y="96" font-size="7" text-anchor="middle">MDF / DP</text>
-        <line x1="70" y1="75" x2="70" y2="52" stroke="#000"/>
-        <polygon points="70,44 65,52 75,52" fill="none" stroke="#000"/>
-        <text x="70" y="42" font-size="6.5" text-anchor="middle">TEL POINTS</text>
-
-        <rect x="135" y="75" width="75" height="26" fill="none" stroke="#000"/>
-        <text x="172" y="87" font-size="7" font-weight="bold" text-anchor="middle">HICT RACK 42U</text>
-        <text x="172" y="96" font-size="6.5" text-anchor="middle">NETWORK SWITCH</text>
-        <line x1="172" y1="75" x2="172" y2="52" stroke="#000"/>
-        <polygon points="172,44 167,52 177,52" fill="#000"/>
-        <text x="172" y="42" font-size="6.5" text-anchor="middle">CAT6A DATA</text>
-
-        <rect x="235" y="75" width="90" height="26" fill="none" stroke="#000"/>
-        <text x="280" y="87" font-size="7" font-weight="bold" text-anchor="middle">NURSE CALL</text>
-        <text x="280" y="96" font-size="6.5" text-anchor="middle">${beds} BEDHEAD + WC</text>
-        <line x1="280" y1="75" x2="280" y2="52" stroke="#000"/>
-        <circle cx="280" cy="48" r="4" fill="none" stroke="#000"/>
-        <text x="280" y="135" font-size="7" font-weight="bold" text-anchor="middle">ELV &amp; ICT SYSTEM SCHEMATIC (SCALE : N.T.S)</text>
-        ` : ''}
-
-        <!-- TOP RIGHT: DB-UPS & ONLINE UPS SYSTEM -->
-        <rect x="580" y="20" width="380" height="215" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="4,2"/>
-        <text x="590" y="34" font-size="9" font-weight="bold">DB-UPS (KRITIKAL — 0ms TRANSFER)</text>
-        <text x="590" y="46" font-size="8">TCL: ${db.dbUpsTcl.toFixed(2)} kW | MD: ${db.dbUpsMd.toFixed(2)} kW</text>
-
-        <!-- DB-UPS Busbar -->
-        <line x1="600" y1="115" x2="945" y2="115" stroke="#000" stroke-width="3"/>
-        <text x="770" y="126" font-size="7.5" font-weight="bold" text-anchor="middle">DB-UPS BUSBAR (${brkUps === '—' ? '32A TPN' : brkUps})</text>
-
-        <!-- DB-UPS Final Circuits -->
-        <line x1="635" y1="115" x2="635" y2="62" stroke="#000"/>
-        <rect x="628" y="75" width="14" height="22" fill="#fff" stroke="#000"/>
-        <text x="635" y="89" font-size="6.5" text-anchor="middle">20A</text>
-        <text x="635" y="56" font-size="7" font-weight="bold" text-anchor="middle">${mcb20Ups} NOS. 20A 1P MCB</text>
-        <text x="635" y="47" font-size="6.5" text-anchor="middle">(${db.totalSsoUps} NOS. 13A SSO UPS)</text>
-
-        <line x1="775" y1="115" x2="775" y2="75" stroke="#000"/>
-        <rect x="763" y="82" width="24" height="18" fill="#fff" stroke="#000"/>
-        <text x="775" y="94" font-size="6.5" text-anchor="middle">RCCB</text>
-        <text x="775" y="70" font-size="7" text-anchor="middle">40A 2P RCCB (30mA)</text>
-
-        <line x1="895" y1="115" x2="895" y2="75" stroke="#000"/>
-        <rect x="888" y="82" width="14" height="18" fill="#fff" stroke="#000"/>
-        <text x="895" y="94" font-size="6.5" text-anchor="middle">20A</text>
-        <text x="895" y="70" font-size="7" text-anchor="middle">${spareUps} NOS. SPARE</text>
-
-        <!-- UPS Unit & Maintenance Bypass -->
-        <line x1="770" y1="115" x2="770" y2="150" stroke="#000" stroke-width="1.5"/>
-        <rect x="705" y="150" width="130" height="44" fill="#f8fafc" stroke="#000" stroke-width="1.2"/>
-        <text x="770" y="167" font-size="8" font-weight="bold" text-anchor="middle">ONLINE UPS (${upsKva > 0 ? upsKva + ' kVA' : 'STANDBY'})</text>
-        <text x="770" y="178" font-size="7" text-anchor="middle">WITH BATTERY BANK</text>
-        <text x="770" y="188" font-size="6.5" text-anchor="middle">&amp; MAINTENANCE BYPASS</text>
-        <line x1="770" y1="194" x2="770" y2="235" stroke="#000" stroke-width="1.5"/>
-
-        <!-- MIDDLE LEFT: DB-LP (NORMAL) -->
-        <rect x="20" y="245" width="445" height="225" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="4,2"/>
-        <text x="30" y="260" font-size="9" font-weight="bold">DB-LP (NORMAL — BEKALAN TNB)</text>
-        <text x="30" y="272" font-size="8">TCL: ${db.dbNormTcl.toFixed(2)} kW | MD: ${db.dbNormMd.toFixed(2)} kW</text>
-
-        <line x1="35" y1="385" x2="450" y2="385" stroke="#000" stroke-width="3"/>
-        <text x="240" y="397" font-size="7.5" font-weight="bold" text-anchor="middle">DB-LP NORMAL BUSBAR (${brkNorm === '—' ? '63A TPN' : brkNorm})</text>
-
-        <!-- Normal Lighting MCBs -->
-        <line x1="90" y1="385" x2="90" y2="320" stroke="#000"/>
-        <rect x="83" y="342" width="14" height="22" fill="#fff" stroke="#000"/>
-        <text x="90" y="356" font-size="6.5" text-anchor="middle">6A</text>
-        <text x="90" y="313" font-size="7" font-weight="bold" text-anchor="middle">${mcb6Norm} NOS. 6A 1P MCB</text>
-        <text x="90" y="303" font-size="6.5" text-anchor="middle">(${db.normLightFanCount} PTS LAMPU/KIPAS)</text>
-
-        <!-- Normal SSO MCBs -->
-        <line x1="235" y1="385" x2="235" y2="320" stroke="#000"/>
-        <rect x="228" y="342" width="14" height="22" fill="#fff" stroke="#000"/>
-        <text x="235" y="356" font-size="6.5" text-anchor="middle">20A</text>
-        <text x="235" y="313" font-size="7" font-weight="bold" text-anchor="middle">${mcb20Norm} NOS. 20A 1P MCB</text>
-        <text x="235" y="303" font-size="6.5" text-anchor="middle">(${db.totalSsoNormal} NOS. 13A SSO)</text>
-
-        <!-- Normal Spare -->
-        <line x1="380" y1="385" x2="380" y2="320" stroke="#000"/>
-        <rect x="373" y="342" width="14" height="22" fill="#fff" stroke="#000"/>
-        <text x="380" y="356" font-size="6.5" text-anchor="middle">20A</text>
-        <text x="380" y="313" font-size="7" text-anchor="middle">${spareNorm} NOS. SPARE</text>
-        <text x="235" y="412" font-size="7" text-anchor="middle">40A 2P RCCB (100mA LIGHT / 30mA POWER)</text>
-
-        <!-- Incoming to DB-LP Normal -->
-        <line x1="240" y1="385" x2="240" y2="495" stroke="#000" stroke-width="1.5"/>
-        <rect x="226" y="432" width="28" height="22" fill="#fff" stroke="#000"/>
-        <text x="240" y="446" font-size="6.5" font-weight="bold" text-anchor="middle">${brkNorm === '—' ? '63A' : brkNorm.split(' ')[0]}</text>
-
-        <!-- MIDDLE RIGHT: DB-LP (ESSENTIAL — GENSET) -->
-        <rect x="475" y="245" width="485" height="225" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="4,2"/>
-        <text x="485" y="260" font-size="9" font-weight="bold">DB-LP (ESSENTIAL — GENSET)</text>
-        <text x="485" y="272" font-size="8">TCL: ${db.dbEssTcl.toFixed(2)} kW | MD: ${db.dbEssMd.toFixed(2)} kW</text>
-
-        <line x1="490" y1="385" x2="945" y2="385" stroke="#000" stroke-width="3"/>
-        <text x="715" y="397" font-size="7.5" font-weight="bold" text-anchor="middle">DB-LP ESSENTIAL BUSBAR (${brkEss === '—' ? '63A TPN' : brkEss})</text>
-
-        <!-- Ess Lighting MCBs -->
-        <line x1="545" y1="385" x2="545" y2="320" stroke="#000"/>
-        <rect x="538" y="342" width="14" height="22" fill="#fff" stroke="#000"/>
-        <text x="545" y="356" font-size="6.5" text-anchor="middle">6A</text>
-        <text x="545" y="313" font-size="7" font-weight="bold" text-anchor="middle">${mcb6Ess} NOS. 6A 1P MCB</text>
-        <text x="545" y="303" font-size="6.5" text-anchor="middle">(${db.essLightFanCount} PTS LAMPU/KIPAS)</text>
-
-        <!-- Ess SSO MCBs -->
-        <line x1="680" y1="385" x2="680" y2="320" stroke="#000"/>
-        <rect x="673" y="342" width="14" height="22" fill="#fff" stroke="#000"/>
-        <text x="680" y="356" font-size="6.5" text-anchor="middle">20A</text>
-        <text x="680" y="313" font-size="7" font-weight="bold" text-anchor="middle">${mcb20Ess} NOS. 20A 1P MCB</text>
-        <text x="680" y="303" font-size="6.5" text-anchor="middle">(${db.totalSsoGenset} NOS. 13A SSO)</text>
-
-        <!-- Ess Isolator MCBs -->
-        <line x1="805" y1="385" x2="805" y2="320" stroke="#000"/>
-        <rect x="798" y="342" width="14" height="22" fill="#fff" stroke="#000"/>
-        <text x="805" y="356" font-size="6.5" text-anchor="middle">20A</text>
-        <text x="805" y="313" font-size="7" font-weight="bold" text-anchor="middle">${mcbIsoEss} NOS. 20A/32A</text>
-        <text x="805" y="303" font-size="6.5" text-anchor="middle">(15A SSO / ISOLATOR)</text>
-
-        <!-- Ess Spare -->
-        <line x1="905" y1="385" x2="905" y2="320" stroke="#000"/>
-        <rect x="898" y="342" width="14" height="22" fill="#fff" stroke="#000"/>
-        <text x="905" y="356" font-size="6.5" text-anchor="middle">20A</text>
-        <text x="905" y="313" font-size="7" text-anchor="middle">${spareEss} NOS. SPARE</text>
-        <text x="715" y="412" font-size="7" text-anchor="middle">40A 2P RCCB (100mA LIGHT / 30mA POWER)</text>
-
-        <!-- Incoming to DB-LP Essential & UPS Feeder -->
-        <line x1="650" y1="385" x2="650" y2="495" stroke="#000" stroke-width="1.5"/>
-        <rect x="636" y="432" width="28" height="22" fill="#fff" stroke="#000"/>
-        <text x="650" y="446" font-size="6.5" font-weight="bold" text-anchor="middle">${brkEss === '—' ? '63A' : brkEss.split(' ')[0]}</text>
-
-        <line x1="770" y1="235" x2="770" y2="495" stroke="#000" stroke-width="1.5"/>
-        <rect x="756" y="432" width="28" height="22" fill="#fff" stroke="#000"/>
-        <text x="770" y="446" font-size="6.5" font-weight="bold" text-anchor="middle">${brkUps === '—' ? '32A' : brkUps.split(' ')[0]}</text>
-
-        <!-- BOTTOM MAIN BUSBAR: MSB (NORMAL) & EMSB (ESSENTIAL) -->
-        <!-- Normal Busbar -->
-        <line x1="60" y1="495" x2="450" y2="495" stroke="#000" stroke-width="4"/>
-        <text x="255" y="488" font-size="8" font-weight="bold" text-anchor="middle">MAIN SWITCHBOARD (MSB — NORMAL BUSBAR)</text>
-
-        <!-- Bus Coupler / ATS Changeover -->
-        <line x1="450" y1="495" x2="540" y2="495" stroke="#000" stroke-width="1.5" stroke-dasharray="4,2"/>
-        <rect x="470" y="484" width="50" height="22" fill="#fff" stroke="#000" stroke-width="1.2"/>
-        <text x="495" y="498" font-size="7" font-weight="bold" text-anchor="middle">4P ATS</text>
-
-        <!-- Essential Busbar -->
-        <line x1="540" y1="495" x2="945" y2="495" stroke="#000" stroke-width="4"/>
-        <text x="740" y="488" font-size="8" font-weight="bold" text-anchor="middle">EMERGENCY MAIN SWITCHBOARD (EMSB — ESSENTIAL BUSBAR)</text>
-
-        <!-- Capacitor Bank Branch (Left of Incoming) -->
-        <line x1="110" y1="495" x2="110" y2="575" stroke="#000" stroke-width="1.2"/>
-        <rect x="96" y="520" width="28" height="20" fill="#fff" stroke="#000"/>
-        <text x="110" y="533" font-size="6.5" text-anchor="middle">${d11.chosenCapBreaker || 63}A</text>
-        <rect x="45" y="575" width="130" height="58" fill="#f8fafc" stroke="#000"/>
-        <text x="110" y="590" font-size="7.5" font-weight="bold" text-anchor="middle">CAPACITOR BANK</text>
-        <text x="110" y="601" font-size="7.5" font-weight="bold" text-anchor="middle">${d11.chosenCapBank} kVAR (525V)</text>
-        <text x="110" y="612" font-size="6.5" text-anchor="middle">7% DETUNED REACTOR</text>
-        <text x="110" y="623" font-size="6.5" text-anchor="middle">${d11.capStepInfo.text}</text>
-
-        <!-- TNB / Existing MSB Incoming (Bottom Left) -->
-        <line x1="255" y1="495" x2="255" y2="670" stroke="#000" stroke-width="2" marker-start="url(#arrow)"/>
-        <rect x="237" y="545" width="36" height="28" fill="#fff" stroke="#000" stroke-width="1.3"/>
-        <text x="255" y="558" font-size="7" font-weight="bold" text-anchor="middle">${m.incomer}A</text>
-        <text x="255" y="568" font-size="6.5" text-anchor="middle">4P MCCB</text>
-        <text x="262" y="522" font-size="6.5">• SPD TYPE 1+2</text>
-        <text x="262" y="532" font-size="6.5">• DPM &amp; R/Y/B LAMPS</text>
-        <text x="262" y="620" font-size="7" font-weight="bold">1 X 4C ${d11.size}mm² XLPE/SWA/PVC</text>
-        <text x="262" y="630" font-size="6.5">COPPER CABLE (L = ${d11.len}m)</text>
-        <rect x="190" y="670" width="130" height="32" fill="#f1f5f9" stroke="#000" stroke-width="1.2"/>
-        <text x="255" y="684" font-size="7.5" font-weight="bold" text-anchor="middle">INCOMING FROM</text>
-        <text x="255" y="695" font-size="7.5" font-weight="bold" text-anchor="middle">${fromBoard}</text>
-
-        <!-- Panel Mekanikal Feeder -->
-        <line x1="600" y1="495" x2="600" y2="575" stroke="#000" stroke-width="1.5"/>
-        <rect x="584" y="520" width="32" height="20" fill="#fff" stroke="#000"/>
-        <text x="600" y="533" font-size="6.5" font-weight="bold" text-anchor="middle">${brkMech === '—' ? '63A' : brkMech.split(' ')[0]}</text>
-        <rect x="535" y="575" width="130" height="44" fill="#f8fafc" stroke="#000"/>
-        <text x="600" y="590" font-size="7.5" font-weight="bold" text-anchor="middle">PANEL MEKANIKAL</text>
-        <text x="600" y="601" font-size="7" text-anchor="middle">TCL: ${db.totalMechTclKw.toFixed(2)} kW</text>
-        <text x="600" y="612" font-size="7" font-weight="bold" text-anchor="middle">MD: ${db.totalMechMdKw.toFixed(2)} kW</text>
-
-        <!-- Standby Generator Set (Bottom Center-Right) -->
-        <line x1="810" y1="495" x2="810" y2="655" stroke="#000" stroke-width="2" marker-start="url(#arrow)"/>
-        <rect x="792" y="545" width="36" height="28" fill="#fff" stroke="#000" stroke-width="1.3"/>
-        <text x="810" y="558" font-size="7" font-weight="bold" text-anchor="middle">GEN</text>
-        <text x="810" y="568" font-size="6.5" text-anchor="middle">MCCB</text>
-        <text x="818" y="522" font-size="6.5">• UNDER-VOLTAGE RELAY</text>
-        <text x="818" y="532" font-size="6.5">• AUTO-START AMF</text>
-        <rect x="735" y="655" width="150" height="46" fill="#fef3c7" stroke="#000" stroke-width="1.3"/>
-        <text x="810" y="670" font-size="8" font-weight="bold" text-anchor="middle">${m.chosenGenset} kVA, 415V/240V, 50Hz</text>
-        <text x="810" y="681" font-size="7.5" font-weight="bold" text-anchor="middle">STANDBY DIESEL GENSET</text>
-        <text x="810" y="692" font-size="6.5" text-anchor="middle">(SPESIFIKASI L-S5 — CANOPY TYPE)</text>
-
-        <!-- Summary Box Bottom Left -->
-        <rect x="20" y="708" width="430" height="32" fill="#f8fafc" stroke="#000"/>
-        <text x="30" y="721" font-size="7.5" font-weight="bold">TOTAL CONNECTED LOAD (TCL) = ${m.totalTclKw.toFixed(2)} kW  |  MAXIMUM DEMAND (MD) = ${m.totalMdKw.toFixed(2)} kW (${m.totalMdKva.toFixed(2)} kVA)</text>
-        <text x="30" y="733" font-size="7">DESIGN CURRENT (Ib) = ${m.ibAmp.toFixed(2)} A  |  VOLTAGE DROP (D11) = ${m.totalVdPct.toFixed(2)}% (PASS ≤ 3.5%)</text>
-
-        <!-- ==================== OFFICIAL KKM RIGHT-HAND TITLE BLOCK ==================== -->
-        <rect x="970" y="20" width="190" height="720" fill="#fff" stroke="#000" stroke-width="1.3"/>
-        <line x1="970" y1="95" x2="1160" y2="95" stroke="#000"/>
-        <text x="1065" y="45" font-size="8.5" font-weight="bold" text-anchor="middle">KEMENTERIAN KESIHATAN</text>
-        <text x="1065" y="57" font-size="8.5" font-weight="bold" text-anchor="middle">MALAYSIA</text>
-        <text x="1065" y="72" font-size="7" text-anchor="middle">BAHAGIAN PERKHIDMATAN</text>
-        <text x="1065" y="82" font-size="7" text-anchor="middle">KEJURUTERAAN (BPK)</text>
-
-        <line x1="970" y1="190" x2="1160" y2="190" stroke="#000"/>
-        <text x="976" y="108" font-size="6.5" font-weight="bold">NOTES :</text>
-        <text x="976" y="120" font-size="6">1. ALL WORKS SHALL COMPLY WITH</text>
-        <text x="976" y="129" font-size="6">   MS IEC 60364 &amp; ST REGULATIONS.</text>
-        <text x="976" y="140" font-size="6">2. MEDICAL LOCATIONS SHALL COMPLY</text>
-        <text x="976" y="149" font-size="6">   WITH MS IEC 60364-7-710.</text>
-        <text x="976" y="160" font-size="6">3. EARTHING RESISTANCE ≤ 1.0 OHM.</text>
-
-        <line x1="970" y1="330" x2="1160" y2="330" stroke="#000"/>
-        <text x="976" y="203" font-size="6.5" font-weight="bold">PROJECT TITLE :</text>
-        <foreignObject x="976" y="210" width="178" height="112">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:7.5px; font-weight:bold; line-height:1.3; word-wrap:break-word;">${projName}</div>
-        </foreignObject>
-
-        <line x1="970" y1="450" x2="1160" y2="450" stroke="#000"/>
-        <text x="976" y="344" font-size="6.5" font-weight="bold">DRAWING TITLE :</text>
-        <text x="976" y="362" font-size="8" font-weight="bold">ELECTRICAL SERVICES —</text>
-        <text x="976" y="375" font-size="8" font-weight="bold">SINGLE LINE SCHEMATIC</text>
-        <text x="976" y="388" font-size="8" font-weight="bold">DIAGRAM (MSB / EMSB / DB)</text>
-
-        <!-- Sign-off Grid -->
-        <line x1="970" y1="495" x2="1160" y2="495" stroke="#000"/>
-        <text x="976" y="462" font-size="6" font-weight="bold">DESIGNED BY :</text>
-        <text x="976" y="478" font-size="7" font-weight="bold">${prepBy}</text>
-
-        <line x1="970" y1="540" x2="1160" y2="540" stroke="#000"/>
-        <text x="976" y="507" font-size="6" font-weight="bold">CHECKED BY :</text>
-        <text x="976" y="523" font-size="7" font-weight="bold">${chkBy}</text>
-
-        <line x1="970" y1="585" x2="1160" y2="585" stroke="#000"/>
-        <text x="976" y="552" font-size="6" font-weight="bold">APPROVED BY (KPPK) :</text>
-        <text x="976" y="568" font-size="7" font-weight="bold">${appBy}</text>
-
-        <line x1="970" y1="630" x2="1160" y2="630" stroke="#000"/>
-        <text x="976" y="598" font-size="6.5" font-weight="bold">DATE : ${todayStr}</text>
-        <text x="976" y="614" font-size="6.5" font-weight="bold">SCALE : N.T.S</text>
-
-        <text x="976" y="645" font-size="6.5" font-weight="bold">DRAWING NO. :</text>
-        <text x="976" y="662" font-size="7.5" font-weight="bold">${projRef}/E/SLD-01</text>
-        <text x="976" y="685" font-size="6.5" font-weight="bold">REV : 00 (BPK KKM)</text>
-      </svg>`;
-    }
+      if (normLightCircuits
 
     // ==================== BUILD OFFICIAL 5-PAGE PDF REPORT HTML ====================
     function buildOfficialReportHtml() {
