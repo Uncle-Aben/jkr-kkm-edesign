@@ -768,6 +768,52 @@
               <div id="psccSolarResultBox" class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs space-y-1.5"></div>
             </div>
           </div>
+
+          <!-- 5.3 JADUAL RANTAIAN KABEL SUBMAIN KE SETIAP DB & END-POINT (JKR STANDARD L-S & PANDUAN ST) -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">5.3 Jadual Rantaian Kabel Submain &amp; Susut Voltan Terkumpul (Main → Submain DB → End Point)</h2>
+                <p class="text-xs text-slate-500">Padanan automatik pemutus dan saiz kabel fasa + CPC mengikut <strong>JKR Standard Specification L-S</strong> &amp; <strong>Garis Panduan Pendawaian ST</strong>.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded bg-slate-900 text-amber-300 text-[11px] font-bold">Ref: JKR L-S &amp; ST Guidelines</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-900 text-white text-left">
+                    <th class="p-2 rounded-tl-lg">Laluan Feeder (Dari → Ke DB)</th>
+                    <th class="p-2 text-right">MD (kW)</th>
+                    <th class="p-2 text-right">Ib (A)</th>
+                    <th class="p-2 text-center">Pemutus (In)</th>
+                    <th class="p-2">Spesifikasi Kabel Submain &amp; CPC (JKR L-S)</th>
+                    <th class="p-2 text-right">Panjang L (m)</th>
+                    <th class="p-2 text-right">VD Submain (%)</th>
+                    <th class="p-2 text-right">VD Terkumpul (%)</th>
+                    <th class="p-2 text-center rounded-tr-lg">Status (≤ 3.5%)</th>
+                  </tr>
+                </thead>
+                <tbody id="submainScheduleBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[11px] bg-slate-50 p-3 rounded-lg border border-slate-200 text-slate-700">
+              <div>
+                <strong class="text-slate-900">Piawaian Litar Akhir (End-Point — Garis Panduan ST &amp; JKR L-S):</strong>
+                <ul class="list-disc ml-4 mt-1 space-y-0.5">
+                  <li><strong>Pencahayaan &amp; Kipas (6A SPN MCB):</strong> <code>2×1C 1.5mm² PVC + 1×1C 1.5mm² CPC</code> (Lampu Kecemasan/KELUAR: <em>Concealed G.I Conduit</em>).</li>
+                  <li><strong>Soket 13A SSO Umum (20A SPN MCB):</strong> <code>2×1C 2.5mm² PVC + 1×1C 2.5mm² CPC</code> c/w <code>RCCB 30mA</code> (10mA kawasan basah).</li>
+                  <li><strong>Isolator / 15A SSO / A/C (20A/32A MCB):</strong> <code>2×1C 4.0mm² / 6.0mm² PVC + CPC</code> (Litar Jejari Berasingan).</li>
+                </ul>
+              </div>
+              <div>
+                <strong class="text-slate-900">Formula Susut Voltan Berantai (Cascading Voltage Drop — MS IEC 60364-5-52):</strong>
+                <p class="mt-1"><code>Jumlah %VD = %VD Main Incoming + %VD Submain DB + %VD Final Circuit (0.5%) ≤ 3.5%</code></p>
+                <p class="mt-1 text-slate-500">Ubah nilai <strong>Panjang L (m)</strong> pada jadual di atas untuk mengemas kini susut voltan terkumpul, laporan PDF (Schedule D11), Excel, dan label kabel submain pada lukisan SLD.</p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- ==================== TAB 6: ELV, ICT & SCHEDULE DATA ==================== -->
@@ -1030,6 +1076,54 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       return { size: c.size, itab, r: c.r, x: c.x, z: c.z, t1, rCos, xSin, vdV, vdPct };
     }
 
+
+    // ==================== JKR STANDARD L-S & ST GUIDELINES BREAKER-TO-CABLE LOOKUP ====================
+    const JKR_LS_CABLE_MAP = {
+      20:   { size: 4,   cpc: 4,   spec: '4 x 1C 4mm² PVC/PVC + 1 x 1C 4mm² CPC', ref: 'ST Domestic Guidelines & JKR L-S' },
+      32:   { size: 6,   cpc: 6,   spec: '4 x 1C 6mm² PVC/PVC + 1 x 1C 6mm² CPC', ref: 'JKR Standard Spec. L-S & MS IEC 60364' },
+      40:   { size: 10,  cpc: 10,  spec: '4 x 1C 10mm² PVC/PVC + 1 x 1C 10mm² CPC', ref: 'JKR Standard Spec. L-S & MS IEC 60364' },
+      63:   { size: 16,  cpc: 16,  spec: '4 x 1C 16mm² PVC/PVC + 1 x 1C 16mm² CPC', ref: 'JKR Standard Spec. L-S & MS IEC 60364' },
+      80:   { size: 25,  cpc: 16,  spec: '4 x 1C 25mm² XLPE/PVC + 1 x 1C 16mm² CPC', ref: 'JKR Standard Spec. L-S (Table 4E1A)' },
+      100:  { size: 35,  cpc: 16,  spec: '4 x 1C 35mm² XLPE/PVC + 1 x 1C 16mm² CPC', ref: 'JKR Standard Spec. L-S (Table 4E1A)' },
+      125:  { size: 50,  cpc: 25,  spec: '4 x 1C 50mm² XLPE/PVC + 1 x 1C 25mm² CPC', ref: 'JKR Standard Spec. L-S (Table 4E1A)' },
+      160:  { size: 70,  cpc: 35,  spec: '4 x 1C 70mm² XLPE/PVC + 1 x 1C 35mm² CPC', ref: 'JKR Standard Spec. L-S (Table 4E1A)' },
+      200:  { size: 95,  cpc: 50,  spec: '4 x 1C 95mm² XLPE/PVC + 1 x 1C 50mm² CPC', ref: 'JKR Standard Spec. L-S (Table 4E1A)' },
+      250:  { size: 120, cpc: 70,  spec: '4 x 1C 120mm² XLPE/PVC + 1 x 1C 70mm² CPC', ref: 'JKR Standard Spec. L-S (Table 4E1A)' },
+      300:  { size: 150, cpc: 70,  spec: '4 x 1C 150mm² XLPE/PVC + 1 x 1C 70mm² CPC', ref: 'JKR Standard Spec. L-S (Table 4E1A)' },
+      400:  { size: 240, cpc: 120, spec: '4 x 1C 240mm² XLPE/PVC + 1 x 1C 120mm² CPC', ref: 'JKR Standard Spec. L-S (Table 4E1A)' },
+      630:  { size: 240, cpc: 120, spec: '2 x (4C 240mm² XLPE/SWA/PVC) Parallel', ref: 'JKR Standard Spec. L-S' },
+      800:  { size: 240, cpc: 120, spec: '2 x (4C 240mm² XLPE/SWA/PVC) Parallel', ref: 'JKR Standard Spec. L-S' },
+      1000: { size: 240, cpc: 120, spec: '3 x (4C 240mm² XLPE/SWA/PVC) Parallel', ref: 'JKR Standard Spec. L-S' },
+      1250: { size: 240, cpc: 120, spec: '3 x (4C 240mm² XLPE/SWA/PVC) Parallel', ref: 'JKR Standard Spec. L-S' }
+    };
+
+    const SUBMAIN_SMALL_CABLE_IMPEDANCE = {
+      4:  { iz: 37,  r: 9.50, x: 0.210 },
+      6:  { iz: 47,  r: 6.40, x: 0.200 },
+      10: { iz: 65,  r: 3.80, x: 0.195 },
+      16: { iz: 100, r: 2.40, x: 0.190 },
+      25: { iz: 135, r: 1.50, x: 0.180 },
+      35: { iz: 169, r: 1.10, x: 0.175 },
+      50: { iz: 207, r: 0.78, x: 0.170 },
+      70: { iz: 268, r: 0.55, x: 0.165 },
+      95: { iz: 328, r: 0.43, x: 0.170 },
+      120:{ iz: 383, r: 0.34, x: 0.165 },
+      150:{ iz: 444, r: 0.28, x: 0.160 },
+      185:{ iz: 510, r: 0.22, x: 0.160 },
+      240:{ iz: 607, r: 0.175, x: 0.155 }
+    };
+
+    function getSubmainCableSpec(breakerText, mdKw, lengthM = 20) {
+      const rating = parseInt((breakerText || '32A').replace(/[^0-9]/g, ''), 10) || 32;
+      const entry = JKR_LS_CABLE_MAP[rating] || JKR_LS_CABLE_MAP[32];
+      const imp = SUBMAIN_SMALL_CABLE_IMPEDANCE[entry.size] || SUBMAIN_SMALL_CABLE_IMPEDANCE[16];
+      const ib = mdKw > 0 ? (mdKw * 1000) / (Math.sqrt(3) * 400 * 0.85) : 0;
+      const sinPhi = Math.sqrt(1 - 0.85 * 0.85);
+      const vdV = (imp.r * 0.85 + imp.x * sinPhi) * ib * lengthM * 1e-3;
+      const vdPct = (vdV / 400) * 100;
+      return { rating, ...entry, itab: imp.iz, ib, lengthM, vdV, vdPct };
+    }
+
     function getMotorStarter(kw) {
       if (kw <= 3.7) return 'DOL';
       if (kw <= 7.5) return 'SD';
@@ -1205,6 +1299,12 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     function getDefaultState() {
       return {
         operationMode: 1,
+        submainLengths: {
+          'DB-LP (Normal)': 20,
+          'DB-LP (Essential)': 25,
+          'DB-UPS (Kritikal)': 15,
+          'PANEL-MECH': 30
+        },
         rooms: [
           buildRoomObj('Ruang Rawatan / Wad Utama', 'wad_icu', 20.0, 10.0, 3.0, 0.0, 'led_panel_36', calcAutoSso(200, 'wad_icu'), 1, 0, 0, null)
         ],
@@ -1775,6 +1875,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       renderSoaTable(lpdLimit, totalRoomArea, totalLampUnits, totalDrawnUnits, totalLightKw, totalEfUnits, totalFanUnits, totalSsoNormal, totalSsoGenset, totalSsoUps, total15A, avgLpd, totalRoomTclKw);
       renderMechTable(totalMechTclKw, totalMechMdKw);
       const imbalancePct = renderDbAndSld(incomer, chosenGenset, dbSummary, d11Data);
+      const submainSchedules = renderSubmainCableSchedule(d11Data);
       renderElvGrid(totalRoomArea, totalSsoNormal + totalSsoGenset + totalSsoUps);
       renderAuditChecklist();
 
@@ -1803,7 +1904,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         imbalancePct,
         uncheckedCount,
         d11Data,
-        dbSummary
+        dbSummary,
+        submainSchedules
       };
     }
 
@@ -2226,6 +2328,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         ${lp1.svg}
         ${lp2.svg}
         ${upsBay.svg}
+
+        <!-- SUBMAIN FEEDER CABLE CALLOUTS (JKR L-S SPEC ON FEEDERS FROM MSB/EMSB TO DBs) -->
+        <text x="${lp1.feederX - 6}" y="618" font-size="5.3" font-weight="bold" text-anchor="end">${getSubmainCableSpec(brkNorm, db.dbNormMd).spec}</text>
+        <text x="${lp2.feederX - 6}" y="618" font-size="5.3" font-weight="bold" text-anchor="end">${getSubmainCableSpec(brkEss, db.dbEssMd).spec}</text>
+        <text x="${upsBay.feederX - 6}" y="618" font-size="5.3" font-weight="bold" text-anchor="end">${getSubmainCableSpec(brkUps, db.dbUpsMd).spec}</text>
 
         <!-- UPS UNIT, STATIC BYPASS & BATTERY BREAKER (BAWAH DB-UPS) -->
         <rect x="${upsBay.startX}" y="425" width="${upsBay.width}" height="150" fill="none" stroke="#000" stroke-width="0.9" stroke-dasharray="5,3"/>
@@ -2817,9 +2924,39 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           </div>
 
           <table class="eng-table">
-            <tr><th colspan="4" class="text-left">Conclusions &amp; Compliance Verification</th></tr>
-            <tr><td class="font-bold">Design Current, I<sub>b</sub></td><td class="font-bold">${d11.amp.toFixed(2)} Amp</td><td>Breaker I<sub>n</sub> = ${m.incomer} A | Cable I<sub>tab</sub> = ${d11.itab} A</td><td class="font-bold">${d11.passIz ? 'Comply with Ib < In < Itab' : 'CHECK CABLE SIZE'}</td></tr>
-            <tr><td class="font-bold">Total Voltage Drop</td><td class="font-bold">${d11.vdV.toFixed(2)} V (${d11.totalVdPct.toFixed(2)}%)</td><td>Allowable Limit: ≤ 3.5% / 4.0%</td><td class="font-bold">${d11.passVd ? 'Comply with MS IEC 60364' : 'EXCEEDS LIMIT'}</td></tr>
+            <tr><th colspan="4" class="text-left">Conclusions &amp; Compliance Verification (Main Feeder)</th></tr>
+            <tr><td class="font-bold">Design Current, I<sub>b</sub></td><td class="font-bold">${d11.amp.toFixed(2)} Amp</td><td>Breaker I<sub>n</sub> = ${m.incomer} A | Cable I<sub>tab</sub> = ${d11.itab} A (${d11.cableStatus === 'existing' ? 'Existing' : 'New'})</td><td class="font-bold">${d11.passIz ? 'Comply with Ib < In < Itab' : 'CHECK CABLE SIZE'}</td></tr>
+            <tr><td class="font-bold">Main + Final Voltage Drop</td><td class="font-bold">${d11.vdV.toFixed(2)} V (${d11.totalVdPct.toFixed(2)}%)</td><td>Allowable Limit: ≤ 3.5% / 4.0% (MS IEC 60364)</td><td class="font-bold">${d11.passVd ? 'Comply with MS IEC 60364' : 'EXCEEDS LIMIT'}</td></tr>
+          </table>
+
+          <table class="eng-table">
+            <thead>
+              <tr><th colspan="8" class="text-left">Submain Feeder Cable &amp; Cascading Voltage Drop Schedule (Ref: JKR Standard Spec. L-S &amp; ST Guidelines)</th></tr>
+              <tr>
+                <th>Feeder Route</th>
+                <th class="text-right">MD (kW)</th>
+                <th class="text-right">Ib (A)</th>
+                <th class="text-center">Breaker (In)</th>
+                <th>Submain Cable &amp; CPC Spec (JKR L-S)</th>
+                <th class="text-right">Length (m)</th>
+                <th class="text-right">Total VD (%)</th>
+                <th class="text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(m.submainSchedules || []).map(s => `
+                <tr>
+                  <td class="font-bold">MSB/EMSB → ${s.code}</td>
+                  <td class="text-right">${s.mdKw.toFixed(2)}</td>
+                  <td class="text-right">${s.ib.toFixed(1)}</td>
+                  <td class="text-center">${s.breaker}</td>
+                  <td>${s.spec}</td>
+                  <td class="text-right">${s.lengthM}</td>
+                  <td class="text-right font-bold">${s.totalCascadingVd.toFixed(2)}%</td>
+                  <td class="text-center font-bold">${s.pass ? 'COMPLY' : 'CHECK'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
           </table>
         </div>
 
@@ -3473,6 +3610,59 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         exMsbRatedKw, combinedMsbMdKw, msbUtilPct, passMsbCap, passSpareBrk, totalSystemNcKvar, passExCapBank,
         combinedEssKw, exGensetRatedKw, gensetUtilPct, passExGenset, tappingOverallOk
       };
+    }
+
+
+    function updateSubmainLength(dbCode, newLen) {
+      if (!appState.submainLengths) appState.submainLengths = {};
+      appState.submainLengths[dbCode] = Math.max(1, parseFloat(newLen) || 15);
+      recalculateAll();
+    }
+
+    function renderSubmainCableSchedule(d11Data) {
+      if (!appState.submainLengths) appState.submainLengths = {};
+      const tbody = document.getElementById('submainScheduleBody');
+      const schedules = (appState.dbList || []).map(db => {
+        const mdKw = (Number(db.l1) || 0) + (Number(db.l2) || 0) + (Number(db.l3) || 0);
+        const brk = getStandardBreaker(mdKw);
+        const lenM = appState.submainLengths[db.code] !== undefined ? Number(appState.submainLengths[db.code]) : 20;
+        const specObj = getSubmainCableSpec(brk, mdKw, lenM);
+        const totalCascadingVd = d11Data.vdPct + specObj.vdPct + d11Data.finalVd;
+        const pass = totalCascadingVd <= 3.5 && specObj.itab >= specObj.rating;
+        return {
+          code: db.code,
+          desc: db.desc,
+          mdKw,
+          breaker: brk,
+          ...specObj,
+          totalCascadingVd,
+          pass
+        };
+      });
+
+      if (tbody) {
+        tbody.innerHTML = schedules.map(s => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2 font-bold text-slate-900">MSB/EMSB → ${s.code}</td>
+            <td class="p-2 text-right font-semibold">${s.mdKw.toFixed(2)}</td>
+            <td class="p-2 text-right">${s.ib.toFixed(1)} A</td>
+            <td class="p-2 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-slate-800">${s.breaker}</span></td>
+            <td class="p-2">
+              <div class="font-bold text-slate-900">${s.spec}</div>
+              <div class="text-[10px] text-slate-500">${s.ref} (Itab = ${s.itab}A)</div>
+            </td>
+            <td class="p-2 text-right">
+              <input type="number" min="1" value="${s.lengthM}" onchange="updateSubmainLength('${s.code.replace(/'/g, "\'")}', this.value)" class="w-16 text-right border border-blue-300 bg-blue-50/40 rounded px-1.5 py-1 font-bold" />
+            </td>
+            <td class="p-2 text-right font-semibold">${s.vdPct.toFixed(2)}%</td>
+            <td class="p-2 text-right font-extrabold ${s.pass ? 'text-emerald-700' : 'text-rose-600'}">${s.totalCascadingVd.toFixed(2)}%</td>
+            <td class="p-2 text-center">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${s.pass ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${s.pass ? 'PATUH ✓' : 'SEMAK'}</span>
+            </td>
+          </tr>
+        `).join('');
+      }
+      return schedules;
     }
 
     // ==================== RENDER TAB 6: ELV & ICT ====================
