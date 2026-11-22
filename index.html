@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>M&E LV Electrical Design & Audit Suite (v1.0)</title>
+  <title>Electrical Design & Audit Suite (v1.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -93,13 +93,13 @@
           <button onclick="toggleSidebar()" title="Kunci / Auto-Hide Panel Navigasi Kiri" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
-          <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex flex-col items-center justify-center leading-none shrink-0 shadow">
-            <span class="text-xs tracking-tight">M&amp;E</span>
-            <span class="text-[8px] font-bold tracking-widest mt-0.5">LV</span>
+          <div class="w-10 h-10 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex flex-col items-center justify-center leading-none shrink-0 shadow">
+            <svg class="w-4 h-4 text-slate-950" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span class="text-[9px] font-black tracking-tight mt-0.5">eDesign</span>
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-sm sm:text-base font-bold tracking-tight">M&amp;E LV Electrical Design &amp; Audit Suite <span class="text-[11px] font-normal text-amber-300">v1.0</span></h1>
+              <h1 class="text-sm sm:text-base font-bold tracking-tight">Electrical Design &amp; Audit Suite <span class="text-[11px] font-normal text-amber-300">v1.0</span></h1>
               <button id="cloudStatusBadge" onclick="switchTab(8)" title="Klik untuk urus simpanan awan & log projek" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1.5 cursor-pointer">
                 <span id="cloudStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                 <span id="cloudStatusText">Cloud Sync: Menyambung...</span>
@@ -356,6 +356,15 @@
                 <label class="block font-semibold text-slate-700 mb-1">Luas Lantai Maksimum / Blok (m²)</label>
                 <input type="number" id="maxFloorArea" value="250" min="10" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium" />
               </div>
+              <div class="sm:col-span-2 bg-amber-50/70 border border-amber-200 rounded-lg p-2.5">
+                <label class="block font-bold text-amber-950 mb-1">Jenis Skop Kerja Elektrik (Project Scope Type)</label>
+                <select id="projectScopeType" onchange="onProjectScopeChange(this.value)" class="w-full border border-amber-300 rounded-lg px-3 py-2 font-bold bg-white text-slate-900">
+                  <option value="new">1. Pemasangan Baharu (New Standalone Installation — Kira Penuh MSB, Cap Bank &amp; Genset)</option>
+                  <option value="replacement">2. Kerja Penggantian / Naik Taraf (Replacement / Upgrading — Kawalan Item Baharu vs Sedia Ada)</option>
+                  <option value="tapping">3. Penambahan &amp; Tapping Bekalan Sedia Ada (Extension / Tapping dari Existing MSB/EMSB)</option>
+                </select>
+                <p class="text-[11px] text-amber-800 mt-1">Pilihan ini menyelaras pengiraan <strong>Capacitor Bank, Genset, Kabel Masuk (Tab 5)</strong>, <strong>Laporan PDF</strong>, dan <strong>Simbol CAD SLD (New vs Existing)</strong> secara automatik.</p>
+              </div>
             </div>
 
             <label class="flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer">
@@ -584,92 +593,180 @@
           </div>
         </div>
 
-        <!-- ==================== TAB 5: SCHEDULE D11 (SUSUT VOLTAN), PSCC & CAP BANK ==================== -->
-        <div id="tabPanel5" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- ==================== TAB 5: SCHEDULE D11 (SUSUT VOLTAN), PSCC, CAP BANK & EXISTING TAPPING ==================== -->
+        <div id="tabPanel5" class="tab-panel hidden space-y-4">
+          <!-- BAR KAWALAN STATUS SISTEM (NEW vs EXISTING vs N/A) -->
           <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
               <div>
-                <h2 class="text-base font-bold text-slate-900">5.1 Pengiraan Susut Voltan &amp; Saiz Kabel (Schedule D11 — IEEE 4E1A/4E1B)</h2>
-                <p class="text-[11px] text-slate-500">Mengambil kira suhu operasi pengalir sebenar (t₁) &amp; komponen (r·cosθ + x·sinθ).</p>
+                <h2 class="text-base font-bold text-slate-900">5.0 Kawalan Status Sistem &amp; Sempadan Kerja (New Design vs Existing / Replacement / Tapping)</h2>
+                <p class="text-xs text-slate-500">Tetapkan status setiap sistem utama supaya pengiraan, laporan PDF dan simbol lukisan SLD (Garisan Penuh vs Putus-Putus) tepat mengikut skop projek.</p>
               </div>
-              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded border border-blue-200 cursor-pointer no-print">
-                <input type="checkbox" id="vdAutoCurrentCheck" checked onchange="recalculateAll()" class="rounded text-blue-600" />
-                <span>Auto-Ikut Arus (Ib)</span>
-              </label>
+              <span id="scopeBadgeTab5" class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-900">Skop: Pemasangan Baharu</span>
             </div>
-            <div class="grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1">Arus Rekabentuk Litar, Ib (Ampere)</label>
-                <input type="number" id="vdCurrent" value="60" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1">Panjang Laluan Kabel, L (Meter)</label>
-                <input type="number" id="vdLength" value="50" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1">Saiz Kabel 4C XLPE/SWA/PVC (mm²)</label>
-                <select id="vdCableSize" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
-                  <option value="16">16 mm² (Iz=100A | r=2.40, x=0.190)</option>
-                  <option value="25">25 mm² (Iz=135A | r=1.50, x=0.180)</option>
-                  <option value="35" selected>35 mm² (Iz=169A | r=1.10, x=0.175)</option>
-                  <option value="50">50 mm² (Iz=207A | r=0.78, x=0.170)</option>
-                  <option value="70">70 mm² (Iz=268A | r=0.55, x=0.165)</option>
-                  <option value="95">95 mm² (Iz=328A | r=0.43, x=0.170)</option>
-                  <option value="120">120 mm² (Iz=383A | r=0.34, x=0.165)</option>
-                  <option value="150">150 mm² (Iz=444A | r=0.28, x=0.160)</option>
-                  <option value="185">185 mm² (Iz=510A | r=0.22, x=0.160)</option>
-                  <option value="240">240 mm² (Iz=607A | r=0.175, x=0.155)</option>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <label class="block font-bold text-slate-800 mb-1">Status Kabel Masuk (Incoming Cable)</label>
+                <select id="incomingCableStatus" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 font-semibold bg-white">
+                  <option value="new">Baharu (New Cable Supply &amp; Lay)</option>
+                  <option value="existing">Sedia Ada (Existing Cable — Semak Kapasiti)</option>
                 </select>
               </div>
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1">Susut Voltan Litar Akhir (% — Piawai 0.5%)</label>
-                <input type="number" id="vdFinalPct" value="0.5" step="0.1" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <label class="block font-bold text-slate-800 mb-1">Status Capacitor Bank</label>
+                <select id="capBankStatus" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 font-semibold bg-white">
+                  <option value="new">Kira &amp; Bekal Baharu (New Cap Bank)</option>
+                  <option value="existing">Sedia Ada / Kekal (Existing Retained)</option>
+                  <option value="covered">Dilindungi Cap Bank Induk (Existing MSB)</option>
+                  <option value="none">Tiada / Tidak Berkaitan (N/A)</option>
+                </select>
               </div>
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1">Daripada (From Switchboard)</label>
-                <input type="text" id="d11FromBoard" value="EXISTING MSB / EMSB" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 font-medium" />
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <label class="block font-bold text-slate-800 mb-1">Status Standby Genset &amp; ATS</label>
+                <select id="gensetStatus" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 font-semibold bg-white">
+                  <option value="new">Kira &amp; Bekal Baharu (New Genset + ATS)</option>
+                  <option value="existing">Sedia Ada (Tap dari Existing EMSB / Genset)</option>
+                  <option value="none">Tiada Bekalan Genset (Normal Supply Only)</option>
+                </select>
               </div>
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1">Ke (To Sub-Board)</label>
-                <input type="text" id="d11ToBoard" value="SSB / DB UTAMA" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 font-medium" />
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <label class="block font-bold text-slate-800 mb-1">Status Papan Suis (Main Board)</label>
+                <select id="boardStatus" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 font-semibold bg-white">
+                  <option value="new">Papan Suis / DB Baharu (New Board)</option>
+                  <option value="replacement">Penggantian Papan Suis (Replacement)</option>
+                  <option value="tapping">Sub-Board Tambahan (Tapping MSB Sedia Ada)</option>
+                </select>
               </div>
             </div>
-            <div id="vdResultBox" class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs space-y-1"></div>
+
+            <!-- PANEL KHAS SEMAKAN KECUKUPAN BEKALAN SEDIA ADA (APABILA TAPPING / REPLACEMENT DIPILIH) -->
+            <div id="existingTappingAuditPanel" class="hidden p-3.5 rounded-xl bg-amber-50/80 border border-amber-300 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-extrabold uppercase tracking-wide text-amber-950">🔍 Semakan Kecukupan Kapasiti Bekalan &amp; Sistem Sedia Ada (Existing MSB / EMSB Adequacy Check)</h3>
+                  <p class="text-[11px] text-amber-800">Mengesahkan sama ada MSB, Cap Bank induk dan Genset sedia ada mencukupi untuk menampung beban baharu / tambahan.</p>
+                </div>
+                <span id="tappingOverallBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-900">BEKALAN MENCUKUPI ✓</span>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Incomer MSB Sedia Ada (A)</label>
+                  <input type="number" id="exMsbIncomerAmp" value="400" min="32" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">MD Sedia Ada MSB (kW)</label>
+                  <input type="number" id="exMsbCurrentMdKw" value="120" min="0" step="0.5" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Spare MCCB di MSB (A)</label>
+                  <input type="number" id="exMsbSpareBreakerAmp" value="160" min="16" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Cap Bank Sedia Ada (kVAR)</label>
+                  <input type="number" id="exCapBankKvar" value="75" min="0" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Genset Sedia Ada (kVA)</label>
+                  <input type="number" id="exGensetKva" value="150" min="0" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Beban Ess. Sedia Ada (kW)</label>
+                  <input type="number" id="exGensetLoadKw" value="55" min="0" step="0.5" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+                </div>
+              </div>
+
+              <div id="tappingAdequacySummaryBox" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs"></div>
+            </div>
           </div>
 
-          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
-            <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">5.2 PSCC, Capacitor Bank (525V Detuned &amp; Steps) &amp; Solar PV</h2>
-            <div class="grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1">Kadar Pengubah TNB / Utiliti (kVA)</label>
-                <select id="psccTxKva" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
-                  <option value="300">300 kVA (Z = 4.75%)</option>
-                  <option value="500" selected>500 kVA (Z = 4.75%)</option>
-                  <option value="750">750 kVA (Z = 5.00%)</option>
-                  <option value="1000">1000 kVA (Z = 5.00%)</option>
-                </select>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">5.1 Pengiraan Susut Voltan &amp; Saiz Kabel (Schedule D11 — IEEE 4E1A/4E1B)</h2>
+                  <p class="text-[11px] text-slate-500">Mengambil kira suhu operasi pengalir sebenar (t₁) &amp; komponen (r·cosθ + x·sinθ).</p>
+                </div>
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded border border-blue-200 cursor-pointer no-print">
+                  <input type="checkbox" id="vdAutoCurrentCheck" checked onchange="recalculateAll()" class="rounded text-blue-600" />
+                  <span>Auto-Ikut Arus (Ib)</span>
+                </label>
               </div>
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1">Luas Bumbung Efektif (m²)</label>
-                <input type="number" id="roofArea" value="250" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Arus Rekabentuk Litar, Ib (Ampere)</label>
+                  <input type="number" id="vdCurrent" value="60" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Panjang Laluan Kabel, L (Meter)</label>
+                  <input type="number" id="vdLength" value="50" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Saiz Kabel 4C XLPE/SWA/PVC (mm²)</label>
+                  <select id="vdCableSize" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
+                    <option value="16">16 mm² (Iz=100A | r=2.40, x=0.190)</option>
+                    <option value="25">25 mm² (Iz=135A | r=1.50, x=0.180)</option>
+                    <option value="35" selected>35 mm² (Iz=169A | r=1.10, x=0.175)</option>
+                    <option value="50">50 mm² (Iz=207A | r=0.78, x=0.170)</option>
+                    <option value="70">70 mm² (Iz=268A | r=0.55, x=0.165)</option>
+                    <option value="95">95 mm² (Iz=328A | r=0.43, x=0.170)</option>
+                    <option value="120">120 mm² (Iz=383A | r=0.34, x=0.165)</option>
+                    <option value="150">150 mm² (Iz=444A | r=0.28, x=0.160)</option>
+                    <option value="185">185 mm² (Iz=510A | r=0.22, x=0.160)</option>
+                    <option value="240">240 mm² (Iz=607A | r=0.175, x=0.155)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Susut Voltan Litar Akhir (% — Piawai 0.5%)</label>
+                  <input type="number" id="vdFinalPct" value="0.5" step="0.1" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Daripada (From Switchboard)</label>
+                  <input type="text" id="d11FromBoard" value="EXISTING MSB / EMSB" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 font-medium" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Ke (To Sub-Board)</label>
+                  <input type="text" id="d11ToBoard" value="SSB / DB UTAMA" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 font-medium" />
+                </div>
               </div>
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1">Power Factor Awal (Sebelum Cap Bank)</label>
-                <select id="pfInitial" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
-                  <option value="0.75">0.75 (Multiplier = 0.553)</option>
-                  <option value="0.80" selected>0.80 (Multiplier = 0.421)</option>
-                  <option value="0.85">0.85 (Multiplier = 0.291)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1">Sasaran Power Factor (TNB ≥ 0.85/0.95)</label>
-                <select id="pfTarget" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
-                  <option value="0.90">0.90</option>
-                  <option value="0.95" selected>0.95 (Sasaran Rekabentuk)</option>
-                </select>
-              </div>
+              <div id="vdResultBox" class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs space-y-1"></div>
             </div>
-            <div id="psccSolarResultBox" class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs space-y-1.5"></div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+              <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">5.2 PSCC, Capacitor Bank (525V Detuned &amp; Steps) &amp; Solar PV</h2>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Kadar Pengubah TNB / Utiliti (kVA)</label>
+                  <select id="psccTxKva" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
+                    <option value="300">300 kVA (Z = 4.75%)</option>
+                    <option value="500" selected>500 kVA (Z = 4.75%)</option>
+                    <option value="750">750 kVA (Z = 5.00%)</option>
+                    <option value="1000">1000 kVA (Z = 5.00%)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Luas Bumbung Efektif (m²)</label>
+                  <input type="number" id="roofArea" value="250" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Power Factor Awal (Sebelum Cap Bank)</label>
+                  <select id="pfInitial" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
+                    <option value="0.75">0.75 (Multiplier = 0.553)</option>
+                    <option value="0.80" selected>0.80 (Multiplier = 0.421)</option>
+                    <option value="0.85">0.85 (Multiplier = 0.291)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Sasaran Power Factor (TNB ≥ 0.85/0.95)</label>
+                  <select id="pfTarget" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
+                    <option value="0.90">0.90</option>
+                    <option value="0.95" selected>0.95 (Sasaran Rekabentuk)</option>
+                  </select>
+                </div>
+              </div>
+              <div id="psccSolarResultBox" class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs space-y-1.5"></div>
+            </div>
           </div>
         </div>
 
@@ -836,7 +933,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     <!-- FOOTER (SCREEN) -->
     <footer class="bg-slate-900 text-slate-400 text-[11px] px-4 py-2 border-t border-slate-800 no-print">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div>M&amp;E LV Electrical Design &amp; Audit Suite (v1.0) • MS IEC 60364, MS 1525, IEEE 4E1A/4E1B &amp; Peraturan Elektrik</div>
+        <div>Electrical Design &amp; Audit Suite (v1.0) • MS IEC 60364, MS 1525, IEEE 4E1A/4E1B &amp; Peraturan Elektrik</div>
         <div>Low Voltage Electrical Engineering &amp; CAD SLD Generator</div>
       </div>
     </footer>
@@ -1168,7 +1265,18 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         pfInitial: document.getElementById('pfInitial').value,
         pfTarget: document.getElementById('pfTarget').value,
         includeElvCheck: document.getElementById('includeElvCheck').checked,
-        bedCountInput: document.getElementById('bedCountInput').value
+        bedCountInput: document.getElementById('bedCountInput').value,
+        projectScopeType: document.getElementById('projectScopeType').value,
+        incomingCableStatus: document.getElementById('incomingCableStatus').value,
+        capBankStatus: document.getElementById('capBankStatus').value,
+        gensetStatus: document.getElementById('gensetStatus').value,
+        boardStatus: document.getElementById('boardStatus').value,
+        exMsbIncomerAmp: document.getElementById('exMsbIncomerAmp').value,
+        exMsbCurrentMdKw: document.getElementById('exMsbCurrentMdKw').value,
+        exMsbSpareBreakerAmp: document.getElementById('exMsbSpareBreakerAmp').value,
+        exCapBankKvar: document.getElementById('exCapBankKvar').value,
+        exGensetKva: document.getElementById('exGensetKva').value,
+        exGensetLoadKw: document.getElementById('exGensetLoadKw').value
       };
     }
 
@@ -1220,6 +1328,17 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('pfTarget').value = '0.95';
       document.getElementById('includeElvCheck').checked = false;
       document.getElementById('bedCountInput').value = 10;
+      document.getElementById('projectScopeType').value = 'new';
+      document.getElementById('incomingCableStatus').value = 'new';
+      document.getElementById('capBankStatus').value = 'new';
+      document.getElementById('gensetStatus').value = 'new';
+      document.getElementById('boardStatus').value = 'new';
+      document.getElementById('exMsbIncomerAmp').value = 400;
+      document.getElementById('exMsbCurrentMdKw').value = 120;
+      document.getElementById('exMsbSpareBreakerAmp').value = 160;
+      document.getElementById('exCapBankKvar').value = 75;
+      document.getElementById('exGensetKva').value = 150;
+      document.getElementById('exGensetLoadKw').value = 55;
 
       appState = getDefaultState();
       setOperationMode(1);
@@ -1282,7 +1401,25 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       });
     }
 
+    function scrubLegacyAgencyText(val) {
+      if (typeof val !== 'string') return val;
+      if (/BPK|KKM|KEMENTERIAN KESIHATAN/i.test(val)) {
+        if (/Ketua Penolong Pengarah/i.test(val)) return 'Jurutera Profesional (PEPC)';
+        if (/Jurutera Elektrik Kanan/i.test(val)) return 'Jurutera Elektrik Kanan';
+        if (/Jurutera Elektrik/i.test(val)) return 'Jurutera Elektrik';
+        if (/Cadangan Kerja-Kerja/i.test(val)) return 'Cadangan Kerja-Kerja Pemasangan Elektrik (LV)';
+        if (/\/BPK/i.test(val)) return 'ENG/LV/2026/001';
+        return val.replace(/\s*\(?BPK\s*KKM\)?/gi, '').replace(/KKM/gi, 'LV').trim();
+      }
+      return val;
+    }
+
     function restoreDraftFromLocal() {
+      // Padam kunci draf versi lama jika masih wujud dalam pelayar
+      try {
+        ['kkm_edesign_draft_v1_final', 'kkm_edesign_draft_v7_final', 'kkm_edesign_draft_v6', 'kkm_edesign_draft_v5'].forEach(k => window.localStorage.removeItem(k));
+      } catch (e) {}
+
       const raw = safeGet(DRAFT_KEY, null);
       if (!raw) return;
       try {
@@ -1292,7 +1429,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
             const el = document.getElementById(k);
             if (!el) return;
             if (el.type === 'checkbox') el.checked = Boolean(parsed.form[k]);
-            else el.value = parsed.form[k];
+            else el.value = scrubLegacyAgencyText(parsed.form[k]);
           });
           document.getElementById('headerContractSelect').value = document.getElementById('contractRoute').value;
         }
@@ -1606,8 +1743,18 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('kpiIbSub').textContent = `+30% Spare: ${ibSpare.toFixed(1)} A`;
       document.getElementById('kpiIncomer').textContent = `${incomer}A 4P MCCB`;
       document.getElementById('kpiBusbar').textContent = busbarMap[incomer] || '10mm x 60mm';
-      document.getElementById('kpiGenset').textContent = `${chosenGenset} kVA`;
-      document.getElementById('kpiGensetSub').textContent = `Essential: ${totalEssentialKw.toFixed(2)} kW +30%`;
+      const gensetStatusVal = document.getElementById('gensetStatus')?.value || 'new';
+      if (gensetStatusVal === 'none') {
+        document.getElementById('kpiGenset').textContent = 'TIADA (N/A)';
+        document.getElementById('kpiGensetSub').textContent = '100% Bekalan Biasa (Normal)';
+      } else if (gensetStatusVal === 'existing') {
+        const exG = parseFloat(document.getElementById('exGensetKva')?.value) || 150;
+        document.getElementById('kpiGenset').textContent = `EX. ${exG} kVA`;
+        document.getElementById('kpiGensetSub').textContent = `Sedia Ada (Ess. Baharu: ${totalEssentialKw.toFixed(2)} kW)`;
+      } else {
+        document.getElementById('kpiGenset').textContent = `${chosenGenset} kVA`;
+        document.getElementById('kpiGensetSub').textContent = `Essential: ${totalEssentialKw.toFixed(2)} kW +30%`;
+      }
       document.getElementById('kpiLpd').textContent = `${avgLpd.toFixed(2)} W/m²`;
       const lpdBadge = document.getElementById('kpiLpdBadge');
       lpdBadge.textContent = lpdPass ? 'LULUS' : 'MELEBIHI HAD';
@@ -1624,7 +1771,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         totalSsoNormal, totalSsoGenset, totalSsoUps, total15A
       };
 
-      const d11Data = renderCableAndSolar(roofAreaVal(), solarCheck, ibAmp, incomer, totalMdKw);
+      const d11Data = renderCableAndSolar(roofAreaVal(), solarCheck, ibAmp, incomer, totalMdKw, totalEssentialKw, chosenGenset);
       renderSoaTable(lpdLimit, totalRoomArea, totalLampUnits, totalDrawnUnits, totalLightKw, totalEfUnits, totalFanUnits, totalSsoNormal, totalSsoGenset, totalSsoUps, total15A, avgLpd, totalRoomTclKw);
       renderMechTable(totalMechTclKw, totalMechMdKw);
       const imbalancePct = renderDbAndSld(incomer, chosenGenset, dbSummary, d11Data);
@@ -1658,6 +1805,27 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         d11Data,
         dbSummary
       };
+    }
+
+
+    function onProjectScopeChange(scope) {
+      if (scope === 'new') {
+        document.getElementById('incomingCableStatus').value = 'new';
+        document.getElementById('capBankStatus').value = 'new';
+        document.getElementById('gensetStatus').value = 'new';
+        document.getElementById('boardStatus').value = 'new';
+      } else if (scope === 'replacement') {
+        document.getElementById('incomingCableStatus').value = 'existing';
+        document.getElementById('capBankStatus').value = 'existing';
+        document.getElementById('gensetStatus').value = 'existing';
+        document.getElementById('boardStatus').value = 'replacement';
+      } else if (scope === 'tapping') {
+        document.getElementById('incomingCableStatus').value = 'new';
+        document.getElementById('capBankStatus').value = 'covered';
+        document.getElementById('gensetStatus').value = 'existing';
+        document.getElementById('boardStatus').value = 'tapping';
+      }
+      recalculateAll();
     }
 
     function roofAreaVal() {
@@ -1967,7 +2135,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const brkUps = getStandardBreaker(db.dbUpsMd) === '—' ? '32A TPN' : getStandardBreaker(db.dbUpsMd);
 
       const lp1 = renderCadDbBay({
-        startX: 70,
+        startX: 95,
         busY: 560,
         dbName: 'LP1 (DB-LP NORMAL)',
         tclKw: db.dbNormTcl,
@@ -1977,7 +2145,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         powerCircuits: normPowerCircuits
       });
 
-      const lp2StartX = lp1.endX + 55;
+      const lp2StartX = lp1.endX + 75;
       const lp2 = renderCadDbBay({
         startX: lp2StartX,
         busY: 560,
@@ -1989,7 +2157,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         powerCircuits: essPowerCircuits
       });
 
-      const upsStartX = Math.max(lp2.endX + 45, 920);
+      const upsStartX = Math.max(lp2.endX + 75, 940);
       const upsBay = renderCadDbBay({
         startX: upsStartX,
         busY: 295,
@@ -2003,8 +2171,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         }]
       });
 
-      // Kira lebar kanvas keseluruhan secara dinamik supaya Title Block sentiasa di sebelah kanan
-      const contentRightX = Math.max(lp2.endX + 180, upsBay.endX + 35, 1340);
+      // Kira lebar kanvas keseluruhan secara dinamik supaya Title Block sentiasa di sebelah kanan dengan margin selamat
+      const contentRightX = Math.max(lp2.endX + 180, upsBay.endX + 95, 1340);
       const titleBlockW = 230;
       const svgW = contentRightX + titleBlockW + 20;
       const svgH = 1040;
@@ -2060,114 +2228,303 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         ${upsBay.svg}
 
         <!-- UPS UNIT, STATIC BYPASS & BATTERY BREAKER (BAWAH DB-UPS) -->
-        <rect x="${upsBay.startX + 10}" y="425" width="${upsBay.width - 20}" height="150" fill="none" stroke="#000" stroke-width="0.9" stroke-dasharray="5,3"/>
-        <rect x="${upsBay.feederX - 42}" y="445" width="84" height="58" fill="#f8fafc" stroke="#000" stroke-width="1"/>
-        <text x="${upsBay.feederX}" y="463" font-size="7" font-weight="bold" text-anchor="middle">ONLINE UPS (${upsKva} kVA)</text>
-        <text x="${upsBay.feederX}" y="473" font-size="6.2" text-anchor="middle">STATIC BYPASS SWITCH</text>
-        <text x="${upsBay.feederX}" y="483" font-size="6.2" text-anchor="middle">&amp; MANUAL MAINTENANCE</text>
-        <text x="${upsBay.feederX}" y="493" font-size="6.2" text-anchor="middle">BYPASS SWITCH</text>
+        <rect x="${upsBay.startX}" y="425" width="${upsBay.width}" height="150" fill="none" stroke="#000" stroke-width="0.9" stroke-dasharray="5,3"/>
+        <rect x="${upsBay.feederX - 58}" y="445" width="84" height="58" fill="#f8fafc" stroke="#000" stroke-width="1"/>
+        <text x="${upsBay.feederX - 16}" y="463" font-size="7" font-weight="bold" text-anchor="middle">ONLINE UPS (${upsKva} kVA)</text>
+        <text x="${upsBay.feederX - 16}" y="473" font-size="6.2" text-anchor="middle">STATIC BYPASS SWITCH</text>
+        <text x="${upsBay.feederX - 16}" y="483" font-size="6.2" text-anchor="middle">&amp; MANUAL MAINTENANCE</text>
+        <text x="${upsBay.feederX - 16}" y="493" font-size="6.2" text-anchor="middle">BYPASS SWITCH</text>
         <line x1="${upsBay.feederX}" y1="377" x2="${upsBay.feederX}" y2="445" stroke="#000" stroke-width="1"/>
         <line x1="${upsBay.feederX}" y1="503" x2="${upsBay.feederX}" y2="642" stroke="#000" stroke-width="1"/>
 
         <!-- Battery Breaker -->
-        <line x1="${upsBay.feederX + 42}" y1="474" x2="${upsBay.feederX + 75}" y2="474" stroke="#000" stroke-width="0.9"/>
-        <rect x="${upsBay.feederX + 75}" y="462" width="44" height="24" fill="#fff" stroke="#000"/>
-        <text x="${upsBay.feederX + 97}" y="473" font-size="5.8" font-weight="bold" text-anchor="middle">BATTERY</text>
-        <text x="${upsBay.feederX + 97}" y="481" font-size="5.8" text-anchor="middle">BREAKER</text>
+        <line x1="${upsBay.feederX + 26}" y1="474" x2="${upsBay.feederX + 46}" y2="474" stroke="#000" stroke-width="0.9"/>
+        <rect x="${upsBay.feederX + 46}" y="462" width="44" height="24" fill="#fff" stroke="#000"/>
+        <text x="${upsBay.feederX + 68}" y="473" font-size="5.8" font-weight="bold" text-anchor="middle">BATTERY</text>
+        <text x="${upsBay.feederX + 68}" y="481" font-size="5.8" text-anchor="middle">BREAKER</text>
 
-        <!-- ==================== MAIN SWITCHBOARD (MSB / EMSB) & CAPACITOR BANK ==================== -->
-        <rect x="45" y="642" width="${contentRightX - 65}" height="245" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="6,3"/>
-        <text x="54" y="878" font-size="8.5" font-weight="bold">MSB / EMSB (T.C.L = ${m.totalTclKw.toFixed(2)} kW | M.D = ${m.totalMdKw.toFixed(2)} kW)</text>
+        <!-- ==================== MAIN SWITCHBOARD (MSB / EMSB) & FULL CAD SYMBOLS ==================== -->
+        <rect x="45" y="642" width="${contentRightX - 75}" height="255" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="6,3"/>
+        <text x="54" y="888" font-size="8.5" font-weight="bold">MSB / EMSB (T.C.L = ${m.totalTclKw.toFixed(2)} kW | M.D = ${m.totalMdKw.toFixed(2)} kW)</text>
 
-        <!-- Main Horizontal Busbar -->
-        <line x1="120" y1="642" x2="${upsBay.feederX + 40}" y2="642" stroke="#000" stroke-width="3.2"/>
+        <!-- Main Horizontal Busbar (MSB) -->
+        <line x1="120" y1="642" x2="${lp2.feederX + 115}" y2="642" stroke="#000" stroke-width="3.2"/>
+        <!-- 4-conductor slash ticks on busbar -->
+        <line x1="145" y1="645" x2="151" y2="639" stroke="#000" stroke-width="0.9"/>
+        <line x1="149" y1="645" x2="155" y2="639" stroke="#000" stroke-width="0.9"/>
+        <line x1="153" y1="645" x2="159" y2="639" stroke="#000" stroke-width="0.9"/>
+        <line x1="157" y1="645" x2="163" y2="639" stroke="#000" stroke-width="0.9"/>
 
-        <!-- Capacitor Bank Branch (Left Side of Busbar) -->
-        <line x1="175" y1="642" x2="175" y2="795" stroke="#000" stroke-width="1"/>
-        <circle cx="175" cy="665" r="1.8" fill="#fff" stroke="#000"/>
-        <circle cx="175" cy="680" r="1.8" fill="#fff" stroke="#000"/>
-        <path d="M 175 665 Q 168 672.5 175 680" fill="none" stroke="#000" stroke-width="0.9"/>
-        <text x="165" y="670" font-size="6.2" font-weight="bold" text-anchor="end">${d11.chosenCapBreaker || 150}A</text>
-        <text x="165" y="678" font-size="6.2" text-anchor="end">TPN MCCB</text>
+        <!-- CAPACITOR BANK BRANCH (CONDITIONAL: NEW / EXISTING DASHED / HIDDEN WHEN N/A OR COVERED) -->
+        ${(d11.capStatus === 'new' || d11.capStatus === 'existing') ? `
+        <g ${d11.capStatus === 'existing' ? 'stroke-dasharray="4,2"' : ''}>
+        <line x1="185" y1="642" x2="185" y2="795" stroke="#000" stroke-width="1"/>
+        <line x1="181" y1="648" x2="189" y2="644" stroke="#000" stroke-width="0.8"/>
+        <line x1="181" y1="651" x2="189" y2="647" stroke="#000" stroke-width="0.8"/>
+        <line x1="181" y1="654" x2="189" y2="650" stroke="#000" stroke-width="0.8"/>
+        <circle cx="185" cy="662" r="1.8" fill="#fff" stroke="#000"/>
+        <circle cx="185" cy="677" r="1.8" fill="#fff" stroke="#000"/>
+        <path d="M 185 662 Q 178 669.5 185 677" fill="none" stroke="#000" stroke-width="0.9"/>
+        <text x="174" y="667" font-size="6.2" font-weight="bold" text-anchor="end">${d11.capStatus === 'existing' ? 'EX.' : (d11.chosenCapBreaker || 150) + 'A'}</text>
+        <text x="174" y="675" font-size="6.2" text-anchor="end">TPN MCCB</text>
 
-        <!-- 35C Thermostat & Ventilation Fan -->
-        <line x1="175" y1="712" x2="115" y2="712" stroke="#000" stroke-width="0.8"/>
-        <rect x="103" y="706" width="12" height="12" fill="#fff" stroke="#000"/>
-        <line x1="103" y1="718" x2="115" y2="706" stroke="#000"/>
-        <text x="135" y="722" font-size="5.8" text-anchor="middle">35°C THERMOSTAT</text>
-        <line x1="109" y1="718" x2="109" y2="736" stroke="#000"/>
-        <circle cx="109" cy="744" r="8" fill="#fff" stroke="#000"/>
-        <text x="109" y="762" font-size="5.8" text-anchor="middle">VENTILATION FAN</text>
+        <line x1="185" y1="696" x2="112" y2="696" stroke="#000" stroke-width="0.8"/>
+        <rect x="148" y="693.5" width="12" height="5" fill="#fff" stroke="#000" stroke-width="0.8"/>
+        <line x1="148" y1="696" x2="160" y2="696" stroke="#000" stroke-width="0.7"/>
+        <text x="154" y="690" font-size="5.5" font-weight="bold" text-anchor="middle">10A</text>
 
-        <!-- PFR & 7% Reactor + Delta Capacitor Symbol -->
-        <line x1="175" y1="768" x2="265" y2="768" stroke="#000" stroke-width="0.8"/>
-        <rect x="265" y="761" width="26" height="14" fill="#fff" stroke="#000"/>
-        <text x="278" y="770" font-size="6.2" font-weight="bold" text-anchor="middle">PFR</text>
-        <text x="155" y="794" font-size="6" font-weight="bold" text-anchor="end">7% REACTOR</text>
-        <polygon points="175,802 150,842 200,842" fill="none" stroke="#000" stroke-width="0.9"/>
-        <text x="175" y="855" font-size="6.8" font-weight="bold" text-anchor="middle">${d11.chosenCapBank} kVAr (${d11.capStepInfo.steps} STEPS)</text>
-        <text x="175" y="864" font-size="6.2" text-anchor="middle">AUTOMATIC CAPACITOR BANKS</text>
+        <rect x="106" y="708" width="12" height="12" fill="#fff" stroke="#000"/>
+        <line x1="106" y1="720" x2="118" y2="708" stroke="#000"/>
+        <line x1="112" y1="696" x2="112" y2="708" stroke="#000"/>
+        <text x="138" y="713" font-size="5.5" font-weight="bold" text-anchor="middle">35°C</text>
+        <text x="138" y="720" font-size="5.5" text-anchor="middle">THERMOSTAT</text>
 
-        <!-- Main Incoming Feeder (Center-Left) -->
-        <line x1="395" y1="642" x2="395" y2="965" stroke="#000" stroke-width="1.4" marker-start="url(#cadArrow)"/>
-        <!-- 3 X 125A SPD -->
-        <line x1="395" y1="664" x2="445" y2="664" stroke="#000"/>
-        <rect x="445" y="657" width="26" height="14" fill="#fff" stroke="#000"/>
-        <text x="458" y="666" font-size="6.2" font-weight="bold" text-anchor="middle">SPD</text>
-        <text x="425" y="660" font-size="6" text-anchor="middle">3 X 125A</text>
+        <line x1="112" y1="720" x2="112" y2="734" stroke="#000"/>
+        <circle cx="112" cy="744" r="10" fill="#fff" stroke="#000" stroke-width="0.9"/>
+        <ellipse cx="112" cy="739" rx="2.2" ry="4.5" fill="none" stroke="#000" stroke-width="0.75"/>
+        <ellipse cx="107.5" cy="747" rx="2.2" ry="4.5" fill="none" stroke="#000" stroke-width="0.75" transform="rotate(120 107.5 747)"/>
+        <ellipse cx="116.5" cy="747" rx="2.2" ry="4.5" fill="none" stroke="#000" stroke-width="0.75" transform="rotate(240 116.5 747)"/>
+        <text x="112" y="762" font-size="5.5" font-weight="bold" text-anchor="middle">3X60W (225mmØ)</text>
+        <text x="112" y="769" font-size="5.5" text-anchor="middle">VENTILATION FAN</text>
+        <text x="112" y="776" font-size="5.2" text-anchor="middle">(ANTI DUST FILTER)</text>
 
-        <!-- DPM & Phase Indicating Lights -->
-        <line x1="395" y1="704" x2="455" y2="704" stroke="#000"/>
-        <rect x="455" y="697" width="26" height="14" fill="#fff" stroke="#000"/>
-        <text x="468" y="706" font-size="6.2" font-weight="bold" text-anchor="middle">DPM</text>
-        <text x="486" y="704" font-size="6">DIGITAL POWER METER</text>
+        <line x1="295" y1="642" x2="295" y2="768" stroke="#000" stroke-width="0.85"/>
+        <text x="345" y="652" font-size="5.8" font-weight="bold">RYB1</text>
+        <circle cx="295" cy="662" r="1.5" fill="#fff" stroke="#000"/>
+        <circle cx="295" cy="675" r="1.5" fill="#fff" stroke="#000"/>
+        <path d="M 295 662 Q 301 668.5 295 675" fill="none" stroke="#000" stroke-width="0.85"/>
+        <text x="303" y="666" font-size="5.5" font-weight="bold">6A</text>
+        <text x="303" y="672" font-size="5.5">SPN</text>
+        <text x="303" y="678" font-size="5.5">MCB</text>
 
-        <line x1="395" y1="734" x2="465" y2="734" stroke="#000"/>
-        <circle cx="475" cy="734" r="5" fill="#fff" stroke="#000"/><text x="475" y="736" font-size="5.5" text-anchor="middle">R</text>
-        <circle cx="490" cy="734" r="5" fill="#fff" stroke="#000"/><text x="490" y="736" font-size="5.5" text-anchor="middle">Y</text>
-        <circle cx="505" cy="734" r="5" fill="#fff" stroke="#000"/><text x="505" y="736" font-size="5.5" text-anchor="middle">B</text>
-        <text x="490" y="747" font-size="5.8" text-anchor="middle">PHASE INDICATING LIGHT</text>
+        <line x1="185" y1="768" x2="295" y2="768" stroke="#000" stroke-width="0.85"/>
+        <rect x="255" y="761" width="24" height="14" fill="#fff" stroke="#000" stroke-width="0.9"/>
+        <text x="267" y="770" font-size="6.2" font-weight="bold" text-anchor="middle">PFR</text>
+        <line x1="180" y1="764" x2="180" y2="772" stroke="#000" stroke-width="1.1"/>
+        <line x1="185" y1="764" x2="185" y2="772" stroke="#000" stroke-width="1.1"/>
 
-        <!-- ELR & Shunt Trip (ST) + Main Incomer MCCB -->
-        <line x1="395" y1="768" x2="365" y2="768" stroke="#000"/>
-        <rect x="342" y="761" width="23" height="14" fill="#fff" stroke="#000"/>
-        <text x="353.5" y="770" font-size="6.2" font-weight="bold" text-anchor="middle">ELR</text>
-        <circle cx="353.5" cy="798" r="6.5" fill="#fff" stroke="#000"/>
-        <text x="353.5" y="800" font-size="6" font-weight="bold" text-anchor="middle">ST</text>
-        <line x1="360" y1="798" x2="395" y2="798" stroke="#000"/>
+        <path d="M 185 782 Q 189 784 185 786 Q 189 788 185 790 Q 189 792 185 794" fill="none" stroke="#000" stroke-width="0.85"/>
+        <text x="176" y="791" font-size="5.8" font-weight="bold" text-anchor="end">7% REACTOR</text>
 
-        <circle cx="395" cy="791" r="2" fill="#fff" stroke="#000"/>
-        <circle cx="395" cy="806" r="2" fill="#fff" stroke="#000"/>
-        <path d="M 395 791 Q 403 798.5 395 806" fill="none" stroke="#000" stroke-width="1.1"/>
-        <text x="406" y="797" font-size="6.5" font-weight="bold">${m.incomer}A TPN MCCB</text>
-        <text x="406" y="805" font-size="6">(35kA / 36kA)</text>
+        <polygon points="185,798 158,842 212,842" fill="none" stroke="#000" stroke-width="0.9"/>
+        <line x1="168" y1="817" x2="174" y2="821" stroke="#000" stroke-width="1.1"/>
+        <line x1="170" y1="814" x2="176" y2="818" stroke="#000" stroke-width="1.1"/>
+        <line x1="196" y1="821" x2="202" y2="817" stroke="#000" stroke-width="1.1"/>
+        <line x1="194" y1="818" x2="200" y2="814" stroke="#000" stroke-width="1.1"/>
+        <line x1="183" y1="838" x2="183" y2="846" stroke="#000" stroke-width="1.1"/>
+        <line x1="187" y1="838" x2="187" y2="846" stroke="#000" stroke-width="1.1"/>
+        <line x1="158" y1="842" x2="148" y2="842" stroke="#000" stroke-width="0.8"/>
+        <line x1="148" y1="842" x2="148" y2="849" stroke="#000" stroke-width="0.8"/>
+        <line x1="142" y1="849" x2="154" y2="849" stroke="#000" stroke-width="0.9"/>
+        <line x1="144" y1="852" x2="152" y2="852" stroke="#000" stroke-width="0.9"/>
+        <line x1="146" y1="855" x2="150" y2="855" stroke="#000" stroke-width="0.9"/>
 
-        <!-- Incoming Cable Spec & Box -->
-        <text x="388" y="918" font-size="6.5" font-weight="bold" text-anchor="end">1 X 4C - ${d11.size} mm SQ. XLPE/SWA/PVC</text>
-        <text x="388" y="927" font-size="6.2" text-anchor="end">COPPER CABLE LAID UNDERGROUND (L = ${d11.len}m)</text>
-        <rect x="325" y="965" width="140" height="32" fill="#f8fafc" stroke="#000" stroke-width="1"/>
-        <text x="395" y="979" font-size="7" font-weight="bold" text-anchor="middle">INCOMING FROM</text>
-        <text x="395" y="989" font-size="7" font-weight="bold" text-anchor="middle">${fromBoard}</text>
+        <text x="185" y="856" font-size="6.4" font-weight="bold" text-anchor="middle">${d11.capStatus === 'existing' ? 'EXISTING ' + d11.exCapBankKvar + ' kVAr' : d11.chosenCapBank + ' kVAr ' + d11.capStepInfo.steps + ' STEPS'}</text>
+        <text x="185" y="864" font-size="5.8" text-anchor="middle">${d11.capStatus === 'existing' ? 'CAPACITOR BANK (RETAINED)' : 'AUTOMATIC CAPACITOR BANKS'}</text>
+        </g>
+        ` : `
+        <rect x="95" y="715" width="185" height="44" fill="#f8fafc" stroke="#000" stroke-width="0.8" stroke-dasharray="4,2"/>
+        <text x="187" y="734" font-size="6.5" font-weight="bold" text-anchor="middle">${d11.capStatus === 'covered' ? 'POWER FACTOR COVERED BY' : 'CAPACITOR BANK'}</text>
+        <text x="187" y="744" font-size="6.2" text-anchor="middle">${d11.capStatus === 'covered' ? 'EXISTING MSB CAP BANK (' + d11.exCapBankKvar + ' kVAR)' : 'NOT APPLICABLE (N/A)'}</text>
+        `}
 
-        <!-- Essential Busbar & Standby Diesel Genset (Right Side) -->
-        <line x1="${lp2.feederX}" y1="642" x2="${lp2.feederX}" y2="740" stroke="#000" stroke-width="1.2"/>
-        <line x1="${lp2.feederX - 40}" y1="740" x2="${upsBay.feederX + 20}" y2="740" stroke="#000" stroke-width="2.6"/>
+        <!-- ==================== MAIN INCOMING FEEDER (WITH CTs, FUSES, CROSS-BULB LAMPS, ELR, ST) ==================== -->
+        <line x1="405" y1="642" x2="405" y2="965" stroke="#000" stroke-width="1.4" marker-start="url(#cadArrow)"/>
 
-        <!-- 4-Pole Changeover Contactor / ATS & Genset -->
-        <line x1="${lp2.feederX + 55}" y1="740" x2="${lp2.feederX + 55}" y2="955" stroke="#000" stroke-width="1.3" marker-start="url(#cadArrow)"/>
-        <rect x="${lp2.feederX + 22}" y="828" width="66" height="26" fill="#fff" stroke="#000" stroke-width="1"/>
-        <text x="${lp2.feederX + 55}" y="840" font-size="6.2" font-weight="bold" text-anchor="middle">4-POLE</text>
-        <text x="${lp2.feederX + 55}" y="849" font-size="6.2" font-weight="bold" text-anchor="middle">CHANGEOVER / ATS</text>
+        <!-- 3 X 125A Fuse + SPD -->
+        <line x1="405" y1="664" x2="462" y2="664" stroke="#000" stroke-width="0.85"/>
+        <rect x="424" y="661.5" width="14" height="5" fill="#fff" stroke="#000" stroke-width="0.8"/>
+        <line x1="424" y1="664" x2="438" y2="664" stroke="#000" stroke-width="0.7"/>
+        <text x="431" y="658" font-size="5.8" font-weight="bold" text-anchor="middle">3 X 125A</text>
+        <rect x="462" y="657" width="24" height="14" fill="#fff" stroke="#000" stroke-width="0.9"/>
+        <text x="474" y="666" font-size="6.2" font-weight="bold" text-anchor="middle">SPD</text>
 
-        <rect x="${lp2.feederX - 75}" y="831" width="64" height="20" fill="#fff" stroke="#000"/>
-        <text x="${lp2.feederX - 43}" y="840" font-size="5.5" font-weight="bold" text-anchor="middle">UNDER VOLTAGE</text>
-        <text x="${lp2.feederX - 43}" y="847" font-size="5.5" text-anchor="middle">SENSING RELAY</text>
-        <line x1="${lp2.feederX - 11}" y1="841" x2="${lp2.feederX + 22}" y2="841" stroke="#000"/>
+        <!-- 3 X 250/5A CTs Loop + DPM -->
+        <ellipse cx="405" cy="702" rx="4" ry="7" fill="none" stroke="#000" stroke-width="0.9"/>
+        <line x1="409" y1="702" x2="462" y2="702" stroke="#000" stroke-width="0.85"/>
+        <text x="396" y="700" font-size="5.8" font-weight="bold" text-anchor="end">3 X 250/</text>
+        <text x="396" y="707" font-size="5.8" font-weight="bold" text-anchor="end">5A CTs</text>
+        <rect x="462" y="695" width="24" height="14" fill="#fff" stroke="#000" stroke-width="0.9"/>
+        <text x="474" y="704" font-size="6.2" font-weight="bold" text-anchor="middle">DPM</text>
+        <text x="490" y="701" font-size="5.8" font-weight="bold">DIGITAL POWER</text>
+        <text x="490" y="708" font-size="5.8" font-weight="bold">METER</text>
 
-        <rect x="${lp2.feederX - 15}" y="955" width="145" height="42" fill="#fefce8" stroke="#000" stroke-width="1.1"/>
-        <text x="${lp2.feederX + 57}" y="970" font-size="7.5" font-weight="bold" text-anchor="middle">${m.chosenGenset}kVA, 415V/230V, 50Hz</text>
-        <text x="${lp2.feederX + 57}" y="980" font-size="7" font-weight="bold" text-anchor="middle">STANDBY DIESEL</text>
-        <text x="${lp2.feederX + 57}" y="989" font-size="6.5" text-anchor="middle">GENERATOR SET (CANOPY TYPE)</text>
+        <!-- IF 3 x 2A Fuse + R Y B Indicating Lamps with Crosses -->
+        <line x1="405" y1="734" x2="472" y2="734" stroke="#000" stroke-width="0.85"/>
+        <rect x="424" y="731.5" width="14" height="5" fill="#fff" stroke="#000" stroke-width="0.8"/>
+        <line x1="424" y1="734" x2="438" y2="734" stroke="#000" stroke-width="0.7"/>
+        <text x="431" y="728" font-size="5.6" font-weight="bold" text-anchor="middle">IF 3 x 2A</text>
+        ${['R', 'Y', 'B'].map((ph, i) => {
+          const lx = 478 + i * 16;
+          return `
+            <circle cx="${lx}" cy="734" r="5" fill="#fff" stroke="#000" stroke-width="0.85"/>
+            <line x1="${lx - 3.5}" y1="${734 - 3.5}" x2="${lx + 3.5}" y2="${734 + 3.5}" stroke="#000" stroke-width="0.7"/>
+            <line x1="${lx - 3.5}" y1="${734 + 3.5}" x2="${lx + 3.5}" y2="${734 - 3.5}" stroke="#000" stroke-width="0.7"/>
+            <text x="${lx}" y="736" font-size="5.5" font-weight="bold" text-anchor="middle">${ph}</text>
+          `;
+        }).join('')}
+        <text x="494" y="746" font-size="5.5" font-weight="bold" text-anchor="middle">PHASE INDICATING</text>
+        <text x="494" y="752" font-size="5.5" font-weight="bold" text-anchor="middle">LIGHT</text>
+
+        <!-- Z CTs + ELR + Shunt Trip (ST) + Main Incomer MCCB -->
+        <ellipse cx="405" cy="764" rx="4" ry="5" fill="none" stroke="#000" stroke-width="0.9"/>
+        <text x="413" y="766" font-size="5.8" font-weight="bold">Z CTs</text>
+        <line x1="401" y1="764" x2="372" y2="764" stroke="#000" stroke-width="0.85"/>
+        <rect x="360" y="769" width="24" height="14" fill="#fff" stroke="#000" stroke-width="0.9"/>
+        <text x="372" y="778" font-size="6.2" font-weight="bold" text-anchor="middle">ELR</text>
+        <line x1="372" y1="783" x2="372" y2="795" stroke="#000" stroke-width="0.85"/>
+        <circle cx="372" cy="801" r="6" fill="#fff" stroke="#000" stroke-width="0.9"/>
+        <text x="372" y="803" font-size="5.8" font-weight="bold" text-anchor="middle">ST</text>
+        <line x1="378" y1="801" x2="405" y2="801" stroke="#000" stroke-width="0.85"/>
+
+        <circle cx="405" cy="793" r="2" fill="#fff" stroke="#000"/>
+        <circle cx="405" cy="809" r="2" fill="#fff" stroke="#000"/>
+        <path d="M 405 793 Q 413 801 405 809" fill="none" stroke="#000" stroke-width="1.1"/>
+        <text x="416" y="799" font-size="6.5" font-weight="bold">${m.incomer}A TPN MCCB</text>
+        <text x="416" y="807" font-size="6">(35kA)</text>
+
+        <!-- Incoming Cable Spec & Box (New vs Existing + Tapping Verification) -->
+        <text x="398" y="920" font-size="6.3" font-weight="bold" text-anchor="end">${d11.cableStatus === 'existing' ? '(EXISTING) ' : '(NEW) '}1 X 4C - ${d11.size} mm SQ. XLPE/SWA/PVC</text>
+        <text x="398" y="929" font-size="6" text-anchor="end">COPPER CABLE LAID UNDERGROUND (L = ${d11.len}m)</text>
+        <line x1="402" y1="928" x2="408" y2="922" stroke="#000" stroke-width="0.9"/>
+        <rect x="315" y="962" width="180" height="36" fill="#f8fafc" stroke="#000" stroke-width="1" ${d11.scopeType !== 'new' ? 'stroke-dasharray="4,2"' : ''}/>
+        <text x="405" y="975" font-size="6.8" font-weight="bold" text-anchor="middle">INCOMING FROM ${fromBoard}</text>
+        <text x="405" y="984" font-size="5.8" text-anchor="middle">${d11.scopeType === 'tapping' ? 'TAP VIA SPARE ' + d11.exMsbSpareBreakerAmp + 'A MCCB (TOTAL MD: ' + d11.combinedMsbMdKw.toFixed(1) + '/' + d11.exMsbRatedKw.toFixed(0) + 'kW)' : (d11.boardStatus === 'replacement' ? 'REPLACEMENT SWITCHBOARD WORKS' : 'MAIN INCOMING SUPPLY')}</text>
+        <text x="405" y="993" font-size="5.8" font-weight="bold" text-anchor="middle">${d11.scopeType === 'tapping' ? (d11.tappingOverallOk ? '[STATUS: EXISTING CAPACITY ADEQUATE]' : '[WARNING: UPGRADE REQUIRED]') : ''}</text>
+
+        <!-- ==================== ESSENTIAL BUSBAR, 4-POLE CHANGEOVER CONTACTOR & STANDBY GENSET ==================== -->
+        <!-- Tie feeder from MSB to Changeover Contactor (Left) -->
+        <line x1="595" y1="642" x2="595" y2="855" stroke="#000" stroke-width="1.1"/>
+        <circle cx="595" cy="692" r="1.8" fill="#fff" stroke="#000"/>
+        <circle cx="595" cy="707" r="1.8" fill="#fff" stroke="#000"/>
+        <path d="M 595 692 Q 602 699.5 595 707" fill="none" stroke="#000" stroke-width="0.9"/>
+        <text x="605" y="698" font-size="6.2" font-weight="bold">${m.incomer}A TPN MCCB</text>
+        <text x="605" y="706" font-size="6">(35kA)</text>
+
+        <!-- Horizontal Tie Cable with Cable Spec & Under Voltage Sensing Relay -->
+        <line x1="595" y1="855" x2="${lp2.feederX + 35}" y2="855" stroke="#000" stroke-width="1.1"/>
+        <line x1="625" y1="858" x2="631" y2="852" stroke="#000" stroke-width="0.85"/>
+        <text x="636" y="844" font-size="5.6" font-weight="bold">4 X 1C - 70 mm SQ. COPPER CABLE C/W</text>
+        <text x="636" y="851" font-size="5.6">1 X 1C - 35 mm SQ. EARTH CABLE LAID IN CABLE TRAY</text>
+
+        <!-- Under Voltage Sensing Relay & 6A MCB -->
+        <line x1="${lp2.feederX - 35}" y1="855" x2="${lp2.feederX - 35}" y2="818" stroke="#000" stroke-width="0.85"/>
+        <circle cx="${lp2.feederX - 35}" cy="836" r="1.5" fill="#fff" stroke="#000"/>
+        <circle cx="${lp2.feederX - 35}" cy="847" r="1.5" fill="#fff" stroke="#000"/>
+        <path d="M ${lp2.feederX - 35} 836 Q ${lp2.feederX - 29} 841.5 ${lp2.feederX - 35} 847" fill="none" stroke="#000" stroke-width="0.85"/>
+        <text x="${lp2.feederX - 40}" y="843" font-size="5.5" font-weight="bold" text-anchor="end">6A</text>
+        <rect x="${lp2.feederX - 39}" y="796" width="8" height="22" fill="#fff" stroke="#000" stroke-width="0.85"/>
+        <text x="${lp2.feederX - 44}" y="805" font-size="5.3" font-weight="bold" text-anchor="end">UNDER VOLTAGE</text>
+        <text x="${lp2.feederX - 44}" y="812" font-size="5.3" font-weight="bold" text-anchor="end">SENSING RELAY</text>
+
+        <!-- Essential Busbar (EMSB) -->
+        <line x1="${lp2.feederX}" y1="642" x2="${lp2.feederX}" y2="735" stroke="#000" stroke-width="1.2"/>
+        <line x1="${lp2.feederX - 40}" y1="735" x2="${upsBay.feederX + 20}" y2="735" stroke="#000" stroke-width="2.6"/>
+
+        <!-- 4-Pole Changeover Contactor Box (Detailed Double-Throw Contacts, TNB ON, G/SET ON, R-Y-B Lamps) -->
+        <rect x="${lp2.feederX + 20}" y="778" width="86" height="44" fill="#fff" stroke="#000" stroke-width="0.9" stroke-dasharray="4,2"/>
+        <text x="${lp2.feederX + 63}" y="789" font-size="5.5" font-weight="bold" text-anchor="middle">${m.incomer}A 4 POLES</text>
+        <text x="${lp2.feederX + 63}" y="796" font-size="5.5" font-weight="bold" text-anchor="middle">CHANGE OVER</text>
+        <text x="${lp2.feederX + 63}" y="803" font-size="5.5" font-weight="bold" text-anchor="middle">CONTACTOR</text>
+
+        <!-- Left (Normal) & Right (Genset) Switch Arms inside Changeover Box -->
+        <line x1="${lp2.feederX + 35}" y1="735" x2="${lp2.feederX + 35}" y2="795" stroke="#000" stroke-width="1"/>
+        <line x1="${lp2.feederX + 91}" y1="735" x2="${lp2.feederX + 91}" y2="795" stroke="#000" stroke-width="1"/>
+        <line x1="${lp2.feederX + 35}" y1="735" x2="${lp2.feederX + 91}" y2="735" stroke="#000" stroke-width="2.2"/>
+        <circle cx="${lp2.feederX + 35}" cy="795" r="1.6" fill="#fff" stroke="#000"/>
+        <circle cx="${lp2.feederX + 35}" cy="814" r="1.6" fill="#fff" stroke="#000"/>
+        <line x1="${lp2.feederX + 35}" y1="814" x2="${lp2.feederX + 43}" y2="797" stroke="#000" stroke-width="1"/>
+        <line x1="${lp2.feederX + 35}" y1="814" x2="${lp2.feederX + 35}" y2="855" stroke="#000" stroke-width="1.1"/>
+
+        <circle cx="${lp2.feederX + 91}" cy="795" r="1.6" fill="#fff" stroke="#000"/>
+        <circle cx="${lp2.feederX + 91}" cy="814" r="1.6" fill="#fff" stroke="#000"/>
+        <line x1="${lp2.feederX + 91}" y1="814" x2="${lp2.feederX + 83}" y2="797" stroke="#000" stroke-width="1"/>
+        <line x1="${lp2.feederX + 91}" y1="814" x2="${lp2.feederX + 91}" y2="948" stroke="#000" stroke-width="1.2" marker-start="url(#cadArrow)"/>
+
+        <!-- TNB ON (G) Lamp & IF 3x2A Fuse (Top Left of ATS) -->
+        <line x1="${lp2.feederX - 18}" y1="786" x2="${lp2.feederX + 20}" y2="786" stroke="#000" stroke-width="0.8"/>
+        <rect x="${lp2.feederX - 4}" y="783.5" width="12" height="5" fill="#fff" stroke="#000" stroke-width="0.8"/>
+        <text x="${lp2.feederX + 2}" y="780" font-size="5" font-weight="bold" text-anchor="middle">IF 3 x 2A</text>
+        <circle cx="${lp2.feederX - 24}" cy="786" r="5" fill="#fff" stroke="#000" stroke-width="0.85"/>
+        <line x1="${lp2.feederX - 27.5}" y1="782.5" x2="${lp2.feederX - 20.5}" y2="789.5" stroke="#000" stroke-width="0.7"/>
+        <line x1="${lp2.feederX - 27.5}" y1="789.5" x2="${lp2.feederX - 20.5}" y2="782.5" stroke="#000" stroke-width="0.7"/>
+        <text x="${lp2.feederX - 24}" y="788" font-size="5.5" font-weight="bold" text-anchor="middle">G</text>
+        <text x="${lp2.feederX - 24}" y="778" font-size="5.2" font-weight="bold" text-anchor="middle">TNB ON</text>
+
+        <!-- G/SET ON (G) Lamp & IF 3x2A Fuse (Top Right of ATS) -->
+        <line x1="${lp2.feederX + 106}" y1="786" x2="${lp2.feederX + 142}" y2="786" stroke="#000" stroke-width="0.8"/>
+        <rect x="${lp2.feederX + 114}" y="783.5" width="12" height="5" fill="#fff" stroke="#000" stroke-width="0.8"/>
+        <text x="${lp2.feederX + 120}" y="780" font-size="5" font-weight="bold" text-anchor="middle">IF 3 x 2A</text>
+        <circle cx="${lp2.feederX + 148}" cy="786" r="5" fill="#fff" stroke="#000" stroke-width="0.85"/>
+        <line x1="${lp2.feederX + 144.5}" y1="782.5" x2="${lp2.feederX + 151.5}" y2="789.5" stroke="#000" stroke-width="0.7"/>
+        <line x1="${lp2.feederX + 144.5}" y1="789.5" x2="${lp2.feederX + 151.5}" y2="782.5" stroke="#000" stroke-width="0.7"/>
+        <text x="${lp2.feederX + 148}" y="788" font-size="5.5" font-weight="bold" text-anchor="middle">G</text>
+        <text x="${lp2.feederX + 148}" y="778" font-size="5.2" font-weight="bold" text-anchor="middle">G/SET ON</text>
+
+        <!-- Genset Side Phase Indicating Lights (R Y B) -->
+        <line x1="${lp2.feederX + 91}" y1="836" x2="${lp2.feederX + 135}" y2="836" stroke="#000" stroke-width="0.8"/>
+        <rect x="${lp2.feederX + 104}" y="833.5" width="12" height="5" fill="#fff" stroke="#000" stroke-width="0.8"/>
+        <text x="${lp2.feederX + 110}" y="830" font-size="5" font-weight="bold" text-anchor="middle">IF 3 x 2A</text>
+        ${['R', 'Y', 'B'].map((ph, i) => {
+          const lx = lp2.feederX + 141 + i * 14;
+          return `
+            <circle cx="${lx}" cy="836" r="4.5" fill="#fff" stroke="#000" stroke-width="0.8"/>
+            <line x1="${lx - 3}" y1="${836 - 3}" x2="${lx + 3}" y2="${836 + 3}" stroke="#000" stroke-width="0.65"/>
+            <line x1="${lx - 3}" y1="${836 + 3}" x2="${lx + 3}" y2="${836 - 3}" stroke="#000" stroke-width="0.65"/>
+            <text x="${lx}" y="838" font-size="5" font-weight="bold" text-anchor="middle">${ph}</text>
+          `;
+        }).join('')}
+        <text x="${lp2.feederX + 155}" y="823" font-size="5" font-weight="bold" text-anchor="middle">PHASE INDICATING</text>
+        <text x="${lp2.feederX + 155}" y="828" font-size="5" font-weight="bold" text-anchor="middle">LIGHT</text>
+
+        <!-- TPN Isolator above Genset -->
+        <circle cx="${lp2.feederX + 91}" cy="862" r="1.8" fill="#fff" stroke="#000"/>
+        <circle cx="${lp2.feederX + 91}" cy="876" r="1.8" fill="#fff" stroke="#000"/>
+        <line x1="${lp2.feederX + 91}" y1="876" x2="${lp2.feederX + 97}" y2="863" stroke="#000" stroke-width="1"/>
+        <text x="${lp2.feederX + 101}" y="867" font-size="5.8" font-weight="bold">${m.incomer}A</text>
+        <text x="${lp2.feederX + 101}" y="873" font-size="5.8" font-weight="bold">TPN</text>
+        <text x="${lp2.feederX + 101}" y="879" font-size="5.8" font-weight="bold">ISOLATOR</text>
+
+        <!-- Genset Incoming Cable Spec -->
+        <text x="${lp2.feederX + 100}" y="916" font-size="5.6" font-weight="bold">4 X 1C - 70 mm SQ. COPPER CABLE C/W</text>
+        <text x="${lp2.feederX + 100}" y="923" font-size="5.6">1 X 1C - 35 mm SQ. EARTH CABLE LAID IN CABLE TRAY</text>
+        <line x1="${lp2.feederX + 88}" y1="921" x2="${lp2.feederX + 94}" y2="915" stroke="#000" stroke-width="0.85"/>
+
+        <!-- Standby Diesel Generator Set Symbol (New vs Existing vs N/A) -->
+        ${d11.gensetStatus === 'none' ? `
+        <rect x="${lp2.feederX - 18}" y="948" width="185" height="42" fill="#f8fafc" stroke="#000" stroke-width="0.9" stroke-dasharray="4,2"/>
+        <text x="${lp2.feederX + 74}" y="967" font-size="6.8" font-weight="bold" text-anchor="middle">NO STANDBY GENSET</text>
+        <text x="${lp2.feederX + 74}" y="977" font-size="6" text-anchor="middle">(100% NORMAL UTILITY SUPPLY)</text>
+        ` : d11.gensetStatus === 'existing' ? `
+        <rect x="${lp2.feederX - 18}" y="946" width="215" height="48" fill="#fefce8" stroke="#000" stroke-width="1" stroke-dasharray="4,2"/>
+        <text x="${lp2.feederX + 89}" y="962" font-size="6.8" font-weight="bold" text-anchor="middle">FROM EXISTING STANDBY GENSET (${d11.exGensetKva} kVA)</text>
+        <text x="${lp2.feederX + 89}" y="972" font-size="5.8" text-anchor="middle">TOTAL ESSENTIAL LOAD: ${d11.combinedEssKw.toFixed(1)} kW / ${d11.exGensetRatedKw.toFixed(1)} kW (${d11.gensetUtilPct.toFixed(0)}%)</text>
+        <text x="${lp2.feederX + 89}" y="982" font-size="5.8" font-weight="bold" text-anchor="middle">${d11.passExGenset ? '[EXISTING GENSET RETAINED — ADEQUATE]' : '[WARNING: EXISTING GENSET OVERLOADED]'}</text>
+        ` : `
+        <rect x="${lp2.feederX - 18}" y="942" width="136" height="56" fill="none" stroke="#000" stroke-width="0.85" stroke-dasharray="4,2"/>
+        <circle cx="${lp2.feederX + 91}" cy="970" r="18" fill="#fefce8" stroke="#000" stroke-width="1.1"/>
+        <line x1="${lp2.feederX + 91}" y1="970" x2="${lp2.feederX + 91}" y2="958" stroke="#000" stroke-width="1.1"/>
+        <line x1="${lp2.feederX + 91}" y1="970" x2="${lp2.feederX + 81}" y2="978" stroke="#000" stroke-width="1.1"/>
+        <line x1="${lp2.feederX + 91}" y1="970" x2="${lp2.feederX + 101}" y2="978" stroke="#000" stroke-width="1.1"/>
+
+        <line x1="${lp2.feederX + 73}" y1="970" x2="${lp2.feederX + 22}" y2="970" stroke="#000" stroke-width="0.8"/>
+        <line x1="${lp2.feederX + 48}" y1="970" x2="${lp2.feederX + 48}" y2="982" stroke="#000" stroke-width="0.8"/>
+        <line x1="${lp2.feederX + 42}" y1="982" x2="${lp2.feederX + 54}" y2="982" stroke="#000" stroke-width="0.9"/>
+        <line x1="${lp2.feederX + 44}" y1="985" x2="${lp2.feederX + 52}" y2="985" stroke="#000" stroke-width="0.9"/>
+        <line x1="${lp2.feederX + 46}" y1="988" x2="${lp2.feederX + 50}" y2="988" stroke="#000" stroke-width="0.9"/>
+
+        <line x1="${lp2.feederX + 22}" y1="970" x2="${lp2.feederX + 22}" y2="982" stroke="#000" stroke-width="0.8"/>
+        <line x1="${lp2.feederX + 16}" y1="982" x2="${lp2.feederX + 28}" y2="982" stroke="#000" stroke-width="0.9"/>
+        <line x1="${lp2.feederX + 18}" y1="985" x2="${lp2.feederX + 26}" y2="985" stroke="#000" stroke-width="0.9"/>
+        <line x1="${lp2.feederX + 20}" y1="988" x2="${lp2.feederX + 24}" y2="988" stroke="#000" stroke-width="0.9"/>
+        <text x="${lp2.feederX + 25}" y="952" font-size="5.2" font-weight="bold" text-anchor="middle">1 X 1C - 35sq.mm. PVC</text>
+        <text x="${lp2.feederX + 25}" y="958" font-size="5.2" text-anchor="middle">CABLE EARTH CABLE</text>
+
+        <text x="${lp2.feederX + 124}" y="962" font-size="7.2" font-weight="bold">${m.chosenGenset}kVA, 415V/230V,</text>
+        <text x="${lp2.feederX + 124}" y="971" font-size="7" font-weight="bold">3Ø 50 Hz</text>
+        <text x="${lp2.feederX + 124}" y="980" font-size="6.8" font-weight="bold">STANDBY DIESEL</text>
+        <text x="${lp2.feederX + 124}" y="989" font-size="6.5" font-weight="bold">GENERATOR SET (CANOPY TYPE)</text>
+        `}
 
         <!-- ==================== NEUTRAL DATA-DRIVEN RIGHT-HAND TITLE BLOCK ==================== -->
         <rect x="${contentRightX}" y="20" width="${titleBlockW}" height="${svgH - 40}" fill="#fff" stroke="#000" stroke-width="1.3"/>
@@ -2550,15 +2907,24 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           </table>
         </div>
 
-        <!-- PAGE 4: STANDBY GENSET & CAP BANK CALCULATION -->
-        <div id="pageGensetCap" class="official-page space-y-3">
+        <!-- PAGE 4: STANDBY GENSET, CAP BANK & EXISTING SUPPLY ADEQUACY AUDIT -->
+        <div id="pageGensetCap" class="official-page space-y-2.5">
           <div class="flex justify-between items-center border-b-2 border-black pb-1">
-            <div class="text-sm font-extrabold uppercase">STANDBY GENERATOR SET &amp; CAPACITOR BANK CALCULATION</div>
+            <div class="text-sm font-extrabold uppercase">STANDBY GENERATOR SET, CAPACITOR BANK &amp; EXISTING SYSTEM ADEQUACY</div>
             <div class="text-xs font-bold">No. Rujukan: ${projRef} • Tarikh: ${todayStr}</div>
           </div>
           <div class="grid grid-cols-2 gap-4">
             <table class="eng-table">
-              <tr><th colspan="3" class="text-left">1. STANDBY GENERATOR SET CALCULATION</th></tr>
+              <tr><th colspan="3" class="text-left">1. STANDBY GENERATOR SET (${d11.gensetStatus === 'new' ? 'NEW DESIGN' : (d11.gensetStatus === 'existing' ? 'EXISTING RETAINED' : 'NOT APPLICABLE')})</th></tr>
+              ${d11.gensetStatus === 'none' ? `
+              <tr><td colspan="3" class="font-bold text-center py-4">TIDAK BERKAITAN — 100% BEKALAN BIASA (NORMAL UTILITY SUPPLY)</td></tr>
+              ` : d11.gensetStatus === 'existing' ? `
+              <tr><td>a. Existing Standby Genset Rating</td><td class="text-right font-bold">${d11.exGensetKva}</td><td>kVA (${d11.exGensetRatedKw.toFixed(1)} kW)</td></tr>
+              <tr><td>b. Existing Essential Load on EMSB</td><td class="text-right font-bold">${d11.exGensetLoadKw.toFixed(2)}</td><td>kW</td></tr>
+              <tr><td>c. New / Additional Essential Load</td><td class="text-right font-bold">${m.totalEssentialKw.toFixed(2)}</td><td>kW</td></tr>
+              <tr><td>d. Combined Essential Maximum Demand</td><td class="text-right font-bold hl-yellow">${d11.combinedEssKw.toFixed(2)}</td><td>kW (${d11.gensetUtilPct.toFixed(1)}%)</td></tr>
+              <tr><td class="font-bold">e. Existing Genset Adequacy Verdict</td><td colspan="2" class="font-bold">${d11.passExGenset ? 'ADEQUATE — EXISTING GENSET RETAINED ✓' : 'OVERLOADED — UPGRADE REQUIRED ⚠️'}</td></tr>
+              ` : `
               <tr><td>a. Essential Maximum Demand Load (MD<sub>ess</sub>)</td><td class="text-right font-bold">${m.totalEssentialKw.toFixed(2)}</td><td>kW</td></tr>
               <tr><td>b. Future Load Growth / Spare Capacity (+30%)</td><td class="text-right font-bold">${(m.totalEssentialKw * 0.30).toFixed(2)}</td><td>kW</td></tr>
               <tr><td>c. Total Essential Load with Spare</td><td class="text-right font-bold">${(m.totalEssentialKw * 1.30).toFixed(2)}</td><td>kW</td></tr>
@@ -2566,10 +2932,18 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
               <tr><td class="font-bold">e. Standby Genset Selected</td><td class="text-right font-bold hl-yellow">${m.chosenGenset}</td><td class="font-bold">kVA</td></tr>
               <tr><td>f. Nominal Genset Current, I<sub>b</sub> (@ 400V, PF 0.85)</td><td class="text-right font-bold">${gensetIb.toFixed(2)}</td><td>A</td></tr>
               <tr><td>g. Circuit Breaker Selection (1.2 × I<sub>b</sub>)</td><td class="text-right font-bold">${(gensetIb * 1.2).toFixed(2)}</td><td>A</td></tr>
+              `}
             </table>
 
             <table class="eng-table">
-              <tr><th colspan="3" class="text-left">2. CAPACITOR BANK CALCULATION (525V DETUNED REACTOR)</th></tr>
+              <tr><th colspan="3" class="text-left">2. CAPACITOR BANK (${d11.capStatus === 'new' ? 'NEW 525V DETUNED' : (d11.capStatus === 'existing' ? 'EXISTING RETAINED' : (d11.capStatus === 'covered' ? 'COVERED BY MSB' : 'N/A'))})</th></tr>
+              ${d11.capStatus === 'none' ? `
+              <tr><td colspan="3" class="font-bold text-center py-4">TIDAK BERKAITAN (N/A) — TIADA KAPASITOR BANK DIPERLUKAN</td></tr>
+              ` : d11.capStatus === 'existing' || d11.capStatus === 'covered' ? `
+              <tr><td>a. Existing Central Capacitor Bank at MSB</td><td class="text-right font-bold">${d11.exCapBankKvar}</td><td>kVAR</td></tr>
+              <tr><td>b. Total System Reactive Demand (N<sub>c</sub> @ PF ${d11.pfTarg.toFixed(2)})</td><td class="text-right font-bold">${d11.totalSystemNcKvar.toFixed(2)}</td><td>kVAR</td></tr>
+              <tr><td class="font-bold">c. Power Factor Correction Verification</td><td colspan="2" class="font-bold">${d11.capStatus === 'existing' ? 'EXISTING CAPACITOR BANK RETAINED ✓' : (d11.passExCapBank ? 'COVERED BY EXISTING MSB CAP BANK ✓' : 'SUPPLEMENTARY CAP BANK REQUIRED ⚠️')}</td></tr>
+              ` : `
               <tr><td>a. Design Power Factor Correction</td><td class="text-right font-bold">${d11.pfInit.toFixed(2)} → ${d11.pfTarg.toFixed(2)}</td><td>Mult: ${d11.mult.toFixed(3)}</td></tr>
               <tr><td>b. Maximum Demand (MD)</td><td class="text-right font-bold">${m.totalMdKw.toFixed(2)}</td><td>kW</td></tr>
               <tr><td>c. Capacitor Rating at 415V (N<sub>c</sub> = MD × Multiplier)</td><td class="text-right font-bold">${d11.ncKvar.toFixed(2)}</td><td>kVAR</td></tr>
@@ -2578,8 +2952,27 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
               <tr><td class="font-bold">f. APFR Step Configuration (Stages)</td><td colspan="2" class="font-bold">${d11.capStepInfo.text}</td></tr>
               <tr><td>g. Step Breakdown Details</td><td colspan="2">${d11.capStepInfo.detail}</td></tr>
               <tr><td>h. Current to Bank, I<sub>b</sub> &amp; Breaker Selection (1.5 × I<sub>b</sub>)</td><td class="text-right font-bold">${d11.capIb.toFixed(2)} A</td><td>MCCB ${d11.chosenCapBreaker} A</td></tr>
+              `}
             </table>
           </div>
+
+          ${d11.scopeType !== 'new' ? `
+          <table class="eng-table">
+            <tr><th colspan="4" class="text-left">3. EXISTING MSB / INCOMING SUPPLY TAPPING ADEQUACY VERIFICATION (${d11.scopeType.toUpperCase()})</th></tr>
+            <tr>
+              <td class="font-bold">Existing MSB Incomer Rating</td><td>${d11.exMsbIncomerAmp} A TPN (${d11.exMsbRatedKw.toFixed(2)} kW)</td>
+              <td class="font-bold">Existing MSB Maximum Demand</td><td>${d11.exMsbCurrentMdKw.toFixed(2)} kW</td>
+            </tr>
+            <tr>
+              <td class="font-bold">New / Additional Extension MD</td><td>${m.totalMdKw.toFixed(2)} kW (${d11.amp.toFixed(2)} A)</td>
+              <td class="font-bold">Combined Total MD &amp; Utilization</td><td class="hl-yellow">${d11.combinedMsbMdKw.toFixed(2)} kW (${d11.msbUtilPct.toFixed(1)}% of Rated Capacity)</td>
+            </tr>
+            <tr>
+              <td class="font-bold">Existing Spare Outgoing Breaker</td><td>${d11.exMsbSpareBreakerAmp} A TPN MCCB</td>
+              <td class="font-bold">Overall Adequacy Verdict</td><td class="font-bold">${d11.tappingOverallOk ? 'ADEQUATE — NO INCOMING UPGRADE REQUIRED ✓' : 'UPGRADE REQUIRED — EXCEEDS 85% / SPARE BREAKER ⚠️'}</td>
+            </tr>
+          </table>
+          ` : ''}
 
           <div class="grid grid-cols-3 gap-6 pt-6 text-xs">
             <div class="border border-slate-800 p-3">
@@ -2919,8 +3312,27 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       recalculateAll();
     }
 
-    // ==================== RENDER TAB 5: SCHEDULE D11, CAP BANK (WITH STEPS) & SOLAR ====================
-    function renderCableAndSolar(roofArea, solarCheck, ibAmp = 60, incomer = 100, totalMdKw = 50) {
+    // ==================== RENDER TAB 5: SCHEDULE D11, CAP BANK (WITH STEPS), SOLAR & EXISTING TAPPING AUDIT ====================
+    function renderCableAndSolar(roofArea, solarCheck, ibAmp = 60, incomer = 100, totalMdKw = 50, totalEssentialKw = 20, chosenGenset = 60) {
+      const scopeType = document.getElementById('projectScopeType')?.value || 'new';
+      const cableStatus = document.getElementById('incomingCableStatus')?.value || 'new';
+      const capStatus = document.getElementById('capBankStatus')?.value || 'new';
+      const gensetStatus = document.getElementById('gensetStatus')?.value || 'new';
+      const boardStatus = document.getElementById('boardStatus')?.value || 'new';
+
+      const scopeLabels = {
+        new: 'Skop: Pemasangan Baharu (New)',
+        replacement: 'Skop: Penggantian / Naik Taraf (Replacement)',
+        tapping: 'Skop: Penambahan & Tapping Sedia Ada'
+      };
+      const scopeBadge = document.getElementById('scopeBadgeTab5');
+      if (scopeBadge) scopeBadge.textContent = scopeLabels[scopeType] || scopeLabels.new;
+
+      // Show Existing Tapping / Replacement Adequacy Panel if scope is tapping/replacement or any existing status is active
+      const showTappingPanel = scopeType !== 'new' || capStatus === 'covered' || capStatus === 'existing' || gensetStatus === 'existing' || boardStatus === 'tapping';
+      const tappingPanel = document.getElementById('existingTappingAuditPanel');
+      if (tappingPanel) tappingPanel.classList.toggle('hidden', !showTappingPanel);
+
       const autoSync = document.getElementById('vdAutoCurrentCheck')?.checked;
       const curInput = document.getElementById('vdCurrent');
       if (autoSync && curInput) {
@@ -2942,14 +3354,21 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const passVd = totalVdPct <= 3.5;
       const passIz = d11.itab >= incomer && incomer >= amp;
 
+      const cableStatusTag = cableStatus === 'existing'
+        ? '<span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 font-bold text-[10px]">KABEL SEDIA ADA (EXISTING VERIFICATION)</span>'
+        : '<span class="px-2 py-0.5 rounded bg-sky-200 text-sky-950 font-bold text-[10px]">KABEL BAHARU (NEW SUPPLY)</span>';
+
       const vdBox = document.getElementById('vdResultBox');
       vdBox.className = (passVd && passIz)
         ? 'p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs space-y-1 text-emerald-950'
         : 'p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs space-y-1 text-rose-950';
       vdBox.innerHTML = `
-        <div class="font-bold text-sm">Susut Voltan Submain (Schedule D11): ${d11.vdV.toFixed(2)} V (${d11.vdPct.toFixed(2)}%) <span class="text-[11px] font-normal">[t₁ = ${d11.t1.toFixed(2)}°C]</span></div>
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span class="font-bold text-sm">Susut Voltan (Schedule D11): ${d11.vdV.toFixed(2)} V (${d11.vdPct.toFixed(2)}%)</span>
+          ${cableStatusTag}
+        </div>
         <div>Jumlah Keseluruhan: <strong>${totalVdPct.toFixed(2)}%</strong> (${d11.vdPct.toFixed(2)}% Submain + ${finalVd.toFixed(1)}% Litar Akhir) — <strong>${passVd ? 'LULUS (≤ 3.5%)' : 'GAGAL (> 3.5% — Besarkan Saiz Kabel)'}</strong></div>
-        <div>Semakan Kabel (Jadual 4E1A): <strong>Ib (${amp.toFixed(1)}A) &lt; In (${incomer}A) &lt; Itab (${d11.itab}A)</strong> — <strong>${passIz ? 'PATUH ✓' : 'TIDAK PATUH (Besarkan Kabel)'}</strong></div>
+        <div>Semakan Kabel (Jadual 4E1A): <strong>Ib (${amp.toFixed(1)}A) &lt; In (${incomer}A) &lt; Itab (${d11.itab}A)</strong> — <strong>${passIz ? (cableStatus === 'existing' ? 'KABEL SEDIA ADA MENCUKUPI ✓' : 'PATUH ✓') : (cableStatus === 'existing' ? 'KABEL SEDIA ADA TIDAK MENCUKUPI — PERLU TUKAR!' : 'TIDAK PATUH (Besarkan Kabel)')}</strong></div>
       `;
 
       const txKva = parseFloat(document.getElementById('psccTxKva').value) || 500;
@@ -2973,14 +3392,87 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const solarArea = roofArea * 0.30;
       const solarKwp = solarArea * 0.20;
 
+      // Existing Tapping & System Adequacy Audit Calculations
+      const exMsbIncomerAmp = parseFloat(document.getElementById('exMsbIncomerAmp')?.value) || 400;
+      const exMsbCurrentMdKw = parseFloat(document.getElementById('exMsbCurrentMdKw')?.value) || 120;
+      const exMsbSpareBreakerAmp = parseFloat(document.getElementById('exMsbSpareBreakerAmp')?.value) || 160;
+      const exCapBankKvar = parseFloat(document.getElementById('exCapBankKvar')?.value) || 75;
+      const exGensetKva = parseFloat(document.getElementById('exGensetKva')?.value) || 150;
+      const exGensetLoadKw = parseFloat(document.getElementById('exGensetLoadKw')?.value) || 55;
+
+      const exMsbRatedKw = (Math.sqrt(3) * 400 * exMsbIncomerAmp * 0.85) / 1000;
+      const combinedMsbMdKw = exMsbCurrentMdKw + totalMdKw;
+      const msbUtilPct = exMsbRatedKw > 0 ? (combinedMsbMdKw / exMsbRatedKw) * 100 : 0;
+      const passMsbCap = msbUtilPct <= 85.0;
+      const passSpareBrk = exMsbSpareBreakerAmp >= amp;
+
+      const totalSystemNcKvar = combinedMsbMdKw * mult;
+      const passExCapBank = exCapBankKvar >= (totalSystemNcKvar * 0.90);
+
+      const combinedEssKw = exGensetLoadKw + totalEssentialKw;
+      const exGensetRatedKw = exGensetKva * 0.80;
+      const gensetUtilPct = exGensetRatedKw > 0 ? (combinedEssKw / exGensetRatedKw) * 100 : 0;
+      const passExGenset = gensetStatus === 'none' || gensetStatus === 'new' || gensetUtilPct <= 85.0;
+
+      const tappingOverallOk = passMsbCap && passSpareBrk && (capStatus !== 'covered' || passExCapBank) && passExGenset;
+      const tappingBadge = document.getElementById('tappingOverallBadge');
+      if (tappingBadge) {
+        tappingBadge.textContent = tappingOverallOk ? 'SISTEM SEDIA ADA MENCUKUPI ✓' : 'PERLU NAIK TARAF / SEMAKAN ⚠️';
+        tappingBadge.className = tappingOverallOk
+          ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-900'
+          : 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-100 text-rose-900';
+      }
+
+      const tappingSummaryBox = document.getElementById('tappingAdequacySummaryBox');
+      if (tappingSummaryBox) {
+        tappingSummaryBox.innerHTML = `
+          <div class="p-2.5 rounded-lg bg-white border ${passMsbCap && passSpareBrk ? 'border-emerald-300' : 'border-rose-300'}">
+            <div class="font-bold text-slate-900">1. Kapasiti MSB &amp; Spare Breaker</div>
+            <div class="mt-0.5 text-slate-700">Jumlah MD: <strong>${combinedMsbMdKw.toFixed(1)} kW</strong> / ${exMsbRatedKw.toFixed(1)} kW (<strong>${msbUtilPct.toFixed(1)}%</strong>)</div>
+            <div class="text-slate-700">Spare MCCB: <strong>${exMsbSpareBreakerAmp}A</strong> vs Ib <strong>${amp.toFixed(1)}A</strong> → <strong class="${passMsbCap && passSpareBrk ? 'text-emerald-700' : 'text-rose-700'}">${passMsbCap && passSpareBrk ? 'MENCUKUPI' : 'MELEBIHI HAD'}</strong></div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-white border ${capStatus !== 'covered' || passExCapBank ? 'border-emerald-300' : 'border-rose-300'}">
+            <div class="font-bold text-slate-900">2. Perlindungan Power Factor (Cap Bank)</div>
+            <div class="mt-0.5 text-slate-700">Keperluan Sistem: <strong>${totalSystemNcKvar.toFixed(1)} kVAR</strong> vs Sedia Ada: <strong>${exCapBankKvar} kVAR</strong></div>
+            <div class="text-slate-700">Status: <strong class="${capStatus !== 'covered' || passExCapBank ? 'text-emerald-700' : 'text-rose-700'}">${capStatus === 'none' ? 'Tidak Berkaitan' : (capStatus === 'new' ? 'Bekal Cap Bank Baharu' : (passExCapBank ? 'Dilindungi Cap Bank MSB ✓' : 'Cap Bank Sedia Ada Kurang'))}</strong></div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-white border ${passExGenset ? 'border-emerald-300' : 'border-rose-300'}">
+            <div class="font-bold text-slate-900">3. Kapasiti Genset Sedia Ada</div>
+            <div class="mt-0.5 text-slate-700">Beban Ess.: <strong>${combinedEssKw.toFixed(1)} kW</strong> / ${exGensetRatedKw.toFixed(1)} kW (<strong>${gensetUtilPct.toFixed(1)}%</strong>)</div>
+            <div class="text-slate-700">Status: <strong class="${passExGenset ? 'text-emerald-700' : 'text-rose-700'}">${gensetStatus === 'none' ? 'Tiada Beban Genset' : (gensetStatus === 'new' ? 'Genset Baharu ' + chosenGenset + ' kVA' : (passExGenset ? 'Genset Sedia Ada Cukup ✓' : 'Genset Sedia Ada Penuh'))}</strong></div>
+          </div>
+        `;
+      }
+
+      let capSummaryHtml = '';
+      if (capStatus === 'new') {
+        capSummaryHtml = `
+          <div><strong>Capacitor Bank Baharu (PF ${pfInit.toFixed(2)} → ${pfTarg.toFixed(2)}):</strong> Nc = ${ncKvar.toFixed(2)} kVAR • Qc (525V Detuned) = ${qc525Kvar.toFixed(2)} kVAR → Cadangan: <strong>${chosenCapBank} kVAR</strong> (MCCB ${chosenCapBreaker}A)</div>
+          <div><strong>Konfigurasi Langkah (APFR Steps):</strong> <span class="text-indigo-900 font-bold">${capStepInfo.text}</span> <span class="text-[11px] text-slate-600">[${capStepInfo.detail}]</span></div>
+        `;
+      } else if (capStatus === 'existing') {
+        capSummaryHtml = `<div><strong>Status Capacitor Bank:</strong> <span class="text-amber-900 font-bold">SEDIA ADA DIKEKALKAN (EXISTING ${exCapBankKvar} kVAR RETAINED)</span> — Tiada pembekalan Cap Bank baharu diperlukan.</div>`;
+      } else if (capStatus === 'covered') {
+        capSummaryHtml = `<div><strong>Status Capacitor Bank:</strong> <span class="text-emerald-900 font-bold">DILINDUNGI CAP BANK INDUK SEDIA ADA DI MSB (${exCapBankKvar} kVAR)</span> — Beban tambahan tidak memerlukan Cap Bank berasingan.</div>`;
+      } else {
+        capSummaryHtml = `<div><strong>Status Capacitor Bank:</strong> <span class="text-slate-700 font-bold">TIDAK BERKAITAN (N/A)</span> — Papan agihan ini tidak menggunakan bank kapasitor.</div>`;
+      }
+
       document.getElementById('psccSolarResultBox').innerHTML = `
         <div><strong>Anggaran PSCC di MSB:</strong> ${psccKa.toFixed(2)} kA (Guna MCCB Breaking Capacity ≥ ${psccKa > 25 ? '36kA / 50kA' : '25kA / 36kA'})</div>
-        <div><strong>Capacitor Bank (PF ${pfInit.toFixed(2)} → ${pfTarg.toFixed(2)}):</strong> Nc = ${ncKvar.toFixed(2)} kVAR • Qc (525V Detuned) = ${qc525Kvar.toFixed(2)} kVAR → Cadangan: <strong>${chosenCapBank} kVAR</strong> (MCCB ${chosenCapBreaker}A)</div>
-        <div><strong>Konfigurasi Langkah (APFR Steps):</strong> <span class="text-indigo-900 font-bold">${capStepInfo.text}</span> <span class="text-[11px] text-slate-600">[${capStepInfo.detail}]</span></div>
+        ${capSummaryHtml}
         <div><strong>Kapasiti Solar PV (30% Bumbung = ${solarArea.toFixed(0)} m²):</strong> ± ${solarKwp.toFixed(1)} kWp ${solarCheck ? '<span class="text-amber-700 font-bold">(WAJIB ≥ 30% BUMBUNG)</span>' : '(Pilihan Penjimatan Tenaga)'}</div>
       `;
 
-      return { ...d11, amp, len, finalVd, totalVdPct, passVd, passIz, pfInit, pfTarg, mult, ncKvar, qc525Kvar, chosenCapBank, capStepInfo, capIb, chosenCapBreaker, psccKa, solarKwp };
+      return {
+        ...d11, amp, len, finalVd, totalVdPct, passVd, passIz,
+        pfInit, pfTarg, mult, ncKvar, qc525Kvar, chosenCapBank, capStepInfo, capIb, chosenCapBreaker,
+        psccKa, solarKwp,
+        scopeType, cableStatus, capStatus, gensetStatus, boardStatus,
+        exMsbIncomerAmp, exMsbCurrentMdKw, exMsbSpareBreakerAmp, exCapBankKvar, exGensetKva, exGensetLoadKw,
+        exMsbRatedKw, combinedMsbMdKw, msbUtilPct, passMsbCap, passSpareBrk, totalSystemNcKvar, passExCapBank,
+        combinedEssKw, exGensetRatedKw, gensetUtilPct, passExGenset, tappingOverallOk
+      };
     }
 
     // ==================== RENDER TAB 6: ELV & ICT ====================
@@ -3370,8 +3862,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           if (importedMech.length > 0) appState.mechLoads = importedMech;
           if (importedDb.length > 0) appState.dbList = importedDb;
           document.getElementById('headerContractSelect').value = document.getElementById('contractRoute').value;
-        } else if (wb.Sheets['Jadual_SOA_KKM'] || wb.Sheets['Jadual_SOA']) {
-          const sheetRef = wb.Sheets['Jadual_SOA_KKM'] || wb.Sheets['Jadual_SOA'];
+        } else if (wb.Sheets['Jadual_SOA']) {
+          const sheetRef = wb.Sheets['Jadual_SOA'];
           const rows = XLSX.utils.sheet_to_json(sheetRef);
           if (rows.length > 0) {
             appState.rooms = rows.map(r => {
@@ -3638,7 +4130,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           const el = document.getElementById(k);
           if (!el) return;
           if (el.type === 'checkbox') el.checked = Boolean(form[k]);
-          else el.value = form[k];
+          else el.value = scrubLegacyAgencyText(form[k]);
         });
         document.getElementById('headerContractSelect').value = document.getElementById('contractRoute').value;
       }
