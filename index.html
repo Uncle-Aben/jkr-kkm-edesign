@@ -973,6 +973,19 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           </div>
         </div>
 
+        <!-- SCROLL-EDGE MODULE NAVIGATION BAR -->
+        <div id="scrollNavFooter" class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs text-slate-600 shadow-sm no-print">
+          <button id="btnPrevModule" onclick="stepTab(-1)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 font-semibold text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition">
+            <span>↑ Modul Sebelumnya</span>
+          </button>
+          <div id="scrollHintCenter" class="text-center text-[11px] font-medium text-slate-500">
+            💡 <strong class="text-slate-700">Auto-Scroll Aktif:</strong> Teruskan <em>scroll</em> ke bawah di penghujung halaman untuk terus ke modul seterusnya
+          </div>
+          <button id="btnNextModule" onclick="stepTab(1)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 font-semibold text-white disabled:opacity-40 disabled:pointer-events-none transition">
+            <span>Modul Seterusnya ↓</span>
+          </button>
+        </div>
+
       </main>
     </div>
 
@@ -1542,15 +1555,106 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       }
     }
 
-    // ==================== TAB & MODE NAVIGATION ====================
-    function switchTab(tabNum) {
+    // ==================== TAB & MODE NAVIGATION + SCROLL-EDGE AUTO SWITCH ====================
+    let currentActiveTab = 1;
+    let scrollEdgeCooldown = false;
+    let bottomEdgeHits = 0;
+    let topEdgeHits = 0;
+
+    const TAB_NAMES = {
+      1: '1. Profil Projek & Anggaran PDA',
+      2: '2. Jadual SOA, Lux & Exhaust Fan',
+      3: '3. Beban Mekanikal & Khas',
+      4: '4. DB, Phase Balance & SLD',
+      5: '5. Schedule D11, PSCC & Cap Bank',
+      6: '6. Sistem ELV, ICT & Data',
+      7: '7. Senarai Semak Pematuhan',
+      8: '8. Log Projek & Simpanan Awan'
+    };
+
+    function switchTab(tabNum, scrollPos = 'top') {
+      const target = Math.min(8, Math.max(1, Number(tabNum) || 1));
+      currentActiveTab = target;
+      bottomEdgeHits = 0;
+      topEdgeHits = 0;
+
       for (let i = 1; i <= 8; i++) {
         const panel = document.getElementById('tabPanel' + i);
         const btn = document.getElementById('tabBtn' + i);
-        if (panel) panel.classList.toggle('hidden', i !== tabNum);
-        if (btn) btn.classList.toggle('active', i === tabNum);
+        if (panel) panel.classList.toggle('hidden', i !== target);
+        if (btn) btn.classList.toggle('active', i === target);
+      }
+
+      const prevBtn = document.getElementById('btnPrevModule');
+      const nextBtn = document.getElementById('btnNextModule');
+      const hintEl = document.getElementById('scrollHintCenter');
+
+      if (prevBtn) {
+        prevBtn.disabled = target <= 1;
+        prevBtn.innerHTML = target > 1 ? `<span>↑ ${TAB_NAMES[target - 1]}</span>` : '<span>↑ Modul Pertama</span>';
+      }
+      if (nextBtn) {
+        nextBtn.disabled = target >= 8;
+        nextBtn.innerHTML = target < 8 ? `<span>${TAB_NAMES[target + 1]} ↓</span>` : '<span>Modul Terakhir ✓</span>';
+      }
+      if (hintEl) {
+        hintEl.innerHTML = target < 8
+          ? `💡 <strong>Modul ${target}/8:</strong> Teruskan <em>scroll</em> ke bawah di hujung halaman untuk lompat ke <strong>${TAB_NAMES[target + 1]}</strong>`
+          : `✅ <strong>Modul 8/8 (Arkib & Awan):</strong> Teruskan <em>scroll</em> ke atas untuk kembali ke modul sebelumnya`;
+      }
+
+      if (scrollPos === 'top') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (scrollPos === 'bottom') {
+        setTimeout(() => {
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+        }, 40);
       }
     }
+
+    function stepTab(delta) {
+      const next = currentActiveTab + delta;
+      if (next >= 1 && next <= 8) {
+        switchTab(next, delta > 0 ? 'top' : 'bottom');
+      }
+    }
+
+    // Pengesan roda tetikus (wheel) di penghujung atas/bawah halaman untuk auto-tukar tab
+    window.addEventListener('wheel', (e) => {
+      if (scrollEdgeCooldown) return;
+      // Abaikan jika pengguna sedang scroll di dalam jadual mendatar/menegak dalaman
+      const scrollableParent = e.target.closest('.overflow-x-auto, .overflow-y-auto, select, textarea');
+      if (scrollableParent && scrollableParent.scrollHeight > scrollableParent.clientHeight + 4) {
+        return;
+      }
+
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const winH = window.innerHeight;
+      const docH = document.documentElement.scrollHeight;
+      const atBottom = (scrollTop + winH) >= (docH - 6);
+      const atTop = scrollTop <= 4;
+
+      if (e.deltaY > 25 && atBottom && currentActiveTab < 8) {
+        bottomEdgeHits++;
+        topEdgeHits = 0;
+        if (bottomEdgeHits >= 2) {
+          scrollEdgeCooldown = true;
+          switchTab(currentActiveTab + 1, 'top');
+          setTimeout(() => { scrollEdgeCooldown = false; }, 650);
+        }
+      } else if (e.deltaY < -25 && atTop && currentActiveTab > 1) {
+        topEdgeHits++;
+        bottomEdgeHits = 0;
+        if (topEdgeHits >= 2) {
+          scrollEdgeCooldown = true;
+          switchTab(currentActiveTab - 1, 'bottom');
+          setTimeout(() => { scrollEdgeCooldown = false; }, 650);
+        }
+      } else {
+        if (!atBottom) bottomEdgeHits = 0;
+        if (!atTop) topEdgeHits = 0;
+      }
+    }, { passive: true });
 
     function setOperationMode(mode) {
       appState.operationMode = mode;
