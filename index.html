@@ -41,6 +41,24 @@
     html.projector-mode input,
     html.projector-mode select { border-color: #64748b !important; font-weight: 600; }
 
+    /* Interactive Citation Badges & Popover (Standards Traceability Layer) */
+    .cite-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 6px; border-radius: 9999px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.01em;
+      background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+      cursor: pointer; transition: all 0.15s ease; vertical-align: middle;
+    }
+    .cite-pill:hover { background-color: #dbeafe; border-color: #60a5fa; color: #1e3a8a; }
+    .cite-pill.override-pill { background-color: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    #citationPopover {
+      position: fixed; z-index: 9999; max-width: 390px;
+      background: #0f172a; color: #f8fafc; border: 1px solid #334155;
+      border-radius: 10px; padding: 12px 14px;
+      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.35);
+      font-size: 11.5px; line-height: 1.45;
+    }
+
     /* Official Engineering Form Print Styles */
     #officialReportPrintArea { display: none; }
     @page { size: A4 landscape; margin: 8mm; }
@@ -393,7 +411,7 @@
           <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
             <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
-                <h2 class="text-base font-bold text-slate-900">1.2 Anggaran Awalan PDA (Rules of Thumb)</h2>
+                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">1.2 Anggaran Awalan PDA (Rules of Thumb)</h2><button type="button" onclick="showCitationPopover(event, 'pda_gfa')" class="cite-pill no-print">📖 Ref: JKR Rules of Thumb §A.1–A.3</button></div>
                 <p class="text-xs text-slate-500">Pengiraan beban kasar berasaskan Gross Floor Area (GFA) &amp; bekalan masuk utiliti (TNB / SEB).</p>
               </div>
               <span class="px-2 py-1 rounded bg-amber-100 text-amber-900 text-[11px] font-bold">Peringkat PDA</span>
@@ -454,7 +472,7 @@
         <div id="tabPanel2" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan (Room Index &amp; CoU), Exhaust Fan &amp; Soket Bekalan</h2>
+              <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan (Room Index &amp; CoU), Exhaust Fan &amp; Soket Bekalan</h2><button type="button" onclick="showCitationPopover(event, 'lumen_method')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 Bab 3 &amp; MS 1525</button><button type="button" onclick="showCitationPopover(event, 'lpd_limit')" class="cite-pill no-print">📖 Ref: Had LPD ≤ 12 / 10 W/m²</button></div>
               <p id="soaSubtitleHint" class="text-xs text-slate-500">Pilih <strong>Kategori Piawai</strong> dan masukkan dimensi <strong>(L × W × H)</strong> — sistem menentukan bekalan pencahayaan ruang dan mengisi kotak <strong>SSO Normal</strong>, <strong>SSO Genset</strong> &amp; <strong>SSO UPS</strong> secara automatik (boleh sunting terus).</p>
             </div>
             <button onclick="addRoomRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold no-print">+ Tambah Ruang SOA</button>
@@ -506,7 +524,7 @@
         <div id="tabPanel3" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="text-base font-bold text-slate-900">3. Jadual Beban Mekanikal (HVAC / Lif / Pam / Ekzos Pusat) &amp; Peralatan Perubatan / Khas</h2>
+              <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">3. Jadual Beban Mekanikal (HVAC / Lif / Pam / Ekzos Pusat) &amp; Peralatan Perubatan / Khas</h2><button type="button" onclick="showCitationPopover(event, 'diversity_factor')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 App.2 (DF)</button><button type="button" onclick="showCitationPopover(event, 'motor_starter')" class="cite-pill no-print">📖 Ref: JKR L-S1 (Starter)</button></div>
               <p class="text-xs text-slate-500">Penentuan faktor kepelbagaian (Diversity Factor), kategori bekalan (Normal / Genset / UPS), serta jenis <em>starter</em> motor (DOL / SD / AT / SS / VSD).</p>
             </div>
             <button onclick="addMechRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold no-print">+ Tambah Beban Mekanikal / Khas</button>
@@ -544,7 +562,7 @@
           <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
-                <h2 class="text-base font-bold text-slate-900">4.1 Agihan Papan Agihan (DB) &amp; Imbangan Fasa (Phase Balancing ≤ 5%)</h2>
+                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">4.1 Agihan Papan Agihan (DB) &amp; Imbangan Fasa (Phase Balancing ≤ 5%)</h2><button type="button" onclick="showCitationPopover(event, 'incomer_busbar')" class="cite-pill no-print">📖 Ref: JKR Rules §B.6 &amp; L-S1 §2.4</button></div>
                 <p class="text-xs text-slate-500">Menghimpunkan beban MD (kW) daripada Tab 2 &amp; Tab 3 ke setiap Papan Agihan (DB) dan menyemak imbangan fasa L1, L2, L3 pada MSB / EMSB.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -685,7 +703,7 @@
             <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                 <div>
-                  <h2 class="text-base font-bold text-slate-900">5.1 Pengiraan Susut Voltan &amp; Saiz Kabel (Schedule D11 — IEEE 4E1A/4E1B)</h2>
+                  <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">5.1 Pengiraan Susut Voltan &amp; Saiz Kabel (Schedule D11)</h2><button type="button" onclick="showCitationPopover(event, 'voltage_drop_d11')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 Bab 7 &amp; L-S3</button></div>
                   <p class="text-[11px] text-slate-500">Mengambil kira suhu operasi pengalir sebenar (t₁) &amp; komponen (r·cosθ + x·sinθ).</p>
                 </div>
                 <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded border border-blue-200 cursor-pointer no-print">
@@ -734,7 +752,7 @@
             </div>
 
             <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
-              <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">5.2 PSCC, Capacitor Bank (525V Detuned &amp; Steps) &amp; Solar PV</h2>
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2"><h2 class="text-base font-bold text-slate-900">5.2 PSCC, Capacitor Bank (525V Detuned) &amp; Solar PV</h2><button type="button" onclick="showCitationPopover(event, 'cap_bank')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 Bab 8 &amp; L-S2</button></div>
               <div class="grid grid-cols-2 gap-3 text-xs">
                 <div>
                   <label class="block font-semibold text-slate-700 mb-1">Kadar Pengubah TNB / Utiliti (kVA)</label>
@@ -773,7 +791,7 @@
           <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
               <div>
-                <h2 class="text-base font-bold text-slate-900">5.3 Jadual Rantaian Kabel Submain &amp; Susut Voltan Terkumpul (Main → Submain DB → End Point)</h2>
+                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">5.3 Jadual Rantaian Kabel Submain &amp; Susut Voltan Terkumpul</h2><button type="button" onclick="showCitationPopover(event, 'submain_ls1')" class="cite-pill no-print">📖 Ref: JKR L-S1 &amp; D&amp;B NS §5.1.2.5</button></div>
                 <p class="text-xs text-slate-500">Padanan automatik pemutus dan saiz kabel fasa + CPC mengikut <strong>JKR Standard Specification L-S</strong> &amp; <strong>Garis Panduan Pendawaian ST</strong>.</p>
               </div>
               <span class="px-2.5 py-1 rounded bg-slate-900 text-amber-300 text-[11px] font-bold">Ref: JKR L-S &amp; ST Guidelines</span>
@@ -1001,6 +1019,19 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
   <!-- ==================== OFFICIAL 5-PAGE ENGINEERING REPORT (PRINT / PDF ONLY) ==================== -->
   <div id="officialReportPrintArea"></div>
 
+  <!-- INTERACTIVE STANDARDS CITATION POPOVER -->
+  <div id="citationPopover" class="hidden no-print">
+    <div class="flex items-start justify-between gap-2 border-b border-slate-700 pb-1.5 mb-2">
+      <div>
+        <div id="citePopDoc" class="text-[10px] font-bold uppercase tracking-wider text-amber-400">RUJUKAN PIAWAIAN</div>
+        <div id="citePopClause" class="text-xs font-extrabold text-white">Klausa</div>
+      </div>
+      <button onclick="hideCitationPopover()" class="text-slate-400 hover:text-white text-xs font-bold px-1">✕</button>
+    </div>
+    <div id="citePopQuote" class="text-slate-200 italic mb-2"></div>
+    <div id="citePopFormula" class="bg-slate-800/90 border border-slate-700 rounded px-2 py-1 text-[10.5px] font-mono text-emerald-300"></div>
+  </div>
+
   <script>
     // ==================== SAFE MEMORY & AUTO-DRAFT STORAGE ====================
     const memStore = {};
@@ -1061,6 +1092,133 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    }
+
+    // ==================== IMMUTABLE STANDARDS REGISTRY (SINGLE SOURCE OF TRUTH — NOTEBOOKLM GROUNDED) ====================
+    const STANDARDS_REGISTRY = {
+      pda_gfa: {
+        badge: 'Ref: JKR Rules of Thumb §A.1–A.3',
+        doc: 'JKR Electrical Rules of Thumb & Design Policy',
+        clause: 'Seksyen A.1, A.2 & A.3 (Anggaran Beban Awalan PDA)',
+        quote: '“Secara asasnya pengiraan anggaran beban (MD) = GFA × W/m²: Ruang berhawa dingin 120 W/m², ruang tanpa A/C 80 W/m². MD ≤ 277 kVA (400A): Feeder Pillar Tapping; ≤ 1,000 kVA: LV Single Chamber; 1,000–5,000 kVA: 11 kV MV. Saiz Genset: Hospital 50% MD, Bangunan Am 30% MD.”',
+        formula: 'MD (kW) = [(Luas A/C × 120) + (Tanpa A/C × 80) + (Staf × 150)] / 1000'
+      },
+      lumen_method: {
+        badge: 'Ref: JKR PT Ed.4 Bab 3 & MS 1525',
+        doc: 'JKR Panduan Teknik Edisi 4 (20300-025-09) & MS 1525',
+        clause: 'Bab 3 (C3/8–C3/14) & MS 1525:2019 Jadual 13',
+        quote: '“Kaedah Lumen mengira bilangan luminair berdasarkan Indeks Bilik k = (L × W) / [Hm × (L + W)] dengan satah kerja piawai 0.80m (meja/katil) atau 0.0m (lantai/koridor) serta Jadual CoU (Appendix 3).”',
+        formula: 'N = (Lux × Luas) / (LDL × CoU × MF)'
+      },
+      lpd_limit: {
+        badge: 'Ref: JKR PT Ed.4 App.3 & D&B NS §4.1',
+        doc: 'JKR Panduan Teknik Ed.4 / Senarai Semak LV 2026 / D&B Need Statement 2025',
+        clause: 'Appendix 3 (EE Checklist) & Seksyen 4.1 Lighting System',
+        quote: '“Penggunaan lampu cekap tenaga LED dan keseluruhan Lighting Power Density (LPD) tidak melebihi 12 W/m² bagi projek Konvensional (Pindaan 2026), atau < 10 W/m² bagi projek Design & Build (D&B 2025).”',
+        formula: 'LPD = Jumlah Watt Cahaya (W) / Jumlah Luas Ruang (m²) ≤ 12 W/m² (Konv) | ≤ 10 W/m² (D&B)'
+      },
+      diversity_factor: {
+        badge: 'Ref: JKR PT Ed.4 Bab 5 App.2',
+        doc: 'JKR Panduan Teknik Edisi 4 (20300-025-09)',
+        clause: 'Bab 5.0 (C5/2 & Appendix 2: Diversity Factor)',
+        quote: '“As a norm, DF for lamps/fans is 0.8–0.9 and for 13A socket outlets is 0.4 (Health/Office) to 0.6 (Lab/Computer), whereas critical UPS sockets are calculated at DF 1.0.”',
+        formula: 'MD (kW) = TCL (kW) × Diversity Factor (DF)'
+      },
+      motor_starter: {
+        badge: 'Ref: JKR PT Ed.4 Bab 6 & L-S1',
+        doc: 'JKR Panduan Teknik Edisi 4 & Spec. L-S1',
+        clause: 'Bab 6.0 & JKR L-S1 (Kawalan Penghidup Motor)',
+        quote: '“Penghidup motor dikelaskan mengikut kadaran kuasa: DOL (≤ 3.7 kW), Star-Delta (3.7–7.5 kW), Autotransformer (7.5–22 kW), Soft Starter (22–50 kW) dan VSD (> 50 kW).”',
+        formula: 'DOL ≤ 3.7kW | SD ≤ 7.5kW | AT ≤ 22kW | SS ≤ 50kW | VSD > 50kW'
+      },
+      incomer_busbar: {
+        badge: 'Ref: JKR Rules §B.6 & L-S1 §2.4',
+        doc: 'JKR Rules of Thumb & JKR Spec. L-S1 (CKE.LS.01.01)',
+        clause: 'Seksyen B.6 (Incomer Sizing) & L-S1 §2.4 (Busbars) / §4.2 (MCCB)',
+        quote: '“Menentukan saiz incomer MSB & SSB: MD + 30% spare capacity. Busbar ratings shall not be less than incoming switchgear (tinned copper). MCCB Icu ≥ 50kA di MSB dan ≥ 25kA di SSB.”',
+        formula: 'In ≥ 1.30 × Ib  |  Syarat Perlindungan: Ib < In < Itab'
+      },
+      voltage_drop_d11: {
+        badge: 'Ref: JKR PT Ed.4 Bab 7 & L-S3',
+        doc: 'JKR Panduan Teknik Edisi 4 & JKR Spec. L-S3 (Underground Cable)',
+        clause: 'Bab 7.0 (C7/1–C7/11, Fig 7.1–7.2) & Jadual IEEE 4E1A/4E1B',
+        quote: '“Had susut voltan keseluruhan dari MSB ke beban akhir tidak melebihi 4.0% (2.0% MSB→SSB + 1.5% SSB→DB + 0.5% Litar Akhir) atau ≤ 3.5% amalan rekabentuk. Kabel bawah tanah ≥ 25mm² hendaklah jenis XLPE/SWA/PVC berteras kuprum.”',
+        formula: 'VD = [(400+t1)/(400+tp)] × (r·cosθ + x·sinθ) × Ib × L × 10⁻³  (≤ 3.5% / 4.0%)'
+      },
+      cap_bank: {
+        badge: 'Ref: JKR PT Ed.4 Bab 8 & L-S2',
+        doc: 'JKR Panduan Teknik Edisi 4 & JKR Spec. L-S2 (APFC Equipment)',
+        clause: 'Bab 8.0 (C8/5–C8/12) & JKR L-S2 §6.1–§7.1 (525V + 7% Reactor)',
+        quote: '“Q = P(tan φ1 − tan φ2); Qc(525V, 7% reactor) = Nc × (525/415)² × 0.93. Kadaran pemutus MCCB ≥ 1.5 × Ib kapasitor. PFCB diwajibkan apabila kadaran incomer MSB > 200A (Rules of Thumb §B.9).”',
+        formula: 'Qc(525V) = MD × (tanφ1 − tanφ2) × (525/415)² × 0.93  |  MCCB ≥ 1.5 × Ib'
+      },
+      submain_ls1: {
+        badge: 'Ref: JKR Spec. L-S1 & D&B NS §5.1.2.5',
+        doc: 'JKR Spec. L-S1 & Design & Build Need Statement 2025',
+        clause: 'JKR L-S1 & D&B NS 2025 Jadual 2 & 3 (Saiz Kabel & CPC)',
+        quote: '“Lampu & Kipas (6A MCB): 1.5mm² Live + 1.5mm² CPC; 13A SSO Jejari (20A MCB): 2.5mm² Live + 2.5mm² CPC c/w RCCB 30mA (100mA lampu); Isolator / 15A SSO: 4.0mm² Live + 4.0mm² CPC. Jarak maksimum DB ke beban akhir ≤ 80m.”',
+        formula: 'Lampu: 1.5mm² + 1.5mm² CPC | SSO: 2.5mm² + 2.5mm² CPC | Submain ≥ 70mm²: XLPE'
+      },
+      coastal_corrosive: {
+        badge: 'Ref: JKR Spec. L-S1 §17.0',
+        doc: 'JKR Specification for Low Voltage Internal Electrical Installation (L-S1)',
+        clause: 'Seksyen 17.0 (Requirement for Anti-Corrosive Type Installations)',
+        quote: '“17.0.1 Installation at coastal areas (defined as within 3km from the coast), material used shall be of rust proof / anti-corrosive type. 17.0.2 Areas within 3km to 5km from the coast, special treatment for salt-spray environment is applicable for external installation only.”',
+        formula: 'Zon < 3 km: Anti-Karat Penuh (SS316/FRP) | 3–5 km: Anti-Karat Luaran | > 5 km: Piawai'
+      },
+      genset_ls5: {
+        badge: 'Ref: JKR Spec. L-S5 & PT Ed.4',
+        doc: 'JKR Spec. L-S5 (Three Phase Generator Set) & Panduan Teknik Ed.4',
+        clause: 'JKR L-S5 §15.0 (ATS) & §18.0 (Earthing) + PT Ed.4',
+        quote: '“Saiz Set Janakuasa Tunggu Sedia dikira berdasarkan jumlah beban Essential ditambah kapasiti simpanan (+30% spare) pada faktor kuasa 0.80, dilengkapi ATS 4-Kutub dan sistem pembumian MEB berasingan.”',
+        formula: 'Genset (kVA) ≥ (MD_essential × 1.30) / 0.80'
+      },
+      earthing_lps: {
+        badge: 'Ref: JKR Spec. L-S1 §14 & L-S9',
+        doc: 'JKR Spec. L-S1 (Earthing) & L-S9 (Lightning Protection System)',
+        clause: 'L-S1 §14.18–21 & L-S9 (MS IEC 62305 / BS 6651)',
+        quote: '“Elektrod bumi teras keluli bersalut kuprum ≥ 14mm/16mm × 1500mm dengan kebuk pemeriksaan konkrit tugas berat (≥ 4500kg). Rintangan pembumian ≤ 1.0 Ohm bagi lokasi kritikal/ICT/HV dan ≤ 10 Ohm bagi sistem perlindungan kilat (LPS).”',
+        formula: 'R_earth Kritikal/ICT ≤ 1.0 Ω  |  R_earth LPS ≤ 10.0 Ω'
+      }
+    };
+
+    function showCitationPopover(event, key) {
+      event.stopPropagation();
+      const item = STANDARDS_REGISTRY[key];
+      if (!item) return;
+      const pop = document.getElementById('citationPopover');
+      document.getElementById('citePopDoc').textContent = item.doc;
+      document.getElementById('citePopClause').textContent = item.clause;
+      document.getElementById('citePopQuote').textContent = item.quote;
+      document.getElementById('citePopFormula').textContent = 'Formula / Had: ' + item.formula;
+      pop.classList.remove('hidden');
+
+      const rect = event.currentTarget.getBoundingClientRect();
+      const popW = 390;
+      let left = rect.left;
+      if (left + popW > window.innerWidth - 16) left = Math.max(12, window.innerWidth - popW - 16);
+      let top = rect.bottom + 8;
+      if (top + 190 > window.innerHeight) top = Math.max(12, rect.top - 185);
+      pop.style.left = left + 'px';
+      pop.style.top = top + 'px';
+    }
+
+    function hideCitationPopover() {
+      const pop = document.getElementById('citationPopover');
+      if (pop) pop.classList.add('hidden');
+    }
+
+    window.addEventListener('click', (e) => {
+      const pop = document.getElementById('citationPopover');
+      if (pop && !pop.contains(e.target) && !e.target.closest('.cite-pill')) {
+        hideCitationPopover();
+      }
+    });
+
+    function renderCitePill(key, customLabel = null) {
+      const item = STANDARDS_REGISTRY[key];
+      if (!item) return '';
+      return `<button type="button" onclick="showCitationPopover(event, '${key}')" class="cite-pill no-print" title="Klik untuk lihat petikan klausa rasmi (${item.doc})">📖 ${customLabel || item.badge}</button>`;
     }
 
     // ==================== IEEE TABLE 4E1A / 4E1B CABLE DATA (SCHEDULE D11) ====================
@@ -1162,7 +1320,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         30:  { steps: 3, text: '5 + 10 + 15 kVAR (3 Steps APFR)', detail: 'Step 1: 5 kVAR | Step 2: 10 kVAR | Step 3: 15 kVAR' },
         50:  { steps: 3, text: '10 + 15 + 25 kVAR (3 Steps APFR)', detail: 'Step 1: 10 kVAR | Step 2: 15 kVAR | Step 3: 25 kVAR' },
         60:  { steps: 3, text: '10 + 25 + 25 kVAR (3 Steps APFR)', detail: 'Step 1: 10 kVAR | Step 2–3: 25 kVAR' },
-        75:  { steps: 3, text: '15 + 30 + 30 kVAR (3 Steps APFR)', detail: 'Step 1: 15 kVAR | Step 2–3: 30 kVAR' },
+        75:  { steps: 3, text: '15 + 30 + 30 kVAR (3 Steps Piawai JKR)', detail: 'Step 1: 15 kVAR | Step 2–3: 30 kVAR (JKR PT Ed.4 Bab 8)' },
         100: { steps: 4, text: '10 + 15 + 25 + 50 kVAR (4 Steps APFR)', detail: 'Step 1: 10 | Step 2: 15 | Step 3: 25 | Step 4: 50 kVAR' },
         125: { steps: 5, text: '25 kVAR × 5 Steps (APFR)', detail: '5 Langkah × 25 kVAR setiap satu' },
         150: { steps: 6, text: '25 kVAR × 6 Steps (APFR)', detail: '6 Langkah × 25 kVAR setiap satu' },
@@ -1330,14 +1488,14 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           { code: 'PANEL-MECH', desc: 'Agihan Penyaman Udara, HEPA Exhaust & Pam', l1: 7.1, l2: 7.1, l3: 7.0 }
         ],
         auditItems: [
-          { id: 'a1', title: 'Pematuhan Had LPD Pencahayaan (Konvensional ≤ 12 W/m² | D&B ≤ 10 W/m²)', ref: 'MS 1525 & Garis Panduan Kecekapan Tenaga', checked: true },
-          { id: 'a2', title: 'Electrical Isolation Switch (EIS) di Tangga Bomba Setiap Tingkat (Bangunan ≥ 1,000 m²)', ref: 'Keperluan Keselamatan Kebakaran (UBBL)', checked: true },
-          { id: 'a3', title: 'Susut Voltan Maksimum Keseluruhan Litar ≤ 3.5% / 4.0% & Syarat Kabel Ib < In < Itab', ref: 'Schedule D11 & MS IEC 60364-5-52', checked: true },
-          { id: 'a4', title: 'Ketidakseimbangan Fasa (Phase Imbalance) di MSB / EMSB ≤ 5.0%', ref: 'Amalan Kejuruteraan Elektrik LV', checked: true },
-          { id: 'a5', title: 'Saiz Set Janakuasa (Genset) Mencukupi Beban Essential + 30% Spare Capacity', ref: 'Piawaian Sistem Tunggu Sedia', checked: true },
-          { id: 'a6', title: 'Sistem IPS (Isolated Power Supply) & Equipotential Bonding di Bilik Prosedur / Kumpulan 2', ref: 'MS IEC 60364-7-710', checked: true },
-          { id: 'a7', title: 'Surge Protection Device (SPD Type 1+2) pada MSB, EMSB & Panel ELV/ICT', ref: 'MS IEC 62305', checked: true },
-          { id: 'a8', title: 'Ujian Rintangan Pembumian (Earthing ≤ 1.0 Ohm bagi Lokasi Kritikal / ICT)', ref: 'MS IEC 60364-5-54', checked: false }
+          { id: 'a1', title: 'Pematuhan Had LPD Pencahayaan (Konvensional ≤ 12 W/m² | D&B ≤ 10 W/m²) & Kecekapan LED ≥ 90 lm/W', ref: 'JKR Panduan Teknik Ed.4 App.3, D&B NS 2025 §4.1 & MS 1525:2019', checked: true },
+          { id: 'a2', title: 'Electrical Isolation Switch (EIS) di Tangga Bomba Setiap Tingkat & Jarak DB ke Beban Akhir ≤ 80m', ref: 'JKR Rules of Thumb §B.5 & Keperluan Keselamatan Kebakaran (UBBL)', checked: true },
+          { id: 'a3', title: 'Susut Voltan Keseluruhan ≤ 4.0% (2.0% MSB→SSB + 1.5% SSB→DB + 0.5% Akhir) & Ib < In < Itab', ref: 'JKR Panduan Teknik Ed.4 Bab 7 (Fig 7.1–7.2), JKR L-S3 & MS IEC 60364-5-52', checked: true },
+          { id: 'a4', title: 'Ketidakseimbangan Fasa ≤ 5.0%, Busbar Tinned Copper & MCCB Icu ≥ 50kA (MSB) / 25kA (SSB)', ref: 'JKR Spec. L-S1 §2.4 & §4.2.5 (CKE.LS.01.01)', checked: true },
+          { id: 'a5', title: 'Saiz Standby Genset ≥ (MD Essential + 30% Spare) / 0.80 & ATS 4-Kutub + MEB Berasingan', ref: 'JKR Spec. L-S5 §15.0 & §18.0 (Generator Set)', checked: true },
+          { id: 'a6', title: 'Capacitor Bank 525V Detuned (7% Reactor) & MCCB ≥ 1.5 × Ib (Wajib jika Incomer MSB > 200A)', ref: 'JKR Panduan Teknik Ed.4 Bab 8 (C8/9), JKR Spec. L-S2 §7.1 & Rules §B.9', checked: true },
+          { id: 'a7', title: 'Perlindungan RCD (100mA Lampu / 30mA Soket) & SPD Type 1+2 pada MSB, EMSB & Rak ICT', ref: 'JKR Spec. L-S1 §4.4, Rules of Thumb §B.3 & MS IEC 62305', checked: true },
+          { id: 'a8', title: 'Sistem Pembumian (Elektrod Copper-Jacketed ≥ 14/16mm × 1.5m, R ≤ 1.0 Ω Kritikal/ICT, ≤ 10 Ω LPS)', ref: 'JKR Spec. L-S1 §14.18–21, L-S9 & D&B NS 2025 §5.1.2.8', checked: false }
         ]
       };
     }
@@ -1788,9 +1946,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         alerts.push(`<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-medium">⚠️ <strong>Luas Lantai (${maxFloorArea} m² ≥ 1,000 m²):</strong> Wajib pasang <em>Electrical Isolation Switch (EIS)</em> di tangga bomba setiap tingkat.</div>`);
       }
       if (coastalZone === 'gt5') {
-        alerts.push(`<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium">✅ <strong>Lokasi &gt; 5 km dari pantai:</strong> Spesifikasi pemasangan piawai persekitaran biasa.</div>`);
+        alerts.push(`<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium flex flex-wrap items-center justify-between gap-2"><span>✅ <strong>Lokasi &gt; 5 km dari pantai:</strong> Spesifikasi pemasangan piawai persekitaran biasa.</span>${renderCitePill('coastal_corrosive', 'Ref: JKR L-S1 §17.0')}</div>`);
+      } else if (coastalZone === '1to5') {
+        alerts.push(`<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-medium flex flex-wrap items-center justify-between gap-2"><span>⚠️ <strong>Zon 3 km – 5 km dari pantai:</strong> Rawatan khas persekitaran <em>salt-spray</em> diwajibkan untuk pemasangan luaran sahaja.</span>${renderCitePill('coastal_corrosive', 'Ref: JKR L-S1 §17.0.2')}</div>`);
       } else {
-        alerts.push(`<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-medium">⚠️ <strong>Zon Pantai / Kakisan Tinggi:</strong> Wajib guna keluli tahan karat (SS316) / salutan anti-karat marin.</div>`);
+        alerts.push(`<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 font-medium flex flex-wrap items-center justify-between gap-2"><span>⚠️ <strong>Zon Pantai (&lt; 3 km dari pantai):</strong> Semua bahan/peralatan wajib jenis kalis karat (<em>rust proof / anti-corrosive</em>).</span>${renderCitePill('coastal_corrosive', 'Ref: JKR L-S1 §17.0.1')}</div>`);
       }
       if (solarCheck) {
         alerts.push(`<div class="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 font-medium">☀️ <strong>Syarat Solar PV Aktif:</strong> Rekabentuk mesti menyediakan kapasiti Solar PV ≥ 30% luas bumbung efektif.</div>`);
@@ -3031,7 +3191,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           <table class="eng-table">
             <tr><th colspan="4" class="text-left">Conclusions &amp; Compliance Verification (Main Feeder)</th></tr>
             <tr><td class="font-bold">Design Current, I<sub>b</sub></td><td class="font-bold">${d11.amp.toFixed(2)} Amp</td><td>Breaker I<sub>n</sub> = ${m.incomer} A | Cable I<sub>tab</sub> = ${d11.itab} A (${d11.cableStatus === 'existing' ? 'Existing' : 'New'})</td><td class="font-bold">${d11.passIz ? 'Comply with Ib < In < Itab' : 'CHECK CABLE SIZE'}</td></tr>
-            <tr><td class="font-bold">Main + Final Voltage Drop</td><td class="font-bold">${d11.vdV.toFixed(2)} V (${d11.totalVdPct.toFixed(2)}%)</td><td>Allowable Limit: ≤ 3.5% / 4.0% (MS IEC 60364)</td><td class="font-bold">${d11.passVd ? 'Comply with MS IEC 60364' : 'EXCEEDS LIMIT'}</td></tr>
+            <tr><td class="font-bold">Main + Final Voltage Drop</td><td class="font-bold">${d11.vdV.toFixed(2)} V (${d11.totalVdPct.toFixed(2)}%)</td><td>Allowable Limit: ≤ 3.5% / 4.0% (Ref: JKR Panduan Teknik Ed.4 Bab 7 Fig 7.1–7.2 &amp; L-S3)</td><td class="font-bold">${d11.passVd ? 'Comply with JKR PT Ed.4 &amp; MS IEC 60364' : 'EXCEEDS LIMIT'}</td></tr>
           </table>
 
           <table class="eng-table">
@@ -4544,4 +4704,3 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
   </script>
 </body>
 </html>
-Processed and analysed in code
