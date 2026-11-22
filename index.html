@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -475,7 +476,10 @@
               <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan (Room Index &amp; CoU), Exhaust Fan &amp; Soket Bekalan</h2><button type="button" onclick="showCitationPopover(event, 'lumen_method')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 Bab 3 &amp; MS 1525</button><button type="button" onclick="showCitationPopover(event, 'lpd_limit')" class="cite-pill no-print">📖 Ref: Had LPD ≤ 12 / 10 W/m²</button></div>
               <p id="soaSubtitleHint" class="text-xs text-slate-500">Pilih <strong>Kategori Piawai</strong> dan masukkan dimensi <strong>(L × W × H)</strong> — sistem menentukan bekalan pencahayaan ruang dan mengisi kotak <strong>SSO Normal</strong>, <strong>SSO Genset</strong> &amp; <strong>SSO UPS</strong> secara automatik (boleh sunting terus).</p>
             </div>
-            <button onclick="addRoomRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold no-print">+ Tambah Ruang SOA</button>
+            <div class="flex items-center gap-2 no-print">
+              <button type="button" id="btnToggleDfCols" onclick="toggleDfColumns()" class="px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-semibold transition">⚙️ Pelarasan DF: Tersembunyi</button>
+              <button onclick="addRoomRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ Tambah Ruang SOA</button>
+            </div>
           </div>
 
           <div id="luminaireComplianceAlert" class="hidden p-3 rounded-lg bg-rose-50 border border-rose-300 text-xs text-rose-950 font-medium"></div>
@@ -504,8 +508,12 @@
                   <th class="p-2 text-right bg-amber-900 text-amber-100" title="13A SSO Bekalan Essential Genset (DF 0.50)">SSO Genset</th>
                   <th class="p-2 text-right bg-purple-900 text-purple-100" title="13A SSO Bekalan Kritikal UPS (DF 1.00)">SSO UPS</th>
                   <th class="p-2 text-right">15A / Iso</th>
+                  <th id="thDfLight" class="p-2 text-right hidden bg-indigo-900 text-indigo-100" title="Diversity Factor Lampu & Kipas (JKR PT Ed.4: 0.80–0.90)">DF Lampu</th>
+                  <th id="thDfSso" class="p-2 text-right hidden bg-indigo-900 text-indigo-100" title="Diversity Factor 13A SSO Normal/Genset (JKR PT Ed.4: 0.40–0.50)">DF SSO</th>
+                  <th id="thDfUps" class="p-2 text-right hidden bg-indigo-900 text-indigo-100" title="Diversity Factor Kritikal UPS (Piawai: 1.00)">DF UPS</th>
                   <th class="p-2 text-right">LPD (W/m²)</th>
                   <th class="p-2 text-right">TCL (kW)</th>
+                  <th class="p-2 text-right bg-blue-900 text-blue-100">MD (kW)</th>
                   <th class="p-2 text-center rounded-tr-lg no-print">Padam</th>
                 </tr>
               </thead>
@@ -1451,7 +1459,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         ssoNormal: split.ssoNormal,
         ssoGenset: split.ssoGenset,
         ssoUps: split.ssoUps,
-        sso15
+        sso15,
+        dfLight: 0.90,
+        dfSso: 0.50,
+        dfUps: 1.00,
+        dfIso: 0.60
       };
     }
 
@@ -1470,6 +1482,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     function getDefaultState() {
       return {
         operationMode: 1,
+        showDfColumns: false,
         submainLengths: {
           'DB-LP (Normal)': 20,
           'DB-LP (Essential)': 25,
@@ -1667,7 +1680,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           ssoNormal: hasSplit ? (Number(r.ssoNormal) || 0) : fallbackSplit.ssoNormal,
           ssoGenset: hasSplit ? (Number(r.ssoGenset) || 0) : fallbackSplit.ssoGenset,
           ssoUps: hasSplit ? (Number(r.ssoUps) || 0) : fallbackSplit.ssoUps,
-          sso15: Number(r.sso15) || 0
+          sso15: Number(r.sso15) || 0,
+          dfLight: r.dfLight !== undefined ? Number(r.dfLight) : 0.90,
+          dfSso: r.dfSso !== undefined ? Number(r.dfSso) : 0.50,
+          dfUps: r.dfUps !== undefined ? Number(r.dfUps) : 1.00,
+          dfIso: r.dfIso !== undefined ? Number(r.dfIso) : 0.60
         };
       });
     }
@@ -2012,12 +2029,17 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         const isoUnits = Number(r.sso15) || 0;
         const isoKw = isoUnits * 1.5;
 
+        const dfL = r.dfLight !== undefined ? Number(r.dfLight) : 0.90;
+        const dfS = r.dfSso !== undefined ? Number(r.dfSso) : 0.50;
+        const dfU = r.dfUps !== undefined ? Number(r.dfUps) : 1.00;
+        const dfI = r.dfIso !== undefined ? Number(r.dfIso) : 0.60;
+
         const lightFanTcl = lightKw + fanKw;
-        const lightFanMd = lightFanTcl * 0.90;
-        const normSsoMd = normSsoKw * 0.50;
-        const genSsoMd = genSsoKw * 0.50;
-        const upsSsoMd = upsSsoKw * 1.00;
-        const isoMd = isoKw * 0.60;
+        const lightFanMd = lightFanTcl * dfL;
+        const normSsoMd = normSsoKw * dfS;
+        const genSsoMd = genSsoKw * dfS;
+        const upsSsoMd = upsSsoKw * dfU;
+        const isoMd = isoKw * dfI;
 
         const rTcl = lightFanTcl + normSsoKw + genSsoKw + upsSsoKw + isoKw;
         const rMd = lightFanMd + normSsoMd + genSsoMd + upsSsoMd + isoMd;
@@ -2136,7 +2158,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       };
 
       const d11Data = renderCableAndSolar(roofAreaVal(), solarCheck, ibAmp, incomer, totalMdKw, totalEssentialKw, chosenGenset);
-      renderSoaTable(lpdLimit, totalRoomArea, totalLampUnits, totalDrawnUnits, totalLightKw, totalEfUnits, totalFanUnits, totalSsoNormal, totalSsoGenset, totalSsoUps, total15A, avgLpd, totalRoomTclKw);
+      renderSoaTable(lpdLimit, totalRoomArea, totalLampUnits, totalDrawnUnits, totalLightKw, totalEfUnits, totalFanUnits, totalSsoNormal, totalSsoGenset, totalSsoUps, total15A, avgLpd, totalRoomTclKw, totalRoomMdKw);
       renderMechTable(totalMechTclKw, totalMechMdKw);
       const imbalancePct = renderDbAndSld(incomer, chosenGenset, dbSummary, d11Data);
       const submainSchedules = renderSubmainCableSchedule(d11Data);
@@ -2995,13 +3017,13 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         const lum = LUMINAIRE_LIBRARY[r.luminaireKey] || LUMINAIRE_LIBRARY.led_panel_36;
         const lamps = isAuditMode ? (r.drawnQty ?? r.ledQty) : r.ledQty;
         const lTcl = (lamps * lum.watt) / 1000;
-        const lMd = lTcl * 0.90;
+        const lMd = lTcl * (r.dfLight !== undefined ? Number(r.dfLight) : 0.90);
         const lAmp = (lMd * 1000) / (1.732 * 400 * 0.85);
         const isRoomEss = std.roomSupply === 'Essential';
         const targetRoomDb = isRoomEss ? essItems : normItems;
         const roomSupText = isRoomEss ? 'Essential (Genset)' : 'Normal';
 
-        targetRoomDb.push({ desc: `${r.name} — ${lum.label}`, sup: roomSupText, qty: lamps, unitKw: lum.watt / 1000, tcl: lTcl, df: 0.90, md: lMd, starter: '-', amp: lAmp, rem: 'Lumen Method' });
+        targetRoomDb.push({ desc: `${r.name} — ${lum.label}`, sup: roomSupText, qty: lamps, unitKw: lum.watt / 1000, tcl: lTcl, df: (r.dfLight !== undefined ? Number(r.dfLight) : 0.90), md: lMd, starter: '-', amp: lAmp, rem: 'Lumen Method' });
 
         if ((r.exhaustFan || 0) > 0) {
           const efTcl = (r.exhaustFan * 61) / 1000;
@@ -3025,21 +3047,21 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         const sUps = Number(r.ssoUps) || 0;
         if (sNorm > 0) {
           const nTcl = sNorm * 0.25;
-          const nMd = nTcl * 0.50;
+          const nMd = nTcl * (r.dfSso !== undefined ? Number(r.dfSso) : 0.50);
           const nAmp = (nMd * 1000) / (1.732 * 400 * 0.85);
-          normItems.push({ desc: `${r.name} — 13A Switch Socket Outlet (SSO)`, sup: 'Normal', qty: sNorm, unitKw: 0.250, tcl: nTcl, df: 0.50, md: nMd, starter: '-', amp: nAmp, rem: '' });
+          normItems.push({ desc: `${r.name} — 13A Switch Socket Outlet (SSO)`, sup: 'Normal', qty: sNorm, unitKw: 0.250, tcl: nTcl, df: (r.dfSso !== undefined ? Number(r.dfSso) : 0.50), md: nMd, starter: '-', amp: nAmp, rem: '' });
         }
         if (sGen > 0) {
           const eTcl = sGen * 0.25;
-          const eMd = eTcl * 0.50;
+          const eMd = eTcl * (r.dfSso !== undefined ? Number(r.dfSso) : 0.50);
           const eAmp = (eMd * 1000) / (1.732 * 400 * 0.85);
-          essItems.push({ desc: `${r.name} — 13A Switch Socket Outlet (SSO)`, sup: 'Essential (Genset)', qty: sGen, unitKw: 0.250, tcl: eTcl, df: 0.50, md: eMd, starter: '-', amp: eAmp, rem: '' });
+          essItems.push({ desc: `${r.name} — 13A Switch Socket Outlet (SSO)`, sup: 'Essential (Genset)', qty: sGen, unitKw: 0.250, tcl: eTcl, df: (r.dfSso !== undefined ? Number(r.dfSso) : 0.50), md: eMd, starter: '-', amp: eAmp, rem: '' });
         }
         if (sUps > 0) {
           const uTcl = sUps * 0.25;
-          const uMd = uTcl * 1.00;
+          const uMd = uTcl * (r.dfUps !== undefined ? Number(r.dfUps) : 1.00);
           const uAmp = (uMd * 1000) / (1.732 * 400 * 0.85);
-          upsItems.push({ desc: `${r.name} — 13A Switch Socket Outlet (SSO)`, sup: 'Essential (UPS)', qty: sUps, unitKw: 0.250, tcl: uTcl, df: 1.00, md: uMd, starter: '-', amp: uAmp, rem: 'UPS' });
+          upsItems.push({ desc: `${r.name} — 13A Switch Socket Outlet (SSO)`, sup: 'Essential (UPS)', qty: sUps, unitKw: 0.250, tcl: uTcl, df: (r.dfUps !== undefined ? Number(r.dfUps) : 1.00), md: uMd, starter: '-', amp: uAmp, rem: 'UPS' });
         }
       });
 
@@ -3400,8 +3422,25 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     // ==================== RENDER TAB 2: SOA TABLE ====================
-    function renderSoaTable(lpdLimit, totalRoomArea, totalLampUnits, totalDrawnUnits, totalLightKw, totalEfUnits, totalFanUnits, totalSsoNormal, totalSsoGenset, totalSsoUps, total15A, avgLpd, totalRoomTclKw) {
+    function toggleDfColumns() {
+      appState.showDfColumns = !appState.showDfColumns;
+      recalculateAll();
+    }
+
+    function renderSoaTable(lpdLimit, totalRoomArea, totalLampUnits, totalDrawnUnits, totalLightKw, totalEfUnits, totalFanUnits, totalSsoNormal, totalSsoGenset, totalSsoUps, total15A, avgLpd, totalRoomTclKw, totalRoomMdKw = 0) {
       const isAuditMode = appState.operationMode === 3;
+      const showDf = Boolean(appState.showDfColumns);
+      const btnDf = document.getElementById('btnToggleDfCols');
+      if (btnDf) {
+        btnDf.textContent = showDf ? '⚙️ Pelarasan DF: Dipaparkan' : '⚙️ Pelarasan DF: Tersembunyi';
+        btnDf.className = showDf
+          ? 'px-3 py-1.5 rounded-lg border border-indigo-600 bg-indigo-600 text-white text-xs font-bold shadow-sm transition'
+          : 'px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-semibold transition';
+      }
+      ['thDfLight', 'thDfSso', 'thDfUps'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !showDf);
+      });
       const thDrawn = document.getElementById('thDrawnLamps');
       const thDiff = document.getElementById('thDiffLamps');
       const hint = document.getElementById('soaSubtitleHint');
@@ -3484,8 +3523,14 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
             <td class="p-1.5 text-right bg-amber-50/50"><input type="number" min="0" value="${r.ssoGenset || 0}" onchange="appState.rooms[${idx}].ssoGenset=+this.value; recalculateAll()" title="13A SSO Bekalan Essential Genset (DF 0.50)" class="w-12 text-right border border-amber-300 bg-white rounded px-1 py-1 font-semibold text-amber-900" /></td>
             <td class="p-1.5 text-right bg-purple-50/50"><input type="number" min="0" value="${r.ssoUps || 0}" onchange="appState.rooms[${idx}].ssoUps=+this.value; recalculateAll()" title="13A SSO Bekalan Kritikal UPS (DF 1.00)" class="w-12 text-right border border-purple-300 bg-white rounded px-1 py-1 font-semibold text-purple-900" /></td>
             <td class="p-1.5 text-right"><input type="number" min="0" value="${r.sso15}" onchange="appState.rooms[${idx}].sso15=+this.value; recalculateAll()" class="w-12 text-right border border-slate-200 rounded px-1.5 py-1" /></td>
+            ${showDf ? `
+              <td class="p-1.5 text-right bg-indigo-50/40"><input type="number" step="0.05" min="0.1" max="1" value="${(r.dfLight !== undefined ? r.dfLight : 0.90).toFixed(2)}" onchange="appState.rooms[${idx}].dfLight=+this.value; recalculateAll()" class="w-14 text-right border border-indigo-200 bg-white rounded px-1 py-1 font-semibold text-indigo-900" /></td>
+              <td class="p-1.5 text-right bg-indigo-50/40"><input type="number" step="0.05" min="0.1" max="1" value="${(r.dfSso !== undefined ? r.dfSso : 0.50).toFixed(2)}" onchange="appState.rooms[${idx}].dfSso=+this.value; recalculateAll()" class="w-14 text-right border border-indigo-200 bg-white rounded px-1 py-1 font-semibold text-indigo-900" /></td>
+              <td class="p-1.5 text-right bg-indigo-50/40"><input type="number" step="0.05" min="0.1" max="1" value="${(r.dfUps !== undefined ? r.dfUps : 1.00).toFixed(2)}" onchange="appState.rooms[${idx}].dfUps=+this.value; recalculateAll()" class="w-14 text-right border border-indigo-200 bg-white rounded px-1 py-1 font-semibold text-indigo-900" /></td>
+            ` : ''}
             <td class="p-1.5 text-right font-bold ${lpd > lpdLimit ? 'text-rose-600' : 'text-emerald-700'}">${lpd.toFixed(2)}</td>
             <td class="p-1.5 text-right font-bold text-slate-900">${tcl.toFixed(2)}</td>
+            <td class="p-1.5 text-right font-extrabold text-blue-700 bg-blue-50/40">${(((lightKw + fanKw) * (r.dfLight ?? 0.9)) + (((Number(r.ssoNormal)||0)+(Number(r.ssoGenset)||0))*0.25*(r.dfSso ?? 0.5)) + ((Number(r.ssoUps)||0)*0.25*(r.dfUps ?? 1.0)) + ((Number(r.sso15)||0)*1.5*(r.dfIso ?? 0.6))).toFixed(2)}</td>
             <td class="p-1.5 text-center no-print"><button onclick="appState.rooms.splice(${idx},1); recalculateAll()" class="text-rose-600 hover:underline font-semibold">Padam</button></td>
           </tr>
         `;
@@ -3508,8 +3553,10 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
             <td class="p-2 text-right text-amber-900">${totalSsoGenset}</td>
             <td class="p-2 text-right text-purple-900">${totalSsoUps}</td>
             <td class="p-2 text-right">${total15A}</td>
+            ${showDf ? '<td class="p-2 text-right text-xs text-indigo-800" colspan="3">Auto / Sunting</td>' : ''}
             <td class="p-2 text-right ${avgLpd > lpdLimit ? 'text-rose-600' : 'text-emerald-700'}">${avgLpd.toFixed(2)}</td>
             <td class="p-2 text-right text-slate-950">${totalRoomTclKw.toFixed(2)}</td>
+            <td class="p-2 text-right text-blue-800">${totalRoomMdKw.toFixed(2)}</td>
             <td class="p-2 no-print"></td>
           </tr>
         `;
@@ -4108,7 +4155,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         const targetDb = isRoomEss ? essItems : normItems;
         const roomSupText = isRoomEss ? 'Essential (Genset)' : 'Normal';
 
-        targetDb.push({ desc: `${r.name} — ${lum.label}`, sup: roomSupText, qty: lamps, unitKw: Number((lum.watt / 1000).toFixed(3)), tcl: lTcl, df: 0.90, md: lMd, starter: '-', amp: lAmp, rem: 'Lumen Method' });
+        targetDb.push({ desc: `${r.name} — ${lum.label}`, sup: roomSupText, qty: lamps, unitKw: Number((lum.watt / 1000).toFixed(3)), tcl: lTcl, df: (r.dfLight !== undefined ? Number(r.dfLight) : 0.90), md: lMd, starter: '-', amp: lAmp, rem: 'Lumen Method' });
 
         if ((r.exhaustFan || 0) > 0) {
           const efTcl = Number(((r.exhaustFan * 61) / 1000).toFixed(3));
@@ -4134,19 +4181,19 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           const nTcl = Number((sNorm * 0.25).toFixed(3));
           const nMd = Number((nTcl * 0.50).toFixed(3));
           const nAmp = Number(((nMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
-          normItems.push({ desc: `${r.name} — 13A Switch Socket Outlet (SSO)`, sup: 'Normal', qty: sNorm, unitKw: 0.250, tcl: nTcl, df: 0.50, md: nMd, starter: '-', amp: nAmp, rem: '' });
+          normItems.push({ desc: `${r.name} — 13A Switch Socket Outlet (SSO)`, sup: 'Normal', qty: sNorm, unitKw: 0.250, tcl: nTcl, df: (r.dfSso !== undefined ? Number(r.dfSso) : 0.50), md: nMd, starter: '-', amp: nAmp, rem: '' });
         }
         if (sGen > 0) {
           const eTcl = Number((sGen * 0.25).toFixed(3));
           const eMd = Number((eTcl * 0.50).toFixed(3));
           const eAmp = Number(((eMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
-          essItems.push({ desc: `${r.name} — 13A Switch Socket Outlet (SSO)`, sup: 'Essential (Genset)', qty: sGen, unitKw: 0.250, tcl: eTcl, df: 0.50, md: eMd, starter: '-', amp: eAmp, rem: '' });
+          essItems.push({ desc: `${r.name} — 13A Switch Socket Outlet (SSO)`, sup: 'Essential (Genset)', qty: sGen, unitKw: 0.250, tcl: eTcl, df: (r.dfSso !== undefined ? Number(r.dfSso) : 0.50), md: eMd, starter: '-', amp: eAmp, rem: '' });
         }
         if (sUps > 0) {
           const uTcl = Number((sUps * 0.25).toFixed(3));
           const uMd = Number((uTcl * 1.00).toFixed(3));
           const uAmp = Number(((uMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
-          upsItems.push({ desc: `${r.name} — 13A Switch Socket Outlet (SSO)`, sup: 'Essential (UPS)', qty: sUps, unitKw: 0.250, tcl: uTcl, df: 1.00, md: uMd, starter: '-', amp: uAmp, rem: 'UPS' });
+          upsItems.push({ desc: `${r.name} — 13A Switch Socket Outlet (SSO)`, sup: 'Essential (UPS)', qty: sUps, unitKw: 0.250, tcl: uTcl, df: (r.dfUps !== undefined ? Number(r.dfUps) : 1.00), md: uMd, starter: '-', amp: uAmp, rem: 'UPS' });
         }
       });
 
@@ -4704,3 +4751,4 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
   </script>
 </body>
 </html>
+Analysing
