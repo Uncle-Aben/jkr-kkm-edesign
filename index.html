@@ -83,7 +83,7 @@
   <!-- ==================== MAIN INTERACTIVE APP SHELL ==================== -->
   <div id="appShell" class="min-h-screen flex flex-col">
 
-    <!-- MINIMALIST TOP ACTION BAR (GITHUB-STYLE HEADER) -->
+    <!-- MINIMALIST TOP ACTION BAR -->
     <header class="bg-slate-900 text-white px-3 sm:px-4 py-2.5 shadow-md border-b border-slate-800 sticky top-0 z-30 no-print">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
@@ -164,7 +164,7 @@
     <div class="max-w-[1600px] w-full mx-auto flex-1 flex items-stretch">
 
       <!-- AUTO-HIDE LEFT SIDEBAR -->
-<aside id="leftSidebar" class="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between p-3 space-y-4 overflow-y-auto no-print">
+      <aside id="leftSidebar" class="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between p-3 space-y-4 overflow-y-auto no-print">
         <div class="space-y-4">
           <!-- Mode & Contract Control -->
           <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-2 text-xs">
@@ -223,7 +223,7 @@
         <!-- MODE BANNER -->
         <div id="modeBannerBox" class="bg-sky-50 border border-sky-200 rounded-lg px-4 py-2 flex flex-wrap items-center justify-between gap-2 no-print">
           <p id="modeDescriptionText" class="text-xs font-medium text-sky-950">
-            <strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan (Rule of Thumb), Kipas &amp; kuantiti titik Schedule H secara automatik untuk diserahkan kepada Perunding.
+            <strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan (Rule of Thumb), Kipas &amp; kuantiti soket mengikut bekalan (Normal / Genset / UPS) secara automatik.
           </p>
           <span id="modeContractPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-sky-600 text-white">Konvensional (Pindaan 2026)</span>
         </div>
@@ -419,8 +419,8 @@
         <div id="tabPanel2" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan (Room Index &amp; CoU), Exhaust Fan &amp; Schedule H</h2>
-              <p id="soaSubtitleHint" class="text-xs text-slate-500">Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong>, pilih <strong>Bekalan (Normal/Essential)</strong> dan <strong>Paras Rujukan (0.0m Lantai / 0.8m Meja)</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, <strong>Lampu Auto</strong>, <strong>Exhaust Fan</strong>, dan pecahan automatik soket katil (<strong>Wad Am: 50% Ess / 50% Normal</strong> | <strong>ICU Kump. 2: 50% DB-LP / 50% DB-UPS</strong>).</p>
+              <h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan (Room Index &amp; CoU), Exhaust Fan &amp; Soket Bekalan</h2>
+              <p id="soaSubtitleHint" class="text-xs text-slate-500">Masukkan dimensi <strong>(L × W × H)</strong> dan pilih kategori — sistem mengira <strong>Lampu Auto</strong>, <strong>Exhaust Fan</strong>, dan mengisi pecahan soket <strong>SSO Normal</strong>, <strong>SSO Genset</strong> &amp; <strong>SSO UPS</strong> secara automatik (boleh sunting terus dalam kotak masing-masing).</p>
             </div>
             <button onclick="addRoomRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold no-print">+ Tambah Ruang SOA</button>
           </div>
@@ -432,8 +432,8 @@
               <thead>
                 <tr class="bg-slate-900 text-white text-left">
                   <th class="p-2 text-center rounded-tl-lg w-10">Bil.</th>
-                  <th class="p-2 min-w-[230px]">Nama Ruang / Jabatan KKM</th>
-                  <th class="p-2">Bekalan</th>
+                  <th class="p-2 min-w-[220px]">Nama Ruang / Jabatan KKM</th>
+                  <th class="p-2" title="Bekalan bagi Lampu, Kipas & Isolator ruang">Bekalan Lampu</th>
                   <th class="p-2">Kategori Piawai (MS 1525)</th>
                   <th class="p-2 text-right">L (m)</th>
                   <th class="p-2 text-right">W (m)</th>
@@ -446,9 +446,11 @@
                   <th class="p-2 text-right">Lampu Auto</th>
                   <th id="thDrawnLamps" class="p-2 text-right hidden bg-amber-900 text-amber-200">Lampu Lukisan</th>
                   <th id="thDiffLamps" class="p-2 text-right hidden bg-amber-950 text-amber-200">Sisihan</th>
-                  <th class="p-2 text-right bg-slate-800 text-cyan-200" title="Auto Rule of Thumb: ⌈Luas/12m²⌉ untuk tandas/stor/utiliti (61W/unit)">Exhaust Fan</th>
+                  <th class="p-2 text-right bg-slate-800 text-cyan-200" title="Auto Rule of Thumb: ⌈Luas/12m²⌉ (61W/unit)">Exhaust Fan</th>
                   <th class="p-2 text-right bg-slate-800 text-cyan-200" title="Ceiling Fan / Wall Fan (80W/unit)">Kipas</th>
-                  <th class="p-2 text-right">13A SSO</th>
+                  <th class="p-2 text-right bg-slate-700 text-slate-100" title="13A SSO Bekalan Normal (DF 0.50)">SSO Normal</th>
+                  <th class="p-2 text-right bg-amber-900 text-amber-100" title="13A SSO Bekalan Essential Genset (DF 0.50)">SSO Genset</th>
+                  <th class="p-2 text-right bg-purple-900 text-purple-100" title="13A SSO Bekalan Kritikal UPS (DF 1.00)">SSO UPS</th>
                   <th class="p-2 text-right">15A / Iso</th>
                   <th class="p-2 text-right">LPD (W/m²)</th>
                   <th class="p-2 text-right">TCL (kW)</th>
@@ -461,8 +463,8 @@
           </div>
 
           <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] text-slate-600 flex flex-wrap justify-between gap-2">
-            <div><strong>Formula Lumen &amp; Pecahan Soket Katil:</strong> <code>N = (Lux × Luas) / (Lumen × CoU × MF)</code> • <code>Wad Am (Kump. 1): 50% Essential + 50% Normal</code> • <code>ICU (Kump. 2): 50% DB-LP (DF 0.50) + 50% DB-UPS (DF 1.00)</code></div>
-            <div><strong>Jadual CoU Fotometrik:</strong> Pantulan Piawai 70% Siling / 50% Dinding / 20% Lantai (Interpolasi CIBSE) • MF = 0.80 (Klinikal) / 0.70 (M&amp;E)</div>
+            <div><strong>Pecahan Piawai Katil KKM:</strong> <code>Wad Am (Kump. 1): 50% SSO Genset (DF 0.50) + 50% SSO Normal (DF 0.50)</code> • <code>ICU / Hybrid ICU (Kump. 2): 50% SSO Genset (DF 0.50) + 50% SSO UPS (DF 1.00)</code></div>
+            <div><strong>Formula Lumen:</strong> <code>N = (Lux × Luas) / (Lumen × CoU × MF)</code> • <code>Exhaust Fan = 61W</code> • <code>Kipas = 80W</code></div>
           </div>
         </div>
 
@@ -803,10 +805,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       try { window.localStorage.setItem(k, v); } catch (e) {}
     }
 
-// ==================== SIDEBAR & EXPORT DROPDOWN CONTROLS ====================
+    // ==================== SIDEBAR & EXPORT DROPDOWN CONTROLS ====================
     function toggleSidebar() {
       document.body.classList.toggle('sidebar-pinned');
-    
     }
 
     function toggleExportMenu(e) {
@@ -872,34 +873,37 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       return 'VSD';
     }
 
-    // ==================== KKM ROOM LIGHTING, EXHAUST FAN & SOCKET STANDARDS ====================
-    // Bedhead Auto-Split Standards (MS IEC 60364-7-710 & Schedule H KKM):
-    // - Wad Am (Group 1): 50% Essential (DB-LP Genset) + 50% Normal (DB-LP Normal)
-    // - ICU / Hybrid ICU (Group 2): 50% Essential (DB-LP Genset) + 50% Essential (DB-UPS, DF=1.0)
+    // ==================== KKM ROOM LIGHTING, EXHAUST FAN & SOCKET SUPPLY STANDARDS ====================
     const ROOM_STANDARDS = {
-      wad_icu: { label: 'Wad Am / Isolasi Biasa (300 Lux — Schedule H)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.25, upsRatio: 0.0, normalSplitRatio: 0.50, defaultIso: 0, efMode: 'none', defaultFan: 0, defaultSupply: 'Essential' },
-      icu_kump2: { label: 'ICU / Hybrid ICU / Kump. 2 (300 Lux — MS IEC 60364-7-710)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.52, upsRatio: 0.50, normalSplitRatio: 0.0, defaultIso: 1, efMode: 'none', defaultFan: 0, defaultSupply: 'Essential' },
-      prosedur_ot: { label: 'Bilik Prosedur / Rawatan / OT (500 Lux)', lux: 500, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_40', mf: 0.80, ssoPerM2: 0.15, upsRatio: 0.50, normalSplitRatio: 0.0, defaultIso: 2, efMode: 'single', defaultFan: 0, defaultSupply: 'Essential' },
-      klinik_pejabat: { label: 'Klinik / Kaunter / Farmasi (400 Lux)', lux: 400, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.12, upsRatio: 0.0, normalSplitRatio: 0.0, defaultIso: 1, efMode: 'none', defaultFan: 0, defaultSupply: 'Normal' },
-      koridor_utiliti: { label: 'Tandas / Utiliti / Sluice / Stor (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_dl_18', mf: 0.80, ssoPerM2: 0.05, upsRatio: 0.0, normalSplitRatio: 0.0, defaultIso: 0, efMode: 'per12m2', defaultFan: 0, defaultSupply: 'Normal' },
-      me_server: { label: 'Bilik M&E / Server / HICT (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_t8_18', mf: 0.70, ssoPerM2: 0.15, upsRatio: 0.60, normalSplitRatio: 0.0, defaultIso: 1, efMode: 'single', defaultFan: 0, defaultSupply: 'Essential' }
+      wad_icu: { label: 'Wad Am / Isolasi Biasa (300 Lux — Schedule H)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.25, splitMode: 'ward', defaultIso: 0, efMode: 'none', defaultFan: 0, defaultSupply: 'Essential' },
+      icu_kump2: { label: 'ICU / Hybrid ICU / Kump. 2 (300 Lux — MS IEC 60364-7-710)', lux: 300, defaultRefPlane: 0.0, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.52, splitMode: 'icu', defaultIso: 1, efMode: 'none', defaultFan: 0, defaultSupply: 'Essential' },
+      prosedur_ot: { label: 'Bilik Prosedur / Rawatan / OT (500 Lux)', lux: 500, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_40', mf: 0.80, ssoPerM2: 0.15, splitMode: 'icu', defaultIso: 2, efMode: 'single', defaultFan: 0, defaultSupply: 'Essential' },
+      klinik_pejabat: { label: 'Klinik / Kaunter / Farmasi (400 Lux)', lux: 400, defaultRefPlane: 0.8, defaultLuminaire: 'led_panel_36', mf: 0.80, ssoPerM2: 0.12, splitMode: 'normal', defaultIso: 1, efMode: 'none', defaultFan: 0, defaultSupply: 'Normal' },
+      koridor_utiliti: { label: 'Tandas / Utiliti / Sluice / Stor (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_dl_18', mf: 0.80, ssoPerM2: 0.05, splitMode: 'normal', defaultIso: 0, efMode: 'per12m2', defaultFan: 0, defaultSupply: 'Normal' },
+      me_server: { label: 'Bilik M&E / Server / HICT (200 Lux)', lux: 200, defaultRefPlane: 0.0, defaultLuminaire: 'led_t8_18', mf: 0.70, ssoPerM2: 0.15, splitMode: 'ups60', defaultIso: 1, efMode: 'single', defaultFan: 0, defaultSupply: 'Essential' }
     };
 
-    function splitRoomSockets(r) {
-      const totalSso = Number(r.sso13) || 0;
-      const std = ROOM_STANDARDS[r.category] || ROOM_STANDARDS.wad_icu;
-      const sup = r.supplyType || 'Normal';
-      if (sup === 'Normal') {
-        return { normSso: totalSso, essSso: 0, upsSso: 0 };
+    function calcDefaultSocketSplit(totalSso, category, supplyType) {
+      const std = ROOM_STANDARDS[category] || ROOM_STANDARDS.wad_icu;
+      if (supplyType === 'Normal') {
+        return { ssoNormal: totalSso, ssoGenset: 0, ssoUps: 0 };
       }
-      if (sup === 'Essential (UPS)') {
-        return { normSso: 0, essSso: 0, upsSso: totalSso };
+      if (supplyType === 'Essential (UPS)') {
+        return { ssoNormal: 0, ssoGenset: 0, ssoUps: totalSso };
       }
-      // Essential supply: split automatically according to room medical group
-      const upsSso = Math.round(totalSso * (std.upsRatio || 0));
-      const normSso = Math.round(totalSso * (std.normalSplitRatio || 0));
-      const essSso = Math.max(0, totalSso - upsSso - normSso);
-      return { normSso, essSso, upsSso };
+      if (std.splitMode === 'ward') {
+        const genset = Math.ceil(totalSso * 0.5);
+        return { ssoNormal: totalSso - genset, ssoGenset: genset, ssoUps: 0 };
+      }
+      if (std.splitMode === 'icu') {
+        const ups = Math.floor(totalSso * 0.5);
+        return { ssoNormal: 0, ssoGenset: totalSso - ups, ssoUps: ups };
+      }
+      if (std.splitMode === 'ups60') {
+        const ups = Math.round(totalSso * 0.6);
+        return { ssoNormal: 0, ssoGenset: totalSso - ups, ssoUps: ups };
+      }
+      return { ssoNormal: 0, ssoGenset: totalSso, ssoUps: 0 };
     }
 
     function calcAutoExhaustFan(area, category) {
@@ -962,7 +966,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       return Math.max(2, Math.round(area * std.ssoPerM2));
     }
 
-    function buildRoomObj(name, category, L, W, H, refPlane, lumKey, sso13, sso15, exhaustFan = null, ceilingFan = 0, drawnOverride = null, supplyType = null) {
+    function buildRoomObj(name, category, L, W, H, refPlane, lumKey, ssoInput, sso15, exhaustFan = null, ceilingFan = 0, drawnOverride = null, supplyType = null, explicitSplit = null) {
       const std = ROOM_STANDARDS[category] || ROOM_STANDARDS.wad_icu;
       const lum = LUMINAIRE_LIBRARY[lumKey] || LUMINAIRE_LIBRARY[std.defaultLuminaire];
       const area = Number((L * W).toFixed(2));
@@ -971,9 +975,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const mf = std.mf;
       const autoQty = calcLumenMethodLamps(std.lux, area, lum.lumen, cou, mf);
       const efQty = exhaustFan !== null ? exhaustFan : calcAutoExhaustFan(area, category);
+      const sup = supplyType || std.defaultSupply || 'Normal';
+      const split = explicitSplit || calcDefaultSocketSplit(Number(ssoInput) || calcAutoSso(area, category), category, sup);
       return {
         name,
-        supplyType: supplyType || std.defaultSupply || 'Normal',
+        supplyType: sup,
         category,
         length: L,
         width: W,
@@ -990,7 +996,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         drawnQty: drawnOverride !== null ? drawnOverride : autoQty,
         exhaustFan: efQty,
         ceilingFan,
-        sso13,
+        ssoNormal: split.ssoNormal,
+        ssoGenset: split.ssoGenset,
+        ssoUps: split.ssoUps,
         sso15
       };
     }
@@ -1146,9 +1154,12 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         const mf = r.mf || 0.80;
         const lux = r.lux || ROOM_STANDARDS[cat].lux;
         const autoQty = calcLumenMethodLamps(lux, L * W, lum.lumen, cou, mf);
+        const sup = r.supplyType || ROOM_STANDARDS[cat].defaultSupply || 'Normal';
+        const hasSplit = r.ssoNormal !== undefined || r.ssoGenset !== undefined || r.ssoUps !== undefined;
+        const fallbackSplit = calcDefaultSocketSplit(Number(r.sso13) || 4, cat, sup);
         return {
           name: r.name || 'Ruang KKM',
-          supplyType: r.supplyType || ROOM_STANDARDS[cat].defaultSupply || 'Normal',
+          supplyType: sup,
           category: cat,
           length: L,
           width: W,
@@ -1165,7 +1176,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
           drawnQty: r.drawnQty !== undefined ? r.drawnQty : autoQty,
           exhaustFan: r.exhaustFan !== undefined ? Number(r.exhaustFan) : calcAutoExhaustFan(L * W, cat),
           ceilingFan: Number(r.ceilingFan) || 0,
-          sso13: Number(r.sso13) || 4,
+          ssoNormal: hasSplit ? (Number(r.ssoNormal) || 0) : fallbackSplit.ssoNormal,
+          ssoGenset: hasSplit ? (Number(r.ssoGenset) || 0) : fallbackSplit.ssoGenset,
+          ssoUps: hasSplit ? (Number(r.ssoUps) || 0) : fallbackSplit.ssoUps,
           sso15: Number(r.sso15) || 0
         };
       });
@@ -1211,7 +1224,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
       const bannerBox = document.getElementById('modeBannerBox');
       const descMap = {
-        1: '<strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan (Rule of Thumb), Kipas &amp; pecahan automatik soket katil (Wad Am vs ICU Kump. 2) untuk diserahkan kepada Perunding.',
+        1: '<strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS (BASELINE PERUNDING):</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan (Rule of Thumb), Kipas &amp; kuantiti soket mengikut bekalan (Normal / Genset / UPS) secara automatik.',
         2: '<strong class="text-sky-800">MOD 2 — REKABENTUK TERPERINCI (BPK KKM):</strong> Pengiraan kejuruteraan terperinci untuk Lukisan Tender, Jadual Kadar Harga (BQ) dan kelulusan TNB / SEB.',
         3: '<strong class="text-amber-900">MOD 3 — SEMAKAN LUKISAN PERUNDING (AUDIT DRAWING):</strong> Membandingkan kiraan piawai KKM dengan bilangan lampu/beban sebenar daripada lukisan yang dikemukakan oleh Perunding.'
       };
@@ -1263,7 +1276,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       }
       if (updateDefaults) {
         r.supplyType = std.defaultSupply || 'Normal';
-        r.sso13 = calcAutoSso(r.area, r.category);
+        const totalAutoSso = calcAutoSso(r.area, r.category);
+        const split = calcDefaultSocketSplit(totalAutoSso, r.category, r.supplyType);
+        r.ssoNormal = split.ssoNormal;
+        r.ssoGenset = split.ssoGenset;
+        r.ssoUps = split.ssoUps;
         r.sso15 = std.defaultIso;
         r.exhaustFan = calcAutoExhaustFan(r.area, r.category);
         r.ceilingFan = std.defaultFan;
@@ -1277,6 +1294,17 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       r.refPlane = std.defaultRefPlane;
       r.luminaireKey = std.defaultLuminaire;
       recalcRoomPhysics(r, true);
+      recalculateAll();
+    }
+
+    function onRoomSupplyChange(idx, newSup) {
+      const r = appState.rooms[idx];
+      r.supplyType = newSup;
+      const currentTotalSso = (Number(r.ssoNormal) || 0) + (Number(r.ssoGenset) || 0) + (Number(r.ssoUps) || 0);
+      const split = calcDefaultSocketSplit(currentTotalSso, r.category, newSup);
+      r.ssoNormal = split.ssoNormal;
+      r.ssoGenset = split.ssoGenset;
+      r.ssoUps = split.ssoUps;
       recalculateAll();
     }
 
@@ -1366,10 +1394,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('pdaGensetNote').textContent = `${Math.round(gRatio * 100)}% MD (${facilityType.toUpperCase()})`;
       document.getElementById('pdaPaSpeakers').textContent = `${Math.ceil((acArea + nonAcArea) / 40)} unit`;
 
-      // Tab 2 SOA, Lighting, Exhaust Fan (61W), Ceiling Fan (80W) & Auto-Split Bedhead Sockets
+      // Tab 2 SOA, Lighting, Exhaust Fan (61W), Ceiling Fan (80W) & Direct Supply-Split Sockets
       const isAuditMode = appState.operationMode === 3;
       let totalRoomArea = 0, totalLightKw = 0, totalLampUnits = 0, totalDrawnUnits = 0, totalEfUnits = 0, totalFanUnits = 0;
-      let totalRoomTclKw = 0, totalRoomMdKw = 0, essentialRoomMdKw = 0, total13A = 0, total15A = 0, hasFluorescent = false;
+      let totalRoomTclKw = 0, totalRoomMdKw = 0, essentialRoomMdKw = 0;
+      let totalSsoNormal = 0, totalSsoGenset = 0, totalSsoUps = 0, total15A = 0, hasFluorescent = false;
 
       appState.rooms.forEach(r => {
         const lum = LUMINAIRE_LIBRARY[r.luminaireKey] || LUMINAIRE_LIBRARY.led_panel_36;
@@ -1382,24 +1411,24 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         const cfUnits = Number(r.ceilingFan) || 0;
         const fanKw = (efUnits * 0.061) + (cfUnits * 0.080);
 
-        const { normSso, essSso, upsSso } = splitRoomSockets(r);
-        const normSsoKw = normSso * 0.25;
-        const essSsoKw = essSso * 0.25;
-        const upsSsoKw = upsSso * 0.25;
+        const sNorm = Number(r.ssoNormal) || 0;
+        const sGen = Number(r.ssoGenset) || 0;
+        const sUps = Number(r.ssoUps) || 0;
+        const normSsoKw = sNorm * 0.25;
+        const genSsoKw = sGen * 0.25;
+        const upsSsoKw = sUps * 0.25;
         const isoKw = (Number(r.sso15) || 0) * 1.5;
 
-        const rTcl = lightKw + fanKw + normSsoKw + essSsoKw + upsSsoKw + isoKw;
+        const rTcl = lightKw + fanKw + normSsoKw + genSsoKw + upsSsoKw + isoKw;
         const lightFanMd = (lightKw + fanKw) * 0.90;
         const normSsoMd = normSsoKw * 0.50;
-        const essSsoMd = essSsoKw * 0.50;
+        const genSsoMd = genSsoKw * 0.50;
         const upsSsoMd = upsSsoKw * 1.00;
         const isoMd = isoKw * 0.60;
-        const rMd = lightFanMd + normSsoMd + essSsoMd + upsSsoMd + isoMd;
+        const rMd = lightFanMd + normSsoMd + genSsoMd + upsSsoMd + isoMd;
 
         const supType = r.supplyType || 'Normal';
-        if (supType.startsWith('Essential')) {
-          essentialRoomMdKw += (lightFanMd + essSsoMd + upsSsoMd + isoMd);
-        }
+        essentialRoomMdKw += (supType.startsWith('Essential') ? (lightFanMd + isoMd) : 0) + genSsoMd + upsSsoMd;
 
         totalRoomArea += r.area;
         totalLightKw += lightKw;
@@ -1409,7 +1438,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         totalFanUnits += cfUnits;
         totalRoomTclKw += rTcl;
         totalRoomMdKw += rMd;
-        total13A += (Number(r.sso13) || 0);
+        totalSsoNormal += sNorm;
+        totalSsoGenset += sGen;
+        totalSsoUps += sUps;
         total15A += (Number(r.sso15) || 0);
       });
 
@@ -1474,11 +1505,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800';
       document.getElementById('kpiLpdSub').textContent = `Cahaya: ${(totalLightKw * 1000).toFixed(0)} W (${isAuditMode ? totalDrawnUnits : totalLampUnits} unit)`;
 
-      renderSoaTable(lpdLimit, totalRoomArea, totalLampUnits, totalDrawnUnits, totalLightKw, totalEfUnits, totalFanUnits, total13A, total15A, avgLpd, totalRoomTclKw);
+      renderSoaTable(lpdLimit, totalRoomArea, totalLampUnits, totalDrawnUnits, totalLightKw, totalEfUnits, totalFanUnits, totalSsoNormal, totalSsoGenset, totalSsoUps, total15A, avgLpd, totalRoomTclKw);
       renderMechTable(totalMechTclKw, totalMechMdKw);
       const imbalancePct = renderDbAndSld(incomer, chosenGenset);
       const d11Data = renderCableAndSolar(roofAreaVal(), solarCheck, ibAmp, incomer, totalMdKw);
-      renderElvGrid(totalRoomArea, total13A);
+      renderElvGrid(totalRoomArea, totalSsoNormal + totalSsoGenset + totalSsoUps);
       renderAuditChecklist();
 
       let techIssues = 0;
@@ -1527,7 +1558,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const toBoard = document.getElementById('d11ToBoard').value || 'SSB / DB UTAMA';
       const todayStr = new Date().toLocaleDateString('ms-MY');
 
-      // Load List Rows (with automatic bedhead socket split)
+      // Load List Rows (Uniform Supply Labels: Normal | Essential (Genset) | Essential (UPS))
       let itemNo = 1;
       let llBodyHtml = '';
       appState.rooms.forEach(r => {
@@ -1536,44 +1567,47 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         const lTcl = (lamps * lum.watt) / 1000;
         const lMd = lTcl * 0.90;
         const lAmp = (lMd * 1000) / (1.732 * 400 * 0.85);
-        llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — ${lum.label}</td><td class="text-center">${r.supplyType || 'Normal'}</td><td class="text-right">${lamps}</td><td class="text-right">${(lum.watt/1000).toFixed(3)}</td><td class="text-right">${lTcl.toFixed(2)}</td><td class="text-right">0.90</td><td class="text-right">${lMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${lAmp.toFixed(2)}</td></tr>`;
+        const roomSupLabel = (r.supplyType || 'Normal') === 'Essential' ? 'Essential (Genset)' : (r.supplyType || 'Normal');
+        llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — ${lum.label}</td><td class="text-center">${roomSupLabel}</td><td class="text-right">${lamps}</td><td class="text-right">${(lum.watt/1000).toFixed(3)}</td><td class="text-right">${lTcl.toFixed(2)}</td><td class="text-right">0.90</td><td class="text-right">${lMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${lAmp.toFixed(2)}</td></tr>`;
 
         if ((r.exhaustFan || 0) > 0) {
           const efTcl = (r.exhaustFan * 61) / 1000;
           const efAmp = (efTcl * 1000) / (1.732 * 400 * 0.85);
-          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — Exhaust Fan (61W)</td><td class="text-center">${r.supplyType || 'Normal'}</td><td class="text-right">${r.exhaustFan}</td><td class="text-right">0.061</td><td class="text-right">${efTcl.toFixed(2)}</td><td class="text-right">1.00</td><td class="text-right">${efTcl.toFixed(2)}</td><td class="text-center">DOL</td><td class="text-center">3</td><td class="text-right">${efAmp.toFixed(2)}</td></tr>`;
+          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — Exhaust Fan (61W)</td><td class="text-center">${roomSupLabel}</td><td class="text-right">${r.exhaustFan}</td><td class="text-right">0.061</td><td class="text-right">${efTcl.toFixed(2)}</td><td class="text-right">1.00</td><td class="text-right">${efTcl.toFixed(2)}</td><td class="text-center">DOL</td><td class="text-center">3</td><td class="text-right">${efAmp.toFixed(2)}</td></tr>`;
         }
         if ((r.ceilingFan || 0) > 0) {
           const cfTcl = (r.ceilingFan * 80) / 1000;
           const cfAmp = (cfTcl * 1000) / (1.732 * 400 * 0.85);
-          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — Ceiling / Wall Fan (80W)</td><td class="text-center">${r.supplyType || 'Normal'}</td><td class="text-right">${r.ceilingFan}</td><td class="text-right">0.080</td><td class="text-right">${cfTcl.toFixed(2)}</td><td class="text-right">1.00</td><td class="text-right">${cfTcl.toFixed(2)}</td><td class="text-center">DOL</td><td class="text-center">3</td><td class="text-right">${cfAmp.toFixed(2)}</td></tr>`;
+          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — Ceiling / Wall Fan (80W)</td><td class="text-center">${roomSupLabel}</td><td class="text-right">${r.ceilingFan}</td><td class="text-right">0.080</td><td class="text-right">${cfTcl.toFixed(2)}</td><td class="text-right">1.00</td><td class="text-right">${cfTcl.toFixed(2)}</td><td class="text-center">DOL</td><td class="text-center">3</td><td class="text-right">${cfAmp.toFixed(2)}</td></tr>`;
         }
 
-        const { normSso, essSso, upsSso } = splitRoomSockets(r);
-        if (normSso > 0) {
-          const nTcl = normSso * 0.25;
+        const sNorm = Number(r.ssoNormal) || 0;
+        const sGen = Number(r.ssoGenset) || 0;
+        const sUps = Number(r.ssoUps) || 0;
+        if (sNorm > 0) {
+          const nTcl = sNorm * 0.25;
           const nMd = nTcl * 0.50;
           const nAmp = (nMd * 1000) / (1.732 * 400 * 0.85);
-          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — 13A SSO (DB-LP Normal)</td><td class="text-center">Normal</td><td class="text-right">${normSso}</td><td class="text-right">0.250</td><td class="text-right">${nTcl.toFixed(2)}</td><td class="text-right">0.50</td><td class="text-right">${nMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${nAmp.toFixed(2)}</td></tr>`;
+          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — 13A Switch Socket Outlet (SSO)</td><td class="text-center">Normal</td><td class="text-right">${sNorm}</td><td class="text-right">0.250</td><td class="text-right">${nTcl.toFixed(2)}</td><td class="text-right">0.50</td><td class="text-right">${nMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${nAmp.toFixed(2)}</td></tr>`;
         }
-        if (essSso > 0) {
-          const eTcl = essSso * 0.25;
+        if (sGen > 0) {
+          const eTcl = sGen * 0.25;
           const eMd = eTcl * 0.50;
           const eAmp = (eMd * 1000) / (1.732 * 400 * 0.85);
-          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — 13A SSO (DB-LP Essential)</td><td class="text-center">Essential</td><td class="text-right">${essSso}</td><td class="text-right">0.250</td><td class="text-right">${eTcl.toFixed(2)}</td><td class="text-right">0.50</td><td class="text-right">${eMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${eAmp.toFixed(2)}</td></tr>`;
+          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — 13A Switch Socket Outlet (SSO)</td><td class="text-center">Essential (Genset)</td><td class="text-right">${sGen}</td><td class="text-right">0.250</td><td class="text-right">${eTcl.toFixed(2)}</td><td class="text-right">0.50</td><td class="text-right">${eMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${eAmp.toFixed(2)}</td></tr>`;
         }
-        if (upsSso > 0) {
-          const uTcl = upsSso * 0.25;
+        if (sUps > 0) {
+          const uTcl = sUps * 0.25;
           const uMd = uTcl * 1.00;
           const uAmp = (uMd * 1000) / (1.732 * 400 * 0.85);
-          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — 13A SSO (DB-UPS Kritikal)</td><td class="text-center">Essential (UPS)</td><td class="text-right">${upsSso}</td><td class="text-right">0.250</td><td class="text-right">${uTcl.toFixed(2)}</td><td class="text-right">1.00</td><td class="text-right">${uMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${uAmp.toFixed(2)}</td></tr>`;
+          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — 13A Switch Socket Outlet (SSO)</td><td class="text-center">Essential (UPS)</td><td class="text-right">${sUps}</td><td class="text-right">0.250</td><td class="text-right">${uTcl.toFixed(2)}</td><td class="text-right">1.00</td><td class="text-right">${uMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${uAmp.toFixed(2)}</td></tr>`;
         }
 
         if ((r.sso15 || 0) > 0) {
           const iTcl = r.sso15 * 1.50;
           const iMd = iTcl * 0.60;
           const iAmp = (iMd * 1000) / (1.732 * 400 * 0.85);
-          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — 15A SSO / Isolator</td><td class="text-center">${r.supplyType || 'Normal'}</td><td class="text-right">${r.sso15}</td><td class="text-right">1.500</td><td class="text-right">${iTcl.toFixed(2)}</td><td class="text-right">0.60</td><td class="text-right">${iMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${iAmp.toFixed(2)}</td></tr>`;
+          llBodyHtml += `<tr><td class="text-center">${itemNo++}</td><td>${r.name} — 15A SSO / Isolator</td><td class="text-center">${roomSupLabel}</td><td class="text-right">${r.sso15}</td><td class="text-right">1.500</td><td class="text-right">${iTcl.toFixed(2)}</td><td class="text-right">0.60</td><td class="text-right">${iMd.toFixed(2)}</td><td class="text-center">-</td><td class="text-center">3</td><td class="text-right">${iAmp.toFixed(2)}</td></tr>`;
         }
       });
 
@@ -1819,7 +1853,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     // ==================== RENDER TAB 2: SOA TABLE ====================
-    function renderSoaTable(lpdLimit, totalRoomArea, totalLampUnits, totalDrawnUnits, totalLightKw, totalEfUnits, totalFanUnits, total13A, total15A, avgLpd, totalRoomTclKw) {
+    function renderSoaTable(lpdLimit, totalRoomArea, totalLampUnits, totalDrawnUnits, totalLightKw, totalEfUnits, totalFanUnits, totalSsoNormal, totalSsoGenset, totalSsoUps, total15A, avgLpd, totalRoomTclKw) {
       const isAuditMode = appState.operationMode === 3;
       const thDrawn = document.getElementById('thDrawnLamps');
       const thDiff = document.getElementById('thDiffLamps');
@@ -1828,8 +1862,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       if (thDiff) thDiff.classList.toggle('hidden', !isAuditMode);
       if (hint) {
         hint.innerHTML = isAuditMode
-          ? '<span class="text-amber-800 font-semibold">Mod Semakan Lukisan Aktif:</span> Bandingkan <strong>Lampu Auto (Formula KKM)</strong> dengan <strong>Lampu Lukisan</strong> daripada pelan perunding, serta semak <strong>Sisihan</strong>, <strong>Exhaust Fan (61W)</strong> dan pecahan automatik soket katil.'
-          : 'Masukkan <strong>Panjang (L) × Lebar (W) × Tinggi (H)</strong>, pilih <strong>Bekalan (Normal/Essential)</strong> dan <strong>Kategori Piawai</strong> — sistem mengira <strong>Room Index (k)</strong>, <strong>CoU</strong>, <strong>Lampu Auto</strong>, dan pecahan automatik soket katil (<strong>Wad Am: 50% Ess / 50% Normal</strong> | <strong>ICU Kump. 2: 50% DB-LP / 50% DB-UPS</strong>).';
+          ? '<span class="text-amber-800 font-semibold">Mod Semakan Lukisan Aktif:</span> Bandingkan <strong>Lampu Auto (Formula KKM)</strong> dengan <strong>Lampu Lukisan</strong> daripada pelan perunding, serta semak kuantiti soket <strong>SSO Normal</strong>, <strong>SSO Genset</strong> &amp; <strong>SSO UPS</strong>.'
+          : 'Masukkan dimensi <strong>(L × W × H)</strong> dan pilih kategori — sistem mengira <strong>Lampu Auto</strong>, <strong>Exhaust Fan</strong>, dan mengisi pecahan soket <strong>SSO Normal</strong>, <strong>SSO Genset</strong> &amp; <strong>SSO UPS</strong> secara automatik (boleh sunting terus dalam kotak masing-masing).';
       }
 
       const tbody = document.getElementById('soaTableBody');
@@ -1846,11 +1880,8 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         const lightKw = (activeCount * lum.watt) / 1000;
         const fanKw = ((Number(r.exhaustFan) || 0) * 0.061) + ((Number(r.ceilingFan) || 0) * 0.080);
         const lpd = r.area > 0 ? (lightKw * 1000) / r.area : 0;
-        const tcl = lightKw + fanKw + ((Number(r.sso13) || 0) * 0.25) + ((Number(r.sso15) || 0) * 1.5);
-        const { normSso, essSso, upsSso } = splitRoomSockets(r);
-        const splitHint = upsSso > 0
-          ? `Pecahan Auto ICU: ${essSso} DB-LP + ${upsSso} DB-UPS`
-          : (normSso > 0 && essSso > 0 ? `Pecahan Auto Wad: ${essSso} Essential + ${normSso} Normal` : `100% ${sup}`);
+        const totalRoomSockets = (Number(r.ssoNormal) || 0) + (Number(r.ssoGenset) || 0) + (Number(r.ssoUps) || 0);
+        const tcl = lightKw + fanKw + (totalRoomSockets * 0.25) + ((Number(r.sso15) || 0) * 1.5);
 
         const catOptions = Object.keys(ROOM_STANDARDS).map(key =>
           `<option value="${key}" ${cat === key ? 'selected' : ''}>${ROOM_STANDARDS[key].label}</option>`
@@ -1863,11 +1894,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         return `
           <tr class="hover:bg-slate-50 ${lum.type === 'Fluorescent' ? 'bg-rose-50/40' : ''}">
             <td class="p-1.5 text-center font-bold text-slate-500">${idx + 1}</td>
-            <td class="p-1.5"><input type="text" value="${r.name}" title="${r.name}" onchange="appState.rooms[${idx}].name=this.value; recalculateAll()" class="w-full min-w-[230px] border border-slate-200 rounded px-2.5 py-1 font-semibold text-slate-900" /></td>
+            <td class="p-1.5"><input type="text" value="${r.name}" title="${r.name}" onchange="appState.rooms[${idx}].name=this.value; recalculateAll()" class="w-full min-w-[220px] border border-slate-200 rounded px-2.5 py-1 font-semibold text-slate-900" /></td>
             <td class="p-1.5">
-              <select onchange="appState.rooms[${idx}].supplyType=this.value; recalculateAll()" class="border border-slate-200 rounded px-1.5 py-1 font-bold ${sup === 'Essential (UPS)' ? 'bg-purple-50 text-purple-900 border-purple-300' : (sup === 'Essential' ? 'bg-amber-50 text-amber-900 border-amber-300' : 'bg-white text-slate-700')}">
+              <select onchange="onRoomSupplyChange(${idx}, this.value)" class="border border-slate-200 rounded px-1.5 py-1 font-bold ${sup === 'Essential (UPS)' ? 'bg-purple-50 text-purple-900 border-purple-300' : (sup === 'Essential' ? 'bg-amber-50 text-amber-900 border-amber-300' : 'bg-white text-slate-700')}">
                 <option value="Normal" ${sup === 'Normal' ? 'selected' : ''}>Normal</option>
-                <option value="Essential" ${sup === 'Essential' ? 'selected' : ''}>Essential</option>
+                <option value="Essential" ${sup === 'Essential' ? 'selected' : ''}>Essential (Genset)</option>
                 <option value="Essential (UPS)" ${sup === 'Essential (UPS)' ? 'selected' : ''}>Essential (UPS)</option>
               </select>
             </td>
@@ -1910,7 +1941,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
             ` : ''}
             <td class="p-1.5 text-right bg-cyan-50/40"><input type="number" min="0" value="${r.exhaustFan || 0}" onchange="appState.rooms[${idx}].exhaustFan=+this.value; recalculateAll()" title="Auto Rule of Thumb: ⌈Luas/12m²⌉ (61W/unit)" class="w-14 text-right border border-cyan-300 bg-white rounded px-1.5 py-1 font-semibold text-cyan-900" /></td>
             <td class="p-1.5 text-right bg-cyan-50/40"><input type="number" min="0" value="${r.ceilingFan || 0}" onchange="appState.rooms[${idx}].ceilingFan=+this.value; recalculateAll()" title="Bilangan Kipas Siling / Dinding (80W/unit)" class="w-14 text-right border border-cyan-300 bg-white rounded px-1.5 py-1 font-semibold text-cyan-900" /></td>
-            <td class="p-1.5 text-right"><input type="number" min="0" value="${r.sso13}" title="${splitHint}" onchange="appState.rooms[${idx}].sso13=+this.value; recalculateAll()" class="w-14 text-right border border-slate-200 rounded px-1.5 py-1 font-semibold" /></td>
+            <td class="p-1.5 text-right bg-slate-50"><input type="number" min="0" value="${r.ssoNormal || 0}" onchange="appState.rooms[${idx}].ssoNormal=+this.value; recalculateAll()" title="13A SSO Bekalan Normal (DF 0.50)" class="w-12 text-right border border-slate-300 bg-white rounded px-1 py-1 font-semibold text-slate-800" /></td>
+            <td class="p-1.5 text-right bg-amber-50/50"><input type="number" min="0" value="${r.ssoGenset || 0}" onchange="appState.rooms[${idx}].ssoGenset=+this.value; recalculateAll()" title="13A SSO Bekalan Essential Genset (DF 0.50)" class="w-12 text-right border border-amber-300 bg-white rounded px-1 py-1 font-semibold text-amber-900" /></td>
+            <td class="p-1.5 text-right bg-purple-50/50"><input type="number" min="0" value="${r.ssoUps || 0}" onchange="appState.rooms[${idx}].ssoUps=+this.value; recalculateAll()" title="13A SSO Bekalan Kritikal UPS (DF 1.00)" class="w-12 text-right border border-purple-300 bg-white rounded px-1 py-1 font-semibold text-purple-900" /></td>
             <td class="p-1.5 text-right"><input type="number" min="0" value="${r.sso15}" onchange="appState.rooms[${idx}].sso15=+this.value; recalculateAll()" class="w-12 text-right border border-slate-200 rounded px-1.5 py-1" /></td>
             <td class="p-1.5 text-right font-bold ${lpd > lpdLimit ? 'text-rose-600' : 'text-emerald-700'}">${lpd.toFixed(2)}</td>
             <td class="p-1.5 text-right font-bold text-slate-900">${tcl.toFixed(2)}</td>
@@ -1932,7 +1965,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
             ${isAuditMode ? `<td class="p-2 text-right text-amber-900">${totalDrawnUnits}</td><td class="p-2 text-right">${diffTot > 0 ? '+' + diffTot : diffTot}</td>` : ''}
             <td class="p-2 text-right text-cyan-900">${totalEfUnits}</td>
             <td class="p-2 text-right text-cyan-900">${totalFanUnits}</td>
-            <td class="p-2 text-right">${total13A}</td>
+            <td class="p-2 text-right text-slate-800">${totalSsoNormal}</td>
+            <td class="p-2 text-right text-amber-900">${totalSsoGenset}</td>
+            <td class="p-2 text-right text-purple-900">${totalSsoUps}</td>
             <td class="p-2 text-right">${total15A}</td>
             <td class="p-2 text-right ${avgLpd > lpdLimit ? 'text-rose-600' : 'text-emerald-700'}">${avgLpd.toFixed(2)}</td>
             <td class="p-2 text-right text-slate-950">${totalRoomTclKw.toFixed(2)}</td>
@@ -2258,57 +2293,60 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       ];
 
       let itemNo = 1;
-      llRows.push(['', 'A. DB-LP / DB-SSO / DB-UPS (BEBAN RUANG: PENCAHAYAAN, EXHAUST FAN & SOKET)', '', '', '', '', '', '', '', '', '', '']);
+      llRows.push(['', 'A. BEBAN RUANG (PENCAHAYAAN, EXHAUST FAN, KIPAS & SOKET 13A/15A)', '', '', '', '', '', '', '', '', '', '']);
       appState.rooms.forEach(r => {
         const lum = LUMINAIRE_LIBRARY[r.luminaireKey] || LUMINAIRE_LIBRARY.led_panel_36;
         const lamps = isAuditMode ? (r.drawnQty ?? r.ledQty) : r.ledQty;
         const lTcl = Number(((lamps * lum.watt) / 1000).toFixed(3));
         const lMd = Number((lTcl * 0.90).toFixed(3));
         const lAmp = Number(((lMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
-        llRows.push([itemNo++, `${r.name} — ${lum.label}`, r.supplyType || 'Normal', lamps, Number((lum.watt / 1000).toFixed(3)), lTcl, 0.90, lMd, '-', 3, lAmp, 'Lumen Method']);
+        const roomSupLabel = (r.supplyType || 'Normal') === 'Essential' ? 'Essential (Genset)' : (r.supplyType || 'Normal');
+        llRows.push([itemNo++, `${r.name} — ${lum.label}`, roomSupLabel, lamps, Number((lum.watt / 1000).toFixed(3)), lTcl, 0.90, lMd, '-', 3, lAmp, 'Lumen Method']);
 
         if ((r.exhaustFan || 0) > 0) {
           const efTcl = Number(((r.exhaustFan * 61) / 1000).toFixed(3));
           const efMd = Number((efTcl * 1.0).toFixed(3));
           const efAmp = Number(((efMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
-          llRows.push([itemNo++, `${r.name} — Exhaust Fan (61W)`, r.supplyType || 'Normal', r.exhaustFan, 0.061, efTcl, 1.00, efMd, 'DOL', 3, efAmp, 'C2.16']);
+          llRows.push([itemNo++, `${r.name} — Exhaust Fan (61W)`, roomSupLabel, r.exhaustFan, 0.061, efTcl, 1.00, efMd, 'DOL', 3, efAmp, 'C2.16']);
         }
         if ((r.ceilingFan || 0) > 0) {
           const cfTcl = Number(((r.ceilingFan * 80) / 1000).toFixed(3));
           const cfMd = Number((cfTcl * 1.0).toFixed(3));
           const cfAmp = Number(((cfMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
-          llRows.push([itemNo++, `${r.name} — Ceiling / Wall Fan (80W)`, r.supplyType || 'Normal', r.ceilingFan, 0.080, cfTcl, 1.00, cfMd, 'DOL', 3, cfAmp, '']);
+          llRows.push([itemNo++, `${r.name} — Ceiling / Wall Fan (80W)`, roomSupLabel, r.ceilingFan, 0.080, cfTcl, 1.00, cfMd, 'DOL', 3, cfAmp, '']);
         }
 
-        const { normSso, essSso, upsSso } = splitRoomSockets(r);
-        if (normSso > 0) {
-          const nTcl = Number((normSso * 0.25).toFixed(3));
+        const sNorm = Number(r.ssoNormal) || 0;
+        const sGen = Number(r.ssoGenset) || 0;
+        const sUps = Number(r.ssoUps) || 0;
+        if (sNorm > 0) {
+          const nTcl = Number((sNorm * 0.25).toFixed(3));
           const nMd = Number((nTcl * 0.50).toFixed(3));
           const nAmp = Number(((nMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
-          llRows.push([itemNo++, `${r.name} — 13A SSO (DB-LP Normal)`, 'Normal', normSso, 0.250, nTcl, 0.50, nMd, '-', 3, nAmp, 'Auto-Split']);
+          llRows.push([itemNo++, `${r.name} — 13A Switch Socket Outlet (SSO)`, 'Normal', sNorm, 0.250, nTcl, 0.50, nMd, '-', 3, nAmp, '']);
         }
-        if (essSso > 0) {
-          const eTcl = Number((essSso * 0.25).toFixed(3));
+        if (sGen > 0) {
+          const eTcl = Number((sGen * 0.25).toFixed(3));
           const eMd = Number((eTcl * 0.50).toFixed(3));
           const eAmp = Number(((eMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
-          llRows.push([itemNo++, `${r.name} — 13A SSO (DB-LP Essential)`, 'Essential', essSso, 0.250, eTcl, 0.50, eMd, '-', 3, eAmp, 'Auto-Split']);
+          llRows.push([itemNo++, `${r.name} — 13A Switch Socket Outlet (SSO)`, 'Essential (Genset)', sGen, 0.250, eTcl, 0.50, eMd, '-', 3, eAmp, '']);
         }
-        if (upsSso > 0) {
-          const uTcl = Number((upsSso * 0.25).toFixed(3));
+        if (sUps > 0) {
+          const uTcl = Number((sUps * 0.25).toFixed(3));
           const uMd = Number((uTcl * 1.00).toFixed(3));
           const uAmp = Number(((uMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
-          llRows.push([itemNo++, `${r.name} — 13A SSO (DB-UPS Kritikal)`, 'Essential (UPS)', upsSso, 0.250, uTcl, 1.00, uMd, '-', 3, uAmp, 'Group 2 UPS']);
+          llRows.push([itemNo++, `${r.name} — 13A Switch Socket Outlet (SSO)`, 'Essential (UPS)', sUps, 0.250, uTcl, 1.00, uMd, '-', 3, uAmp, 'Group 2 UPS']);
         }
 
         if ((r.sso15 || 0) > 0) {
           const iTcl = Number((r.sso15 * 1.50).toFixed(3));
           const iMd = Number((iTcl * 0.60).toFixed(3));
           const iAmp = Number(((iMd * 1000) / (1.732 * 400 * 0.85)).toFixed(2));
-          llRows.push([itemNo++, `${r.name} — 15A SSO / Isolator`, r.supplyType || 'Normal', r.sso15, 1.500, iTcl, 0.60, iMd, '-', 3, iAmp, '']);
+          llRows.push([itemNo++, `${r.name} — 15A SSO / Isolator`, roomSupLabel, r.sso15, 1.500, iTcl, 0.60, iMd, '-', 3, iAmp, '']);
         }
       });
 
-      llRows.push(['', 'B. PANEL-MECH / PERUBATAN (BEBAN MEKANIKAL & KHAS)', '', '', '', '', '', '', '', '', '', '']);
+      llRows.push(['', 'B. BEBAN MEKANIKAL & PERUBATAN KHAS', '', '', '', '', '', '', '', '', '', '']);
       appState.mechLoads.forEach(mech => {
         const mTcl = Number((mech.qty * mech.kw).toFixed(2));
         const mMd = Number((mTcl * mech.df).toFixed(2));
@@ -2417,9 +2455,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const formSnap = getFormSnapshot();
       const sysRows = Object.keys(formSnap).map(k => ['META', k, formSnap[k]]);
       sysRows.push([]);
-      sysRows.push(['ROOM_HEADER', 'name', 'supplyType', 'category', 'length', 'width', 'height', 'refPlane', 'cou', 'luminaireKey', 'drawnQty', 'exhaustFan', 'ceilingFan', 'sso13', 'sso15']);
+      sysRows.push(['ROOM_HEADER_V2', 'name', 'supplyType', 'category', 'length', 'width', 'height', 'refPlane', 'cou', 'luminaireKey', 'drawnQty', 'exhaustFan', 'ceilingFan', 'ssoNormal', 'ssoGenset', 'ssoUps', 'sso15']);
       appState.rooms.forEach(r => {
-        sysRows.push(['ROOM', r.name, r.supplyType || 'Normal', r.category, r.length, r.width, r.height, r.refPlane, r.cou, r.luminaireKey, r.drawnQty, r.exhaustFan || 0, r.ceilingFan || 0, r.sso13, r.sso15]);
+        sysRows.push(['ROOM_V2', r.name, r.supplyType || 'Normal', r.category, r.length, r.width, r.height, r.refPlane, r.cou, r.luminaireKey, r.drawnQty, r.exhaustFan || 0, r.ceilingFan || 0, r.ssoNormal || 0, r.ssoGenset || 0, r.ssoUps || 0, r.sso15 || 0]);
       });
       sysRows.push([]);
       sysRows.push(['MECH_HEADER', 'name', 'category', 'qty', 'kw', 'df']);
@@ -2464,6 +2502,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
                 if (el.type === 'checkbox') el.checked = (r[2] === true || r[2] === 'true' || r[2] === 'TRUE');
                 else el.value = r[2];
               }
+            } else if (r[0] === 'ROOM_V2') {
+              const explicitSplit = { ssoNormal: Number(r[13]) || 0, ssoGenset: Number(r[14]) || 0, ssoUps: Number(r[15]) || 0 };
+              const obj = buildRoomObj(r[1], r[3], Number(r[4]), Number(r[5]), Number(r[6]), Number(r[7]), r[9], 0, Number(r[16]), Number(r[11]), Number(r[12]), Number(r[10]), r[2], explicitSplit);
+              if (r[8]) obj.cou = Number(r[8]);
+              importedRooms.push(obj);
             } else if (r[0] === 'ROOM') {
               const obj = buildRoomObj(r[1], r[3], Number(r[4]), Number(r[5]), Number(r[6]), Number(r[7]), r[9], Number(r[13]), Number(r[14]), Number(r[11]), Number(r[12]), Number(r[10]), r[2]);
               if (r[8]) obj.cou = Number(r[8]);
