@@ -2259,8 +2259,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         powerCircuits: essPowerCircuits
       });
 
+      const hasUpsLoad = db.dbUpsMd > 0 || db.totalSsoUps > 0;
       const upsStartX = Math.max(lp2.endX + 75, 940);
-      const upsBay = renderCadDbBay({
+      const upsBay = hasUpsLoad ? renderCadDbBay({
         startX: upsStartX,
         busY: 295,
         dbName: 'DB-UPS (CRITICAL)',
@@ -2268,13 +2269,11 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         mdKw: db.dbUpsMd,
         incomerText: brkUps,
         lightCircuits: [],
-        powerCircuits: upsPowerCircuits.length > 0 ? upsPowerCircuits : [{
-          amp: '20A', cableKey: 'NONE', cable1: '', cable2: '', load1: 'SPARE', load2: ''
-        }]
-      });
+        powerCircuits: upsPowerCircuits
+      }) : { svg: '', width: 0, feederX: lp2.feederX + 90, endX: lp2.endX };
 
       // Kira lebar kanvas keseluruhan secara dinamik supaya Title Block sentiasa di sebelah kanan dengan margin selamat
-      const contentRightX = Math.max(lp2.endX + 180, upsBay.endX + 95, 1340);
+      const contentRightX = Math.max(lp2.endX + 210, hasUpsLoad ? upsBay.endX + 95 : lp2.endX + 210, 1280);
       const titleBlockW = 230;
       const svgW = contentRightX + titleBlockW + 20;
       const svgH = 1040;
@@ -2332,9 +2331,10 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         <!-- SUBMAIN FEEDER CABLE CALLOUTS (JKR L-S SPEC ON FEEDERS FROM MSB/EMSB TO DBs) -->
         <text x="${lp1.feederX - 6}" y="618" font-size="5.3" font-weight="bold" text-anchor="end">${getSubmainCableSpec(brkNorm, db.dbNormMd).spec}</text>
         <text x="${lp2.feederX - 6}" y="618" font-size="5.3" font-weight="bold" text-anchor="end">${getSubmainCableSpec(brkEss, db.dbEssMd).spec}</text>
-        <text x="${upsBay.feederX - 6}" y="618" font-size="5.3" font-weight="bold" text-anchor="end">${getSubmainCableSpec(brkUps, db.dbUpsMd).spec}</text>
+        ${hasUpsLoad ? `<text x="${upsBay.feederX - 6}" y="618" font-size="5.3" font-weight="bold" text-anchor="end">${getSubmainCableSpec(brkUps, db.dbUpsMd).spec}</text>` : ''}
 
-        <!-- UPS UNIT, STATIC BYPASS & BATTERY BREAKER (BAWAH DB-UPS) -->
+        <!-- UPS UNIT, STATIC BYPASS & BATTERY BREAKER (HANYA JIKA ADA BEBAN KRITIKAL UPS) -->
+        ${hasUpsLoad ? `
         <rect x="${upsBay.startX}" y="425" width="${upsBay.width}" height="150" fill="none" stroke="#000" stroke-width="0.9" stroke-dasharray="5,3"/>
         <rect x="${upsBay.feederX - 58}" y="445" width="84" height="58" fill="#f8fafc" stroke="#000" stroke-width="1"/>
         <text x="${upsBay.feederX - 16}" y="463" font-size="7" font-weight="bold" text-anchor="middle">ONLINE UPS (${upsKva} kVA)</text>
@@ -2349,6 +2349,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         <rect x="${upsBay.feederX + 46}" y="462" width="44" height="24" fill="#fff" stroke="#000"/>
         <text x="${upsBay.feederX + 68}" y="473" font-size="5.8" font-weight="bold" text-anchor="middle">BATTERY</text>
         <text x="${upsBay.feederX + 68}" y="481" font-size="5.8" text-anchor="middle">BREAKER</text>
+        ` : ''}
 
         <!-- ==================== MAIN SWITCHBOARD (MSB / EMSB) & FULL CAD SYMBOLS ==================== -->
         <rect x="45" y="642" width="${contentRightX - 75}" height="255" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="6,3"/>
@@ -3388,56 +3389,100 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900'
         : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-900';
 
-      const normBrk = getStandardBreaker(dbSummary.dbNormMd);
-      const essBrk = getStandardBreaker(dbSummary.dbEssMd);
-      const upsBrk = getStandardBreaker(dbSummary.dbUpsMd);
-      const mechBrk = getStandardBreaker(dbSummary.totalMechMdKw);
+      const activeExecBays = [];
+      if (dbSummary.dbNormMd > 0) {
+        activeExecBays.push({
+          title: 'DB-LP (NORMAL)',
+          sub1: `MD: ${dbSummary.dbNormMd.toFixed(2)} kW | ${getStandardBreaker(dbSummary.dbNormMd)}`,
+          sub2: `Lampu/Kipas & ${dbSummary.totalSsoNormal} SSO Normal`,
+          fill: '#f1f5f9', stroke: '#475569', titleCol: '#0f172a', sub1Col: '#334155', sub2Col: '#64748b'
+        });
+      }
+      if (dbSummary.dbEssMd > 0) {
+        activeExecBays.push({
+          title: 'DB-LP (ESSENTIAL)',
+          sub1: `MD: ${dbSummary.dbEssMd.toFixed(2)} kW | ${getStandardBreaker(dbSummary.dbEssMd)}`,
+          sub2: `Lampu Ess & ${dbSummary.totalSsoGenset} SSO Genset`,
+          fill: '#fef3c7', stroke: '#d97706', titleCol: '#78350f', sub1Col: '#92400e', sub2Col: '#b45309'
+        });
+      }
+      if (dbSummary.dbUpsMd > 0 || dbSummary.totalSsoUps > 0) {
+        activeExecBays.push({
+          title: 'DB-UPS (KRITIKAL)',
+          sub1: `MD: ${dbSummary.dbUpsMd.toFixed(2)} kW | ${getStandardBreaker(dbSummary.dbUpsMd)}`,
+          sub2: `${dbSummary.totalSsoUps} SSO UPS (0ms Backup)`,
+          fill: '#f3e8ff', stroke: '#7e22ce', titleCol: '#581c87', sub1Col: '#6b21a8', sub2Col: '#7e22ce'
+        });
+      }
+      if (dbSummary.totalMechMdKw > 0) {
+        activeExecBays.push({
+          title: 'PANEL MEKANIKAL',
+          sub1: `MD: ${dbSummary.totalMechMdKw.toFixed(2)} kW | ${getStandardBreaker(dbSummary.totalMechMdKw)}`,
+          sub2: 'HVAC, HEPA & Khas',
+          fill: '#e0f2fe', stroke: '#0284c7', titleCol: '#0c4a6e', sub1Col: '#0369a1', sub2Col: '#0284c7'
+        });
+      }
+      if (!isAutoSync) {
+        appState.dbList.forEach(db => {
+          const md = (Number(db.l1) || 0) + (Number(db.l2) || 0) + (Number(db.l3) || 0);
+          if (!activeExecBays.some(b => b.title.toLowerCase() === db.code.toLowerCase())) {
+            activeExecBays.push({
+              title: db.code.toUpperCase(),
+              sub1: `MD: ${md.toFixed(2)} kW | ${getStandardBreaker(md)}`,
+              sub2: db.desc.slice(0, 32),
+              fill: '#f8fafc', stroke: '#475569', titleCol: '#0f172a', sub1Col: '#334155', sub2Col: '#64748b'
+            });
+          }
+        });
+      }
+
+      const bayCount = Math.max(1, activeExecBays.length);
+      const totalBarW = 810;
+      const gap = 16;
+      const boxW = Math.min(245, Math.floor((totalBarW - gap * (bayCount - 1)) / bayCount));
+      const totalRowW = bayCount * boxW + (bayCount - 1) * gap;
+      const startRowX = 30 + Math.floor((totalBarW - totalRowW) / 2);
+
+      const baysSvg = activeExecBays.map((b, idx) => {
+        const bx = startRowX + idx * (boxW + gap);
+        const cx = bx + boxW / 2;
+        return `
+          <line x1="${cx}" y1="129" x2="${cx}" y2="160" stroke="#334155" stroke-width="2" />
+          <rect x="${bx}" y="160" width="${boxW}" height="52" rx="5" fill="${b.fill}" stroke="${b.stroke}" stroke-width="1.5" />
+          <text x="${cx}" y="178" fill="${b.titleCol}" font-size="10" font-weight="bold" text-anchor="middle">${b.title}</text>
+          <text x="${cx}" y="191" fill="${b.sub1Col}" font-size="9" text-anchor="middle">${b.sub1}</text>
+          <text x="${cx}" y="203" fill="${b.sub2Col}" font-size="8.5" text-anchor="middle">${b.sub2}</text>
+        `;
+      }).join('');
+
+      const capBlockSvg = (d11Data.capStatus === 'new' || d11Data.capStatus === 'existing') ? `
+        <rect x="240" y="12" width="210" height="46" rx="6" fill="#1e3a8a" ${d11Data.capStatus === 'existing' ? 'stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="4,2"' : ''} />
+        <text x="345" y="31" fill="#93c5fd" font-size="10.5" font-weight="bold" text-anchor="middle">${d11Data.capStatus === 'existing' ? 'EXISTING CAPACITOR BANK' : 'CAPACITOR BANK (525V)'}</text>
+        <text x="345" y="46" fill="#ffffff" font-size="9" text-anchor="middle">${d11Data.capStatus === 'existing' ? d11Data.exCapBankKvar + ' kVAR (Retained)' : d11Data.chosenCapBank + ' kVAR (' + d11Data.capStepInfo.text + ')'}</text>
+        <line x1="345" y1="58" x2="345" y2="95" stroke="#1e3a8a" stroke-width="2" stroke-dasharray="4,2" />
+      ` : '';
+
+      const gensetBlockSvg = d11Data.gensetStatus !== 'none' ? `
+        <rect x="620" y="12" width="220" height="46" rx="6" fill="#92400e" ${d11Data.gensetStatus === 'existing' ? 'stroke="#fde68a" stroke-width="1.5" stroke-dasharray="4,2"' : ''} />
+        <text x="730" y="31" fill="#fef3c7" font-size="11" font-weight="bold" text-anchor="middle">${d11Data.gensetStatus === 'existing' ? 'EXISTING STANDBY GENSET' : 'STANDBY GENSET'}</text>
+        <text x="730" y="46" fill="#ffffff" font-size="9.5" text-anchor="middle">${d11Data.gensetStatus === 'existing' ? d11Data.exGensetKva + ' kVA (Tap EMSB)' : chosenGenset + ' kVA Standby + 4P ATS'}</text>
+        <line x1="730" y1="58" x2="730" y2="95" stroke="#92400e" stroke-width="2.5" stroke-dasharray="5,3" />
+      ` : '';
 
       document.getElementById('sldContainer').innerHTML = `
         <svg viewBox="0 0 880 230" class="w-full min-w-[720px] h-auto font-sans">
           <rect x="30" y="12" width="180" height="46" rx="6" fill="#0f172a" />
           <text x="120" y="31" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">BEKALAN UTILITI (TNB / SEB)</text>
           <text x="120" y="46" fill="#ffffff" font-size="9.5" text-anchor="middle">4C ${d11Data.size}mm² XLPE (VD ${d11Data.totalVdPct.toFixed(2)}%)</text>
-
-          <rect x="240" y="12" width="210" height="46" rx="6" fill="#1e3a8a" />
-          <text x="345" y="31" fill="#93c5fd" font-size="10.5" font-weight="bold" text-anchor="middle">CAPACITOR BANK (525V)</text>
-          <text x="345" y="46" fill="#ffffff" font-size="9" text-anchor="middle">${d11Data.chosenCapBank} kVAR (${d11Data.capStepInfo.text})</text>
-
-          <rect x="620" y="12" width="220" height="46" rx="6" fill="#92400e" />
-          <text x="730" y="31" fill="#fef3c7" font-size="11" font-weight="bold" text-anchor="middle">STANDBY GENSET</text>
-          <text x="730" y="46" fill="#ffffff" font-size="9.5" text-anchor="middle">${chosenGenset} kVA Standby + 4P ATS</text>
-
           <line x1="120" y1="58" x2="120" y2="95" stroke="#0f172a" stroke-width="2.5" />
-          <line x1="345" y1="58" x2="345" y2="95" stroke="#1e3a8a" stroke-width="2" stroke-dasharray="4,2" />
-          <line x1="730" y1="58" x2="730" y2="95" stroke="#92400e" stroke-width="2.5" stroke-dasharray="5,3" />
+
+          ${capBlockSvg}
+          ${gensetBlockSvg}
 
           <rect x="30" y="95" width="810" height="34" rx="4" fill="#1e293b" />
           <text x="435" y="116" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">PAPAN SUIS UTAMA (MSB / EMSB) — INCOMER ${incomer}A 4P MCCB + SPD TYPE 1+2</text>
 
-          <line x1="125" y1="129" x2="125" y2="160" stroke="#334155" stroke-width="2" />
-          <line x1="330" y1="129" x2="330" y2="160" stroke="#334155" stroke-width="2" />
-          <line x1="535" y1="129" x2="535" y2="160" stroke="#334155" stroke-width="2" />
-          <line x1="740" y1="129" x2="740" y2="160" stroke="#334155" stroke-width="2" />
-
-          <rect x="35" y="160" width="180" height="52" rx="5" fill="#f1f5f9" stroke="#475569" stroke-width="1.5" />
-          <text x="125" y="178" fill="#0f172a" font-size="10" font-weight="bold" text-anchor="middle">DB-LP (NORMAL)</text>
-          <text x="125" y="191" fill="#334155" font-size="9" text-anchor="middle">MD: ${dbSummary.dbNormMd.toFixed(2)} kW | ${normBrk}</text>
-          <text x="125" y="203" fill="#64748b" font-size="8.5" text-anchor="middle">Lampu/Kipas &amp; ${dbSummary.totalSsoNormal} SSO Normal</text>
-
-          <rect x="240" y="160" width="180" height="52" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
-          <text x="330" y="178" fill="#78350f" font-size="10" font-weight="bold" text-anchor="middle">DB-LP (ESSENTIAL)</text>
-          <text x="330" y="191" fill="#92400e" font-size="9" text-anchor="middle">MD: ${dbSummary.dbEssMd.toFixed(2)} kW | ${essBrk}</text>
-          <text x="330" y="203" fill="#b45309" font-size="8.5" text-anchor="middle">Lampu Ess &amp; ${dbSummary.totalSsoGenset} SSO Genset</text>
-
-          <rect x="445" y="160" width="180" height="52" rx="5" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.5" />
-          <text x="535" y="178" fill="#581c87" font-size="10" font-weight="bold" text-anchor="middle">DB-UPS (KRITIKAL)</text>
-          <text x="535" y="191" fill="#6b21a8" font-size="9" text-anchor="middle">MD: ${dbSummary.dbUpsMd.toFixed(2)} kW | ${upsBrk}</text>
-          <text x="535" y="203" fill="#7e22ce" font-size="8.5" text-anchor="middle">${dbSummary.totalSsoUps} SSO UPS (0ms Backup)</text>
-
-          <rect x="650" y="160" width="180" height="52" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
-          <text x="740" y="178" fill="#0c4a6e" font-size="10" font-weight="bold" text-anchor="middle">PANEL MEKANIKAL</text>
-          <text x="740" y="191" fill="#0369a1" font-size="9" text-anchor="middle">MD: ${dbSummary.totalMechMdKw.toFixed(2)} kW | ${mechBrk}</text>
-          <text x="740" y="203" fill="#0284c7" font-size="8.5" text-anchor="middle">HVAC, HEPA &amp; Khas</text>
+          ${baysSvg}
         </svg>
       `;
       return imbPct;
