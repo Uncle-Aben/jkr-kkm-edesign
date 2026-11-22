@@ -4204,26 +4204,56 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         } else if (wb.Sheets['Jadual_SOA']) {
           const sheetRef = wb.Sheets['Jadual_SOA'];
           const rows = XLSX.utils.sheet_to_json(sheetRef);
+          const mapCat = (rawCat) => {
+            const s = String(rawCat || '').toLowerCase();
+            if (s.includes('kump. 2') || s.includes('icu') || s.includes('hybrid')) return 'icu_kump2';
+            if (s.includes('prosedur') || s.includes('ot') || s.includes('rawatan')) return 'prosedur_ot';
+            if (s.includes('m&e') || s.includes('server') || s.includes('ict')) return 'me_server';
+            if (s.includes('klinik') || s.includes('kaunter') || s.includes('pejabat')) return 'klinik_pejabat';
+            if (s.includes('tandas') || s.includes('utiliti') || s.includes('sluice') || s.includes('stor')) return 'koridor_utiliti';
+            if (ROOM_STANDARDS[rawCat]) return rawCat;
+            return 'wad_icu';
+          };
+          const mapLum = (rawLum, catKey) => {
+            const s = String(rawLum || '').toLowerCase();
+            if (LUMINAIRE_LIBRARY[rawLum]) return rawLum;
+            if (s.includes('3x9') || s.includes('3×9') || s.includes('27w') || s.includes('louver')) return 'led_t8_3x9';
+            if (s.includes('1x18') || s.includes('1×18') || s.includes('batten')) return 'led_t8_18';
+            if (s.includes('600×1200') || s.includes('600x1200') || s.includes('40w')) return 'led_panel_40';
+            if (s.includes('600×600') || s.includes('600x600') || s.includes('36w')) return 'led_panel_36';
+            if (s.includes('downlight 24') || s.includes('24w')) return 'led_dl_24';
+            if (s.includes('downlight 18') || s.includes('18w')) return 'led_dl_18';
+            if (s.includes('downlight 12') || s.includes('12w')) return 'led_dl_12';
+            if (s.includes('highbay') || s.includes('100w')) return 'led_hb_100';
+            return (ROOM_STANDARDS[catKey] || ROOM_STANDARDS.wad_icu).defaultLuminaire;
+          };
           if (rows.length > 0) {
-            appState.rooms = rows.map(r => {
-              const area = Number(r['Luas (m2)']) || 50;
-              const side = Number(Math.sqrt(area).toFixed(2));
-              const L = Number(r['L (m)']) || side;
-              const W = Number(r['W (m)']) || side;
-              const H = Number(r['H (m)']) || 3.0;
-              const refPlane = r['Paras Rujukan (m)'] !== undefined ? Number(r['Paras Rujukan (m)']) : 0.0;
-              const obj = buildRoomObj(
-                r['Nama Ruang'] || 'Ruang Import',
-                'wad_icu', L, W, H, refPlane, 'led_panel_36',
-                Number(r['13A SSO']) || 4,
-                Number(r['15A/Isolator']) || 0,
-                r['Exhaust Fan (61W)'] !== undefined ? Number(r['Exhaust Fan (61W)']) : null,
-                Number(r['Kipas (80W)']) || 0
-              );
-              if (r['CoU']) obj.cou = Number(r['CoU']);
-              if (r['Bil Lampu'] || r['Bil LED']) obj.drawnQty = Number(r['Bil Lampu'] || r['Bil LED']);
-              return obj;
-            });
+            appState.rooms = rows
+              .filter(r => r['Nama Ruang'] && !String(r['Nama Ruang']).toUpperCase().includes('JUMLAH'))
+              .map(r => {
+                const area = Number(r['Luas (m2)']) || 50;
+                const side = Number(Math.sqrt(area).toFixed(2));
+                const L = Number(r['L (m)']) || side;
+                const W = Number(r['W (m)']) || side;
+                const H = Number(r['H (m)']) || 3.0;
+                const catKey = mapCat(r['Kategori Piawai (Tab 2)'] || r['Kategori Piawai'] || r['Kategori']);
+                const std = ROOM_STANDARDS[catKey] || ROOM_STANDARDS.wad_icu;
+                const refPlane = r['Paras Rujukan (m)'] !== undefined ? Number(r['Paras Rujukan (m)']) : std.defaultRefPlane;
+                const lumKey = mapLum(r['Jenis Luminair'] || r['Luminair'], catKey);
+                const ssoVal = r['13A SSO'] !== undefined ? Number(r['13A SSO']) : calcAutoSso(L * W, catKey);
+                const isoVal = r['15A/Isolator'] !== undefined ? Number(r['15A/Isolator']) : std.defaultIso;
+                const obj = buildRoomObj(
+                  r['Nama Ruang'] || 'Ruang Import',
+                  catKey, L, W, H, refPlane, lumKey,
+                  ssoVal,
+                  isoVal,
+                  r['Exhaust Fan (61W)'] !== undefined ? Number(r['Exhaust Fan (61W)']) : null,
+                  r['Kipas (80W)'] !== undefined ? Number(r['Kipas (80W)']) : std.defaultFan
+                );
+                if (r['CoU']) obj.cou = Number(r['CoU']);
+                if (r['Bil Lampu'] || r['Bil LED']) obj.drawnQty = Number(r['Bil Lampu'] || r['Bil LED']);
+                return obj;
+              });
           }
         }
 
@@ -4514,3 +4544,4 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
   </script>
 </body>
 </html>
+Processed and analysed in code
