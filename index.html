@@ -7,8 +7,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
     .nav-item { transition: all 0.15s ease; }
@@ -1053,11 +1051,11 @@
                 <span class="font-bold text-amber-400">Skrip SQL Setup Pengasingan Data Pengguna (Supabase RLS)</span>
                 <button onclick="copySqlScript()" class="px-2.5 py-1 rounded bg-amber-500 text-slate-950 font-bold text-[11px]">Salin SQL</button>
               </div>
-              <pre id="sqlScriptContent" class="overflow-x-auto text-[11px] leading-relaxed text-emerald-300">-- SKRIP SQL UNTUK FIREBASE AUTH + SUPABASE DATABASE (user_id jenis TEXT)
+              <pre id="sqlScriptContent" class="overflow-x-auto text-[11px] leading-relaxed text-emerald-300">-- SKRIP SQL SUPABASE AUTH + PENGASINGAN DATA PENGGUNA (RLS)
 CREATE TABLE IF NOT EXISTS public.jkr_project_logs (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at TIMESTAMPTZ DEFAULT now(),
-  user_id TEXT NOT NULL,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE DEFAULT auth.uid(),
   project_name TEXT NOT NULL,
   project_ref TEXT,
   engineer_name TEXT,
@@ -1073,25 +1071,24 @@ CREATE TABLE IF NOT EXISTS public.jkr_project_logs (
   payload_json JSONB
 );
 
--- Tukar kolum user_id kepada TEXT jika jadual lama menggunakan UUID
-ALTER TABLE public.jkr_project_logs DROP CONSTRAINT IF EXISTS jkr_project_logs_user_id_fkey;
-ALTER TABLE public.jkr_project_logs ADD COLUMN IF NOT EXISTS user_id TEXT;
-ALTER TABLE public.jkr_project_logs ALTER COLUMN user_id TYPE TEXT USING user_id::text;
-ALTER TABLE public.jkr_project_logs ALTER COLUMN user_id DROP DEFAULT;
-
-ALTER TABLE public.jkr_project_logs ENABLE ROW LEVEL SECURITY;
-
+-- Padam semua polisi lama terlebih dahulu
 DROP POLICY IF EXISTS "Allow public access jkr_project_logs" ON public.jkr_project_logs;
 DROP POLICY IF EXISTS "User can only view own projects" ON public.jkr_project_logs;
 DROP POLICY IF EXISTS "User can only insert own projects" ON public.jkr_project_logs;
 DROP POLICY IF EXISTS "User can only update own projects" ON public.jkr_project_logs;
 DROP POLICY IF EXISTS "User can only delete own projects" ON public.jkr_project_logs;
-DROP POLICY IF EXISTS "Firebase user scoped access" ON public.jkr_project_logs;
 
-CREATE POLICY "Firebase user scoped access"
-ON public.jkr_project_logs FOR ALL
-USING (user_id IS NOT NULL AND length(user_id) > 10)
-WITH CHECK (user_id IS NOT NULL AND length(user_id) > 10);
+-- Pastikan kolum user_id adalah UUID terikat kepada auth.users(id)
+ALTER TABLE public.jkr_project_logs ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE public.jkr_project_logs ALTER COLUMN user_id TYPE UUID USING user_id::uuid;
+ALTER TABLE public.jkr_project_logs ALTER COLUMN user_id SET DEFAULT auth.uid();
+
+ALTER TABLE public.jkr_project_logs ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "User can only view own projects" ON public.jkr_project_logs FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "User can only insert own projects" ON public.jkr_project_logs FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "User can only update own projects" ON public.jkr_project_logs FOR UPDATE USING (auth.uid() = user_id);
+CREATE POLICY "User can only delete own projects" ON public.jkr_project_logs FOR DELETE USING (auth.uid() = user_id);
 
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('jkr-project-files', 'jkr-project-files', true)
@@ -1099,12 +1096,10 @@ ON CONFLICT (id) DO NOTHING;
 
 DROP POLICY IF EXISTS "Allow public storage access" ON storage.objects;
 DROP POLICY IF EXISTS "Users manage own excel files" ON storage.objects;
-DROP POLICY IF EXISTS "Firebase user storage access" ON storage.objects;
 
-CREATE POLICY "Firebase user storage access"
-ON storage.objects FOR ALL
-USING (bucket_id = 'jkr-project-files')
-WITH CHECK (bucket_id = 'jkr-project-files');</pre>
+CREATE POLICY "Users manage own excel files" ON storage.objects FOR ALL
+USING (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.foldername(name))[1])
+WITH CHECK (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.foldername(name))[1]);</pre>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
@@ -1639,24 +1634,12 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       };
     }
 
-    // ==================== FIREBASE AUTH & SUPABASE DATA BACKEND ====================
-    const firebaseConfig = {
-      apiKey: "AIzaSyD2HRUyHKl7sTZf-JHgDeb8aDlMFr4A2xU",
-      authDomain: "edesign-7144d.firebaseapp.com",
-      projectId: "edesign-7144d",
-      storageBucket: "edesign-7144d.firebasestorage.app",
-      messagingSenderId: "629390963663",
-      appId: "1:629390963663:web:4c06bb2b3dfd4c397218ba",
-      measurementId: "G-X4Y0M6MMHV"
-    };
-
+    // ==================== SUPABASE AUTH & CLOUD DATA BACKEND ====================
     const DEFAULT_SB_URL = 'https://obpfjdsshqrjuvdekozj.supabase.co';
     const DEFAULT_SB_PUBLISHABLE = 'sb_publishable_b3N71oG5s80yg-DN7zLsHw_t32REzDs';
-    const DEFAULT_SB_LEGACY_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9icGZqZHNzaHFyanV2ZGVrb3pqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNjY3MTUsImV4cCI6MjExMDc0MjcxNX0.k3B_nv-TE94MmA_aH9b_n_OHUSEJgMNWksVzEo3Xz30';
     const SB_TABLE = 'jkr_project_logs';
     const SB_BUCKET = 'jkr-project-files';
 
-    let firebaseAuth = null;
     let supabaseClient = null;
     let cachedLogs = [];
     let pendingExcelFile = null;
@@ -1698,7 +1681,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
 
     let appState = getDefaultState();
 
-    // ==================== AUTHENTICATION HANDLERS (FIREBASE EMAIL & GOOGLE OAUTH) ====================
+    // ==================== AUTHENTICATION HANDLERS (SUPABASE EMAIL & GOOGLE OAUTH) ====================
     function switchAuthTab(mode) {
       authMode = mode;
       const isSignup = mode === 'signup';
@@ -1722,20 +1705,9 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       box.classList.remove('hidden');
     }
 
-    function ensureFirebaseAuth() {
-      if (firebaseAuth) return firebaseAuth;
-      if (!window.firebase || typeof window.firebase.initializeApp !== 'function') {
-        throw new Error('Pustaka Firebase Auth gagal dimuatkan daripada rangkaian.');
-      }
-      if (!window.firebase.apps.length) {
-        window.firebase.initializeApp(firebaseConfig);
-      }
-      firebaseAuth = window.firebase.auth();
-      return firebaseAuth;
-    }
-
     async function handleEmailAuth(e) {
       e.preventDefault();
+      if (!supabaseClient) return;
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
       const fullName = document.getElementById('authFullName').value.trim();
@@ -1745,23 +1717,26 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       btn.textContent = 'Memproses...';
 
       try {
-        const auth = ensureFirebaseAuth();
         if (authMode === 'signup') {
-          const cred = await auth.createUserWithEmailAndPassword(email, password);
-          if (fullName && cred.user) {
-            await cred.user.updateProfile({ displayName: fullName });
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: fullName } }
+          });
+          if (error) throw error;
+          if (data.session && data.user) {
+            onUserAuthenticated(data.user);
+          } else {
+            showAuthMessage('✅ Akaun berjaya didaftarkan! Sila semak e-mel pengesahan anda atau terus log masuk.', true);
+            switchAuthTab('login');
           }
-          if (cred.user) onUserAuthenticated(cred.user);
         } else {
-          const cred = await auth.signInWithEmailAndPassword(email, password);
-          if (cred.user) onUserAuthenticated(cred.user);
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          if (data.user) onUserAuthenticated(data.user);
         }
       } catch (err) {
-        let msg = err.message || 'Gagal mengesahkan akaun.';
-        if (err.code === 'auth/email-already-in-use') msg = 'Alamat e-mel ini telah didaftarkan. Sila log masuk.';
-        else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') msg = 'Alamat e-mel atau kata laluan tidak sah.';
-        else if (err.code === 'auth/weak-password') msg = 'Kata laluan terlalu lemah (minimum 6 aksara).';
-        showAuthMessage(msg);
+        showAuthMessage(err.message || 'Gagal mengesahkan akaun. Sila semak e-mel dan kata laluan.');
       } finally {
         btn.disabled = false;
         btn.textContent = oldText;
@@ -1769,32 +1744,25 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
     }
 
     async function handleGoogleLogin() {
+      if (!supabaseClient) return;
       try {
-        const auth = ensureFirebaseAuth();
-        const provider = new window.firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        const result = await auth.signInWithPopup(provider);
-        if (result && result.user) {
-          onUserAuthenticated(result.user);
-        }
-      } catch (err) {
-        if (err.code === 'auth/popup-blocked') {
-          try {
-            const auth = ensureFirebaseAuth();
-            const provider = new window.firebase.auth.GoogleAuthProvider();
-            await auth.signInWithRedirect(provider);
-          } catch (redirErr) {
-            showAuthMessage('Ralat Google Sign-In: ' + (redirErr.message || redirErr));
+        const cleanRedirect = window.location.origin + window.location.pathname;
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: cleanRedirect,
+            queryParams: { prompt: 'select_account' }
           }
-        } else if (err.code !== 'auth/popup-closed-by-user') {
-          showAuthMessage('Ralat Google Sign-In: ' + (err.message || err));
-        }
+        });
+        if (error) showAuthMessage('Ralat Google Sign-In: ' + error.message);
+      } catch (err) {
+        showAuthMessage('Ralat Google Sign-In: ' + (err.message || err));
       }
     }
 
     async function handleLogout() {
-      if (firebaseAuth) {
-        await firebaseAuth.signOut();
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
       }
       currentUser = null;
       cachedLogs = [];
@@ -1804,12 +1772,13 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       document.getElementById('logsTableBody').innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-500">Sila log masuk untuk memuatkan rekod projek anda...</td></tr>`;
     }
 
-    function onUserAuthenticated(fbUser) {
+    function onUserAuthenticated(sbUser) {
+      const meta = sbUser.user_metadata || {};
       const normalizedUser = {
-        id: fbUser.uid,
-        email: fbUser.email || 'Pengguna Google',
-        displayName: fbUser.displayName || '',
-        photoURL: fbUser.photoURL || ''
+        id: sbUser.id,
+        email: sbUser.email || 'Pengguna Google',
+        displayName: meta.full_name || meta.name || '',
+        photoURL: meta.avatar_url || meta.picture || ''
       };
       currentUser = normalizedUser;
       document.getElementById('authScreen').classList.add('hidden');
@@ -1850,7 +1819,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       // Reset ruang kerja bersih dahulu supaya data pengguna sebelum ini tidak terbawa
       applyCleanState('Sedia', false);
 
-      // Pulihkan draf khusus milik ID Firebase pengguna ini sahaja
+      // Pulihkan draf khusus milik ID Supabase pengguna ini sahaja
       restoreDraftFromLocal();
 
       // Auto-isi nama penyedia daripada profil Google / pendaftaran jika belum diubah
@@ -3866,25 +3835,27 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
         safeSet('me_lv_sb_url', url);
         safeSet('me_lv_sb_key', userKey);
 
-        if (window.supabase && typeof window.supabase.createClient === 'function') {
-          supabaseClient = window.supabase.createClient(url, userKey, {
-            auth: { persistSession: false }
-          });
-        }
+        supabaseClient = window.supabase.createClient(url, userKey, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
 
-        const auth = ensureFirebaseAuth();
-        auth.onAuthStateChanged((fbUser) => {
-          if (fbUser) {
-            if (!currentUser || currentUser.id !== fbUser.uid) {
-              onUserAuthenticated(fbUser);
-            } else {
-              loadProjectLogs();
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+          if (session && session.user) {
+            if (!currentUser || currentUser.id !== session.user.id) {
+              onUserAuthenticated(session.user);
             }
-          } else {
+          } else if (event === 'SIGNED_OUT') {
             currentUser = null;
             document.getElementById('authScreen').classList.remove('hidden');
           }
         });
+
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session && session.user) {
+          onUserAuthenticated(session.user);
+        } else {
+          document.getElementById('authScreen').classList.remove('hidden');
+        }
       } catch (e) {
         console.warn('Auth init warning:', e);
         setCloudBadge('err', 'Mod Tempatan', 'Gagal menyambung ke pelayan pengesahan.');
@@ -3962,7 +3933,7 @@ WITH CHECK (bucket_id = 'jkr-project-files');</pre>
       const { error } = await supabaseClient.from(SB_TABLE).insert([record]);
       if (error) {
         console.error('Cloud save error:', error);
-        alert('Gagal menyimpan rekod ke awan: ' + (error.message || '') + '\n\nSila pastikan Skrip SQL RLS (kolum user_id jenis TEXT) di Modul 8 telah dijalankan di Supabase SQL Editor.');
+        alert('Gagal menyimpan rekod ke awan: ' + (error.message || '') + '\n\nSila pastikan Skrip SQL RLS (Supabase Auth UUID) di Modul 8 telah dijalankan di Supabase SQL Editor.');
         switchTab(8);
         return;
       }
