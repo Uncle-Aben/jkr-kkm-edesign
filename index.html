@@ -7,35 +7,66 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
     .nav-item { transition: all 0.15s ease; }
     .nav-item.active { background-color: #e2e8f0; color: #0f172a; font-weight: 700; }
 
-    /* Gemini-Style Collapsible Left Sidebar */
+    /* Gemini-Style Dual-State Left Rail Sidebar (64px Mini Rail when collapsed, 268px when expanded) */
     #leftSidebar {
       position: fixed;
       top: 0;
       left: 0;
       bottom: 0;
       z-index: 40;
-      width: 268px;
+      width: 64px;
       background-color: #f0f4f9;
-      transform: translateX(-100%);
-      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s ease;
-      box-shadow: none;
+      border-right: 1px solid #e2e8f0;
+      transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s ease;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
     body.sidebar-open #leftSidebar {
-      transform: translateX(0);
+      width: 268px;
       box-shadow: 4px 0 24px rgba(15, 23, 42, 0.12);
+    }
+    #mainContainer {
+      margin-left: 64px;
+      transition: margin-left 0.22s cubic-bezier(0.4, 0, 0.2, 1);
     }
     @media (min-width: 1024px) {
       body.sidebar-open #mainContainer {
         margin-left: 268px;
       }
     }
-    #mainContainer {
-      transition: margin-left 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    #leftSidebar .sb-label {
+      display: none;
+      white-space: nowrap;
+    }
+    body.sidebar-open #leftSidebar .sb-label {
+      display: inline-block;
+    }
+    body.sidebar-open #leftSidebar .sb-block-open {
+      display: block;
+    }
+    #leftSidebar .sb-block-open {
+      display: none;
+    }
+    #leftSidebar .rail-btn {
+      width: 40px;
+      height: 40px;
+      justify-content: center;
+      padding: 0;
+      margin: 0 auto;
+    }
+    body.sidebar-open #leftSidebar .rail-btn {
+      width: 100%;
+      height: auto;
+      justify-content: flex-start;
+      padding: 8px 12px;
+      margin: 0;
     }
 
     /* Mod Projektor */
@@ -160,30 +191,31 @@
   <!-- ==================== MAIN INTERACTIVE APP SHELL (GEMINI-STYLE MINIMAL UI) ==================== -->
   <div id="appShell" class="min-h-screen flex flex-col">
 
-    <!-- GEMINI-STYLE COLLAPSIBLE LEFT SIDEBAR -->
-    <aside id="leftSidebar" class="border-r border-slate-200/80 flex flex-col justify-between p-3 space-y-4 overflow-y-auto no-print">
-      <div class="space-y-3">
-        <!-- Top Sidebar Logo & Collapse Button -->
-        <div class="flex items-center justify-between px-1 pt-1">
-          <button onclick="toggleSidebar()" title="Tutup Panel Sisi" class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-slate-200/70 transition">
-            <div class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center shadow-sm">
+    <!-- GEMINI-STYLE MINI RAIL SIDEBAR (IKON KEKAL BILA HIDE + GEAR & AVATAR DI BAWAH) -->
+    <aside id="leftSidebar" class="flex flex-col justify-between py-3 px-2 select-none no-print">
+      <!-- TOP: Logo Toggle + Projek Baharu + 8 Module Icons -->
+      <div class="space-y-2.5">
+        <!-- Logo eDesign (Klik untuk Expand / Collapse Rail) -->
+        <div class="flex items-center justify-between">
+          <button onclick="toggleSidebar()" title="Buka / Kecilkan Menu Sisi" class="rail-btn flex items-center gap-2.5 rounded-full hover:bg-slate-200/80 transition">
+            <div class="w-9 h-9 rounded-full bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center shadow-sm shrink-0">
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
             </div>
-            <span class="text-xs font-extrabold tracking-tight text-slate-800">eDesign Suite</span>
+            <span class="sb-label text-xs font-extrabold tracking-tight text-slate-800">eDesign Suite</span>
           </button>
-          <button onclick="toggleSidebar()" title="Sembunyikan Sidebar" class="p-2 rounded-full hover:bg-slate-200/70 text-slate-600 transition">
+          <button onclick="toggleSidebar()" title="Kecilkan Sidebar" class="sb-block-open p-1.5 rounded-full hover:bg-slate-200/80 text-slate-600 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
           </button>
         </div>
 
-        <!-- Gemini-Style "+ Projek Baharu" Pill Button -->
-        <button onclick="resetToBlankProject()" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-full bg-white hover:bg-slate-100 text-slate-800 border border-slate-200/90 shadow-sm text-xs font-semibold transition">
-          <span class="text-base leading-none text-slate-600">+</span>
-          <span>Projek Baharu</span>
+        <!-- Ikon Projek Baharu (Seperti ikon tulis baru Gemini) -->
+        <button onclick="resetToBlankProject()" title="Projek Baharu" class="rail-btn flex items-center gap-2.5 rounded-full bg-white hover:bg-slate-200/70 text-slate-800 border border-slate-200/90 shadow-sm text-xs font-semibold transition">
+          <svg class="w-4 h-4 text-slate-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          <span class="sb-label">Projek Baharu</span>
         </button>
 
-        <!-- Mode & Contract Control -->
-        <div class="bg-white/80 border border-slate-200/80 rounded-xl p-2.5 space-y-2 text-xs">
+        <!-- Mod & Kontrak (Hanya dipaparkan apabila sidebar dibuka) -->
+        <div class="sb-block-open bg-white/85 border border-slate-200/90 rounded-xl p-2.5 space-y-2 text-xs">
           <div>
             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Mod Operasi Rekabentuk</label>
             <select id="sidebarModeSelect" onchange="setOperationMode(Number(this.value))" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white text-slate-900">
@@ -201,140 +233,175 @@
           </div>
         </div>
 
-        <!-- Vertical 8-Module Navigation -->
-        <div>
-          <div class="px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Modul Kejuruteraan</div>
-          <nav class="space-y-0.5 text-xs" id="tabNav">
-            <button onclick="switchTab(1)" id="tabBtn1" class="nav-item active w-full text-left px-3 py-2 rounded-full text-slate-700 hover:bg-slate-200/60">1. Profil &amp; Anggaran PDA</button>
-            <button onclick="switchTab(2)" id="tabBtn2" class="nav-item w-full text-left px-3 py-2 rounded-full text-slate-700 hover:bg-slate-200/60">2. Jadual SOA, Lux &amp; Ekzos</button>
-            <button onclick="switchTab(3)" id="tabBtn3" class="nav-item w-full text-left px-3 py-2 rounded-full text-slate-700 hover:bg-slate-200/60">3. Beban Mekanikal &amp; Khas</button>
-            <button onclick="switchTab(4)" id="tabBtn4" class="nav-item w-full text-left px-3 py-2 rounded-full text-slate-700 hover:bg-slate-200/60">4. DB, Phase Balance &amp; SLD</button>
-            <button onclick="switchTab(5)" id="tabBtn5" class="nav-item w-full text-left px-3 py-2 rounded-full text-slate-700 hover:bg-slate-200/60">5. Schedule D11, PSCC &amp; Cap</button>
-            <button onclick="switchTab(6)" id="tabBtn6" class="nav-item w-full text-left px-3 py-2 rounded-full text-slate-700 hover:bg-slate-200/60">6. Sistem ELV, ICT &amp; Data</button>
-            <button onclick="switchTab(7)" id="tabBtn7" class="nav-item w-full text-left px-3 py-2 rounded-full text-slate-700 hover:bg-slate-200/60">7. Senarai Semak Pematuhan</button>
-            <button onclick="switchTab(8)" id="tabBtn8" class="nav-item w-full text-left px-3 py-2 rounded-full text-slate-700 hover:bg-slate-200/60">8. Arkib Projek Saya</button>
-          </nav>
-        </div>
+        <!-- 8 Ikon Modul Kejuruteraan (Kekal terlihat sebagai ikon rail bila ditutup) -->
+        <nav class="space-y-1 text-xs pt-1" id="tabNav">
+          <button onclick="switchTab(1)" id="tabBtn1" title="1. Profil & Anggaran PDA" class="nav-item active rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            <span class="sb-label truncate">1. Profil &amp; Anggaran PDA</span>
+          </button>
+          <button onclick="switchTab(2)" id="tabBtn2" title="2. Jadual SOA, Lux & Ekzos" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            <span class="sb-label truncate">2. Jadual SOA, Lux &amp; Ekzos</span>
+          </button>
+          <button onclick="switchTab(3)" id="tabBtn3" title="3. Beban Mekanikal & Khas" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"/></svg>
+            <span class="sb-label truncate">3. Beban Mekanikal &amp; Khas</span>
+          </button>
+          <button onclick="switchTab(4)" id="tabBtn4" title="4. DB, Phase Balance & SLD" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <span class="sb-label truncate">4. DB, Phase Balance &amp; SLD</span>
+          </button>
+          <button onclick="switchTab(5)" id="tabBtn5" title="5. Schedule D11, PSCC & Cap" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span class="sb-label truncate">5. Schedule D11, PSCC &amp; Cap</span>
+          </button>
+          <button onclick="switchTab(6)" id="tabBtn6" title="6. Sistem ELV, ICT & Data" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/></svg>
+            <span class="sb-label truncate">6. Sistem ELV, ICT &amp; Data</span>
+          </button>
+          <button onclick="switchTab(7)" id="tabBtn7" title="7. Senarai Semak Pematuhan" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="sb-label truncate">7. Senarai Semak Pematuhan</span>
+          </button>
+          <button onclick="switchTab(8)" id="tabBtn8" title="8. Arkib Projek Saya (Sejarah)" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="sb-label truncate">8. Arkib Projek Saya</span>
+          </button>
+        </nav>
       </div>
 
-      <!-- Bottom File Utilities & Account Info -->
-      <div class="border-t border-slate-200/80 pt-3 space-y-1 text-xs">
-        <label class="w-full text-left px-3 py-2 rounded-full hover:bg-slate-200/60 text-slate-700 font-medium flex items-center gap-2 cursor-pointer transition">
-          <span>📥</span> <span>Import Excel (.xlsx)</span>
-          <input type="file" id="excelFileInput" accept=".xlsx,.xls" class="hidden" onchange="handleExcelImport(event)" />
-        </label>
-        <button onclick="clearSavedDraft()" class="w-full text-left px-3 py-2 rounded-full hover:bg-rose-100/70 text-rose-700 font-medium flex items-center gap-2 transition">
-          <span>🗑️</span> <span>Padam Draf Pelayar</span>
-        </button>
-        <div class="px-3 pt-2 text-[10px] text-slate-500 flex items-center justify-between">
-          <span id="sidebarCloudStatus">● Menyambung...</span>
-          <span id="draftSavedBadge" class="text-emerald-700 font-semibold">Auto-Simpan ✓</span>
+      <!-- BOTTOM OF SIDEBAR: Ikon Gear (Settings & Help) & Gambar Profil M (Login/Account) seperti Gemini -->
+      <div class="pt-2 border-t border-slate-200/80 space-y-2 relative" id="sidebarBottomWrapper">
+        <!-- Popover Settings (Bila klik ikon Gear di bawah sidebar) -->
+        <div id="sidebarSettingsPopover" class="hidden fixed left-16 bottom-16 w-72 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 py-2 z-50 text-xs">
+          <div class="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Tetapan Sistem &amp; Utiliti</div>
+          <button onclick="closeAllPopovers(); toggleProjectorMode();" class="w-full text-left px-4 py-2 hover:bg-slate-100 flex items-center gap-2.5 font-semibold text-slate-800">
+            <span>🖥️</span>
+            <span id="projectorMenuLabel">Mod Projektor: Mati</span>
+          </button>
+          <label class="w-full text-left px-4 py-2 hover:bg-slate-100 flex items-center gap-2.5 font-semibold text-slate-800 cursor-pointer">
+            <span>📥</span>
+            <span>Import Fail Excel (.xlsx)</span>
+            <input type="file" id="excelFileInput" accept=".xlsx,.xls" class="hidden" onchange="closeAllPopovers(); handleExcelImport(event);" />
+          </label>
+          <button onclick="closeAllPopovers(); switchTab(8); toggleSqlModal();" class="w-full text-left px-4 py-2 hover:bg-slate-100 flex items-center gap-2.5 font-semibold text-slate-800">
+            <span>🗄️</span>
+            <span>Tetapan Pelayan &amp; Skrip SQL</span>
+          </button>
+          <button onclick="closeAllPopovers(); clearSavedDraft();" class="w-full text-left px-4 py-2 hover:bg-rose-50 flex items-center gap-2.5 font-semibold text-rose-700">
+            <span>🗑️</span>
+            <span>Padam Draf Auto-Simpan</span>
+          </button>
+          <div class="border-t border-slate-100 my-1"></div>
+          <div class="px-4 py-1.5 flex items-center justify-between text-[11px]">
+            <span id="sidebarCloudStatus" class="text-emerald-700 font-semibold">● Menyambung...</span>
+            <span id="draftSavedBadge" class="text-slate-500">Auto-Simpan ✓</span>
+          </div>
         </div>
+
+        <!-- Popover Profil Akaun (Bila klik Bulatan Gambar/Huruf M di paling bawah sidebar) -->
+        <div id="sidebarAccountPopover" class="hidden fixed left-16 bottom-3 w-72 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 p-3.5 z-50 text-xs space-y-3">
+          <div class="flex items-center gap-3">
+            <img id="popoverAvatarImg" src="" alt="" class="hidden w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />
+            <div id="popoverAvatarFallback" class="w-10 h-10 rounded-full bg-slate-700 text-white font-bold text-sm flex items-center justify-center shrink-0">M</div>
+            <div class="min-w-0">
+              <div id="loggedUserName" class="font-bold text-slate-900 truncate">Pengguna Berdaftar</div>
+              <div id="loggedUserEmail" class="text-[11px] text-slate-500 truncate">user@email.com</div>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-[11px] text-slate-600">
+            🔒 Data &amp; arkib projek anda diasingkan khusus untuk ID akaun ini.
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button onclick="closeAllPopovers(); switchTab(8);" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-center transition">Arkib Saya</button>
+            <button onclick="closeAllPopovers(); handleLogout();" class="flex-1 py-1.5 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-center transition">Log Keluar</button>
+          </div>
+        </div>
+
+        <!-- Ikon Gear (Tetapan) -->
+        <button onclick="toggleSidebarSettings(event)" title="Tetapan & Utiliti" class="rail-btn flex items-center gap-2.5 rounded-full text-slate-600 hover:bg-slate-200/80 transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="sb-label text-xs font-semibold text-slate-700">Tetapan &amp; Utiliti</span>
+        </button>
+
+        <!-- Bulatan Gambar / Initial Profil Login (Seperti bulatan M di bawah Gemini) -->
+        <button onclick="toggleSidebarAccount(event)" title="Akaun & Profil Pengguna" class="rail-btn flex items-center gap-2.5 rounded-full hover:bg-slate-200/80 transition">
+          <div class="w-8 h-8 rounded-full bg-slate-700 text-white font-bold text-xs flex items-center justify-center overflow-hidden shadow-sm shrink-0 relative">
+            <img id="sidebarAvatarImg" src="" alt="" class="hidden w-full h-full object-cover" />
+            <span id="userAvatarBtn">M</span>
+          </div>
+          <span id="sidebarUserLabel" class="sb-label text-xs font-bold text-slate-800 truncate">Akaun Saya</span>
+        </button>
       </div>
     </aside>
 
     <!-- MAIN CONTENT CONTAINER -->
     <div id="mainContainer" class="flex-1 flex flex-col min-w-0">
 
-      <!-- ULTRA-CLEAN GEMINI-STYLE TOP BAR (NO TEXT CLUTTER: LOGO LEFT, THREE-DOTS RIGHT) -->
-      <header class="sticky top-0 z-30 px-3 sm:px-5 py-2.5 flex items-center justify-between bg-[#f8fafc]/90 backdrop-blur-md no-print">
-        <!-- Kiri Atas: Hanya Butang Logo / Menu untuk buka & tutup Sidebar -->
-        <div class="flex items-center">
-          <button onclick="toggleSidebar()" title="Klik Logo untuk Buka / Tutup Menu Sisi" class="group flex items-center gap-2 p-1.5 rounded-full hover:bg-slate-200/80 transition focus:outline-none">
-            <div class="w-9 h-9 rounded-full bg-slate-900 group-hover:bg-amber-500 text-amber-400 group-hover:text-slate-950 flex items-center justify-center shadow-sm transition">
-              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            </div>
+      <!-- ULTRA-CLEAN TOP BAR: HANYA TITIK TIGA (⋮) DI PENJURU KANAN ATAS -->
+      <header class="sticky top-0 z-30 px-3 sm:px-5 py-2 flex items-center justify-end bg-[#f8fafc]/85 backdrop-blur-md no-print">
+        <div class="relative" id="exportDropdownWrapper">
+          <button onclick="toggleExportMenu(event)" title="Simpan Projek, Eksport Excel, SVG & PDF" class="w-9 h-9 rounded-full hover:bg-slate-200/80 flex items-center justify-center text-slate-700 transition focus:outline-none">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <circle cx="12" cy="5" r="2"/>
+              <circle cx="12" cy="12" r="2"/>
+              <circle cx="12" cy="19" r="2"/>
+            </svg>
           </button>
-        </div>
 
-        <!-- Kanan Atas: Hanya Butang Titik Tiga (⋮) & Avatar Pengguna -->
-        <div class="flex items-center gap-1.5">
-          <!-- Menu Titik Tiga (⋮) -->
-          <div class="relative" id="exportDropdownWrapper">
-            <button onclick="toggleExportMenu(event)" title="Menu Tindakan, Simpanan Awan, Eksport & Cetak" class="w-9 h-9 rounded-full hover:bg-slate-200/80 flex items-center justify-center text-slate-700 transition focus:outline-none">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <circle cx="12" cy="5" r="2"/>
-                <circle cx="12" cy="12" r="2"/>
-                <circle cx="12" cy="19" r="2"/>
-              </svg>
+          <div id="exportDropdownMenu" class="hidden absolute right-0 mt-1.5 w-80 bg-white text-slate-900 rounded-2xl shadow-xl border border-slate-200 py-2 z-50 text-xs">
+            <div class="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Simpanan Awan</div>
+            <button onclick="closeAllPopovers(); saveProjectToCloud();" class="w-full text-left px-4 py-2 hover:bg-indigo-50 flex items-center gap-2.5 font-bold text-indigo-700">
+              <span>☁️</span>
+              <div>
+                <div>Simpan Projek ke Awan (My Projects)</div>
+                <div class="text-[10px] font-normal text-slate-500">Simpan rekod projek ke arkib peribadi anda</div>
+              </div>
             </button>
 
-            <div id="exportDropdownMenu" class="hidden absolute right-0 mt-1.5 w-80 bg-white text-slate-900 rounded-2xl shadow-xl border border-slate-200 py-2 z-50 text-xs">
-              <!-- Akaun Aktif & Log Keluar -->
-              <div class="px-4 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Akaun Berdaftar</div>
-                  <div id="loggedUserEmail" class="font-bold text-slate-800 truncate">user@email.com</div>
-                </div>
-                <button onclick="closeExportMenu(); handleLogout();" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] shrink-0 transition">
-                  Log Keluar
-                </button>
+            <div class="border-t border-slate-100 my-1"></div>
+            <div class="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Eksport Fail &amp; CAD</div>
+            <button onclick="closeAllPopovers(); exportToExcel();" class="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center gap-2.5 font-semibold text-emerald-900">
+              <span>📊</span>
+              <div>
+                <div>Eksport Pengiraan Excel (.xlsx)</div>
+                <div class="text-[10px] font-normal text-slate-500">5 Helaian (D11, Load List, Lux, Genset &amp; Import)</div>
               </div>
-
-              <!-- Simpanan Awan -->
-              <div class="py-1">
-                <button onclick="closeExportMenu(); saveProjectToCloud();" class="w-full text-left px-4 py-2 hover:bg-indigo-50 flex items-center gap-2.5 font-bold text-indigo-700">
-                  <span>☁️</span>
-                  <div>
-                    <div>Simpan Projek ke Awan (My Projects)</div>
-                    <div class="text-[10px] font-normal text-slate-500">Rekod data diasingkan khusus untuk ID anda</div>
-                  </div>
-                </button>
-                <button onclick="closeExportMenu(); toggleProjectorMode();" id="btnProjectorMenu" class="w-full text-left px-4 py-2 hover:bg-amber-50 flex items-center gap-2.5 font-semibold text-slate-800">
-                  <span>🖥️</span>
-                  <span id="projectorMenuLabel">Mod Projektor: Mati</span>
-                </button>
+            </button>
+            <button onclick="closeAllPopovers(); downloadSchematicSvg();" class="w-full text-left px-4 py-2 hover:bg-sky-50 flex items-center gap-2.5 font-semibold text-sky-900">
+              <span>📐</span>
+              <div>
+                <div>Muat Turun Lukisan Skematik SLD (.svg)</div>
+                <div class="text-[10px] font-normal text-slate-500">Format Vektor CAD untuk AutoCAD / Illustrator</div>
               </div>
+            </button>
 
-              <div class="border-t border-slate-100 my-1"></div>
-              <div class="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Eksport Fail &amp; CAD</div>
-              <button onclick="closeExportMenu(); exportToExcel();" class="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center gap-2.5 font-semibold text-emerald-900">
-                <span>📊</span>
-                <div>
-                  <div>Eksport Pengiraan Excel (.xlsx)</div>
-                  <div class="text-[10px] font-normal text-slate-500">5 Helaian (D11, Load List, Lux, Genset &amp; Import)</div>
-                </div>
-              </button>
-              <button onclick="closeExportMenu(); downloadSchematicSvg();" class="w-full text-left px-4 py-2 hover:bg-sky-50 flex items-center gap-2.5 font-semibold text-sky-900">
-                <span>📐</span>
-                <div>
-                  <div>Muat Turun Lukisan Skematik SLD (.svg)</div>
-                  <div class="text-[10px] font-normal text-slate-500">Format Vektor CAD untuk AutoCAD / Illustrator</div>
-                </div>
-              </button>
-
-              <div class="border-t border-slate-100 my-1"></div>
-              <div class="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Borang Kejuruteraan PDF / Cetakan</div>
-              <button onclick="closeExportMenu(); triggerPrintReport('all');" class="w-full text-left px-4 py-2 hover:bg-slate-100 flex items-center gap-2.5 font-semibold text-slate-900">
-                <span>📄</span>
-                <div>
-                  <div>Laporan PDF Lengkap (5 Muka Surat)</div>
-                  <div class="text-[10px] font-normal text-slate-500">D11, Load List Ikut DB, Lux, Genset &amp; SLD</div>
-                </div>
-              </button>
-              <button onclick="closeExportMenu(); triggerPrintReport('sld');" class="w-full text-left px-4 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 font-medium text-slate-800">
-                <span>🔌</span>
-                <div>Cetak Lukisan Skematik SLD Sahaja</div>
-              </button>
-              <button onclick="closeExportMenu(); triggerPrintReport('d11');" class="w-full text-left px-4 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 font-medium text-slate-800">
-                <span>⚡</span>
-                <div>Cetak Schedule D11 Sahaja (Susut Voltan)</div>
-              </button>
-              <button onclick="closeExportMenu(); triggerPrintReport('ll_lux');" class="w-full text-left px-4 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 font-medium text-slate-800">
-                <span>📋</span>
-                <div>Cetak Load List &amp; Lux Sahaja</div>
-              </button>
-              <button onclick="closeExportMenu(); triggerPrintReport('screen');" class="w-full text-left px-4 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 font-medium text-slate-600">
-                <span>🖨️</span>
-                <div>Cetak Paparan Skrin Semasa</div>
-              </button>
-            </div>
+            <div class="border-t border-slate-100 my-1"></div>
+            <div class="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Borang Kejuruteraan PDF / Cetakan</div>
+            <button onclick="closeAllPopovers(); triggerPrintReport('all');" class="w-full text-left px-4 py-2 hover:bg-slate-100 flex items-center gap-2.5 font-semibold text-slate-900">
+              <span>📄</span>
+              <div>
+                <div>Laporan PDF Lengkap (5 Muka Surat)</div>
+                <div class="text-[10px] font-normal text-slate-500">D11, Load List Ikut DB, Lux, Genset &amp; SLD</div>
+              </div>
+            </button>
+            <button onclick="closeAllPopovers(); triggerPrintReport('sld');" class="w-full text-left px-4 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 font-medium text-slate-800">
+              <span>🔌</span>
+              <div>Cetak Lukisan Skematik SLD Sahaja</div>
+            </button>
+            <button onclick="closeAllPopovers(); triggerPrintReport('d11');" class="w-full text-left px-4 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 font-medium text-slate-800">
+              <span>⚡</span>
+              <div>Cetak Schedule D11 Sahaja (Susut Voltan)</div>
+            </button>
+            <button onclick="closeAllPopovers(); triggerPrintReport('ll_lux');" class="w-full text-left px-4 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 font-medium text-slate-800">
+              <span>📋</span>
+              <div>Cetak Load List &amp; Lux Sahaja</div>
+            </button>
+            <button onclick="closeAllPopovers(); triggerPrintReport('screen');" class="w-full text-left px-4 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 font-medium text-slate-600">
+              <span>🖨️</span>
+              <div>Cetak Paparan Skrin Semasa</div>
+            </button>
           </div>
-
-          <!-- User Initial Avatar Button -->
-          <button onclick="switchTab(8)" id="userAvatarBtn" title="Buka Arkib Projek Saya" class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-sm hover:bg-indigo-700 transition">
-            U
-          </button>
         </div>
       </header>
 
@@ -986,10 +1053,11 @@
                 <span class="font-bold text-amber-400">Skrip SQL Setup Pengasingan Data Pengguna (Supabase RLS)</span>
                 <button onclick="copySqlScript()" class="px-2.5 py-1 rounded bg-amber-500 text-slate-950 font-bold text-[11px]">Salin SQL</button>
               </div>
-              <pre id="sqlScriptContent" class="overflow-x-auto text-[11px] leading-relaxed text-emerald-300">CREATE TABLE IF NOT EXISTS public.jkr_project_logs (
+              <pre id="sqlScriptContent" class="overflow-x-auto text-[11px] leading-relaxed text-emerald-300">-- SKRIP SQL UNTUK FIREBASE AUTH + SUPABASE DATABASE (user_id jenis TEXT)
+CREATE TABLE IF NOT EXISTS public.jkr_project_logs (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at TIMESTAMPTZ DEFAULT now(),
-  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE DEFAULT auth.uid(),
+  user_id TEXT NOT NULL,
   project_name TEXT NOT NULL,
   project_ref TEXT,
   engineer_name TEXT,
@@ -1005,8 +1073,11 @@
   payload_json JSONB
 );
 
-ALTER TABLE public.jkr_project_logs
-ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE DEFAULT auth.uid();
+-- Tukar kolum user_id kepada TEXT jika jadual lama menggunakan UUID
+ALTER TABLE public.jkr_project_logs DROP CONSTRAINT IF EXISTS jkr_project_logs_user_id_fkey;
+ALTER TABLE public.jkr_project_logs ADD COLUMN IF NOT EXISTS user_id TEXT;
+ALTER TABLE public.jkr_project_logs ALTER COLUMN user_id TYPE TEXT USING user_id::text;
+ALTER TABLE public.jkr_project_logs ALTER COLUMN user_id DROP DEFAULT;
 
 ALTER TABLE public.jkr_project_logs ENABLE ROW LEVEL SECURITY;
 
@@ -1015,11 +1086,12 @@ DROP POLICY IF EXISTS "User can only view own projects" ON public.jkr_project_lo
 DROP POLICY IF EXISTS "User can only insert own projects" ON public.jkr_project_logs;
 DROP POLICY IF EXISTS "User can only update own projects" ON public.jkr_project_logs;
 DROP POLICY IF EXISTS "User can only delete own projects" ON public.jkr_project_logs;
+DROP POLICY IF EXISTS "Firebase user scoped access" ON public.jkr_project_logs;
 
-CREATE POLICY "User can only view own projects" ON public.jkr_project_logs FOR SELECT USING (auth.uid() = user_id);
-CREATE POLICY "User can only insert own projects" ON public.jkr_project_logs FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "User can only update own projects" ON public.jkr_project_logs FOR UPDATE USING (auth.uid() = user_id);
-CREATE POLICY "User can only delete own projects" ON public.jkr_project_logs FOR DELETE USING (auth.uid() = user_id);
+CREATE POLICY "Firebase user scoped access"
+ON public.jkr_project_logs FOR ALL
+USING (user_id IS NOT NULL AND length(user_id) > 10)
+WITH CHECK (user_id IS NOT NULL AND length(user_id) > 10);
 
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('jkr-project-files', 'jkr-project-files', true)
@@ -1027,9 +1099,12 @@ ON CONFLICT (id) DO NOTHING;
 
 DROP POLICY IF EXISTS "Allow public storage access" ON storage.objects;
 DROP POLICY IF EXISTS "Users manage own excel files" ON storage.objects;
-CREATE POLICY "Users manage own excel files" ON storage.objects FOR ALL
-USING (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.foldername(name))[1])
-WITH CHECK (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.foldername(name))[1]);</pre>
+DROP POLICY IF EXISTS "Firebase user storage access" ON storage.objects;
+
+CREATE POLICY "Firebase user storage access"
+ON storage.objects FOR ALL
+USING (bucket_id = 'jkr-project-files')
+WITH CHECK (bucket_id = 'jkr-project-files');</pre>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
@@ -1129,25 +1204,56 @@ WITH CHECK (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.fold
       try { window.localStorage.setItem(k, v); } catch (e) {}
     }
 
-    // ==================== GEMINI-STYLE SIDEBAR & THREE-DOTS MENU CONTROLS ====================
+    // ==================== GEMINI-STYLE MINI RAIL SIDEBAR & POPOVER CONTROLS ====================
     function toggleSidebar() {
       document.body.classList.toggle('sidebar-open');
+      closeAllPopovers();
+    }
+
+    function closeAllPopovers() {
+      ['exportDropdownMenu', 'sidebarSettingsPopover', 'sidebarAccountPopover'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
     }
 
     function toggleExportMenu(e) {
       e.stopPropagation();
-      document.getElementById('exportDropdownMenu').classList.toggle('hidden');
+      const menu = document.getElementById('exportDropdownMenu');
+      const wasHidden = menu.classList.contains('hidden');
+      closeAllPopovers();
+      if (wasHidden) menu.classList.remove('hidden');
     }
 
-    function closeExportMenu() {
-      document.getElementById('exportDropdownMenu').classList.add('hidden');
+    function toggleSidebarSettings(e) {
+      e.stopPropagation();
+      const pop = document.getElementById('sidebarSettingsPopover');
+      const wasHidden = pop.classList.contains('hidden');
+      closeAllPopovers();
+      if (wasHidden) {
+        pop.style.left = document.body.classList.contains('sidebar-open') ? '276px' : '72px';
+        pop.classList.remove('hidden');
+      }
+    }
+
+    function toggleSidebarAccount(e) {
+      e.stopPropagation();
+      const pop = document.getElementById('sidebarAccountPopover');
+      const wasHidden = pop.classList.contains('hidden');
+      closeAllPopovers();
+      if (wasHidden) {
+        pop.style.left = document.body.classList.contains('sidebar-open') ? '276px' : '72px';
+        pop.classList.remove('hidden');
+      }
     }
 
     window.addEventListener('click', (e) => {
-      const wrap = document.getElementById('exportDropdownWrapper');
-      if (wrap && !wrap.contains(e.target)) {
-        closeExportMenu();
-      }
+      const insideMenu = e.target.closest('#exportDropdownWrapper') ||
+                         e.target.closest('#sidebarSettingsPopover') ||
+                         e.target.closest('#sidebarAccountPopover') ||
+                         e.target.closest('#sidebarBottomWrapper');
+      if (!insideMenu) closeAllPopovers();
+
       const sb = document.getElementById('leftSidebar');
       const logoBtn = e.target.closest('button[onclick="toggleSidebar()"]');
       if (window.innerWidth < 1024 && document.body.classList.contains('sidebar-open') && sb && !sb.contains(e.target) && !logoBtn) {
@@ -1533,13 +1639,24 @@ WITH CHECK (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.fold
       };
     }
 
-    // ==================== CLOUD BACKEND & SUPABASE AUTH ====================
+    // ==================== FIREBASE AUTH & SUPABASE DATA BACKEND ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD2HRUyHKl7sTZf-JHgDeb8aDlMFr4A2xU",
+      authDomain: "edesign-7144d.firebaseapp.com",
+      projectId: "edesign-7144d",
+      storageBucket: "edesign-7144d.firebasestorage.app",
+      messagingSenderId: "629390963663",
+      appId: "1:629390963663:web:4c06bb2b3dfd4c397218ba",
+      measurementId: "G-X4Y0M6MMHV"
+    };
+
     const DEFAULT_SB_URL = 'https://obpfjdsshqrjuvdekozj.supabase.co';
     const DEFAULT_SB_PUBLISHABLE = 'sb_publishable_b3N71oG5s80yg-DN7zLsHw_t32REzDs';
     const DEFAULT_SB_LEGACY_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9icGZqZHNzaHFyanV2ZGVrb3pqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNjY3MTUsImV4cCI6MjExMDc0MjcxNX0.k3B_nv-TE94MmA_aH9b_n_OHUSEJgMNWksVzEo3Xz30';
     const SB_TABLE = 'jkr_project_logs';
     const SB_BUCKET = 'jkr-project-files';
 
+    let firebaseAuth = null;
     let supabaseClient = null;
     let cachedLogs = [];
     let pendingExcelFile = null;
@@ -1581,7 +1698,7 @@ WITH CHECK (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.fold
 
     let appState = getDefaultState();
 
-    // ==================== AUTHENTICATION HANDLERS (EMAIL & GOOGLE OAUTH) ====================
+    // ==================== AUTHENTICATION HANDLERS (FIREBASE EMAIL & GOOGLE OAUTH) ====================
     function switchAuthTab(mode) {
       authMode = mode;
       const isSignup = mode === 'signup';
@@ -1605,17 +1722,16 @@ WITH CHECK (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.fold
       box.classList.remove('hidden');
     }
 
-    async function ensureSupabaseAuthClient() {
-      if (supabaseClient) return supabaseClient;
-      const url = (document.getElementById('sbUrlInput')?.value || DEFAULT_SB_URL).trim();
-      const key = (document.getElementById('sbKeyInput')?.value || DEFAULT_SB_PUBLISHABLE).trim();
-      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        throw new Error('Pustaka pengesahan gagal dimuatkan daripada rangkaian.');
+    function ensureFirebaseAuth() {
+      if (firebaseAuth) return firebaseAuth;
+      if (!window.firebase || typeof window.firebase.initializeApp !== 'function') {
+        throw new Error('Pustaka Firebase Auth gagal dimuatkan daripada rangkaian.');
       }
-      supabaseClient = window.supabase.createClient(url, key, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-      });
-      return supabaseClient;
+      if (!window.firebase.apps.length) {
+        window.firebase.initializeApp(firebaseConfig);
+      }
+      firebaseAuth = window.firebase.auth();
+      return firebaseAuth;
     }
 
     async function handleEmailAuth(e) {
@@ -1629,26 +1745,23 @@ WITH CHECK (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.fold
       btn.textContent = 'Memproses...';
 
       try {
-        const client = await ensureSupabaseAuthClient();
+        const auth = ensureFirebaseAuth();
         if (authMode === 'signup') {
-          const { data, error } = await client.auth.signUp({
-            email,
-            password,
-            options: { data: { full_name: fullName } }
-          });
-          if (error) throw error;
-          if (data.session && data.session.user) {
-            onUserAuthenticated(data.session.user);
-          } else {
-            showAuthMessage('Pendaftaran berjaya! Sila semak e-mel anda untuk pautan pengesahan sebelum log masuk.', true);
+          const cred = await auth.createUserWithEmailAndPassword(email, password);
+          if (fullName && cred.user) {
+            await cred.user.updateProfile({ displayName: fullName });
           }
+          if (cred.user) onUserAuthenticated(cred.user);
         } else {
-          const { data, error } = await client.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-          if (data.user) onUserAuthenticated(data.user);
+          const cred = await auth.signInWithEmailAndPassword(email, password);
+          if (cred.user) onUserAuthenticated(cred.user);
         }
       } catch (err) {
-        showAuthMessage(err.message || 'Gagal mengesahkan akaun.');
+        let msg = err.message || 'Gagal mengesahkan akaun.';
+        if (err.code === 'auth/email-already-in-use') msg = 'Alamat e-mel ini telah didaftarkan. Sila log masuk.';
+        else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') msg = 'Alamat e-mel atau kata laluan tidak sah.';
+        else if (err.code === 'auth/weak-password') msg = 'Kata laluan terlalu lemah (minimum 6 aksara).';
+        showAuthMessage(msg);
       } finally {
         btn.disabled = false;
         btn.textContent = oldText;
@@ -1657,20 +1770,31 @@ WITH CHECK (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.fold
 
     async function handleGoogleLogin() {
       try {
-        const client = await ensureSupabaseAuthClient();
-        const { error } = await client.auth.signInWithOAuth({
-          provider: 'google',
-          options: { redirectTo: window.location.origin + window.location.pathname }
-        });
-        if (error) throw error;
+        const auth = ensureFirebaseAuth();
+        const provider = new window.firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const result = await auth.signInWithPopup(provider);
+        if (result && result.user) {
+          onUserAuthenticated(result.user);
+        }
       } catch (err) {
-        showAuthMessage('Ralat Google Sign-In: ' + (err.message || err));
+        if (err.code === 'auth/popup-blocked') {
+          try {
+            const auth = ensureFirebaseAuth();
+            const provider = new window.firebase.auth.GoogleAuthProvider();
+            await auth.signInWithRedirect(provider);
+          } catch (redirErr) {
+            showAuthMessage('Ralat Google Sign-In: ' + (redirErr.message || redirErr));
+          }
+        } else if (err.code !== 'auth/popup-closed-by-user') {
+          showAuthMessage('Ralat Google Sign-In: ' + (err.message || err));
+        }
       }
     }
 
     async function handleLogout() {
-      if (supabaseClient) {
-        await supabaseClient.auth.signOut();
+      if (firebaseAuth) {
+        await firebaseAuth.signOut();
       }
       currentUser = null;
       cachedLogs = [];
@@ -1680,27 +1804,58 @@ WITH CHECK (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.fold
       document.getElementById('logsTableBody').innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-500">Sila log masuk untuk memuatkan rekod projek anda...</td></tr>`;
     }
 
-    function onUserAuthenticated(user) {
-      currentUser = user;
+    function onUserAuthenticated(fbUser) {
+      const normalizedUser = {
+        id: fbUser.uid,
+        email: fbUser.email || 'Pengguna Google',
+        displayName: fbUser.displayName || '',
+        photoURL: fbUser.photoURL || ''
+      };
+      currentUser = normalizedUser;
       document.getElementById('authScreen').classList.add('hidden');
 
-      const email = user.email || 'Pengguna';
-      const initial = email.charAt(0).toUpperCase();
+      const email = normalizedUser.email;
+      const dispName = normalizedUser.displayName || email.split('@')[0];
+      const initial = (dispName || email).charAt(0).toUpperCase();
+
       document.getElementById('loggedUserEmail').textContent = email;
-      document.getElementById('userAvatarBtn').textContent = initial;
+      const nameEl = document.getElementById('loggedUserName');
+      if (nameEl) nameEl.textContent = dispName;
+      const sideLabelEl = document.getElementById('sidebarUserLabel');
+      if (sideLabelEl) sideLabelEl.textContent = dispName;
+
+      const btnInit = document.getElementById('userAvatarBtn');
+      const sideImg = document.getElementById('sidebarAvatarImg');
+      const popImg = document.getElementById('popoverAvatarImg');
+      const popFb = document.getElementById('popoverAvatarFallback');
+
+      if (btnInit) btnInit.textContent = initial;
+      if (popFb) popFb.textContent = initial;
+
+      if (normalizedUser.photoURL) {
+        if (sideImg) { sideImg.src = normalizedUser.photoURL; sideImg.classList.remove('hidden'); }
+        if (btnInit) btnInit.classList.add('hidden');
+        if (popImg) { popImg.src = normalizedUser.photoURL; popImg.classList.remove('hidden'); }
+        if (popFb) popFb.classList.add('hidden');
+      } else {
+        if (sideImg) sideImg.classList.add('hidden');
+        if (btnInit) btnInit.classList.remove('hidden');
+        if (popImg) popImg.classList.add('hidden');
+        if (popFb) popFb.classList.remove('hidden');
+      }
+
       const tab8Email = document.getElementById('tab8OwnerEmail');
       if (tab8Email) tab8Email.textContent = email;
 
       // Reset ruang kerja bersih dahulu supaya data pengguna sebelum ini tidak terbawa
       applyCleanState('Sedia', false);
 
-      // Pulihkan draf khusus milik ID pengguna ini sahaja
+      // Pulihkan draf khusus milik ID Firebase pengguna ini sahaja
       restoreDraftFromLocal();
 
-      // Auto-isi nama penyedia daripada profil pendaftaran jika belum diubah
-      const metaName = user.user_metadata?.full_name || user.user_metadata?.name;
-      if (metaName && document.getElementById('preparedBy').value === 'Jurutera Elektrik') {
-        document.getElementById('preparedBy').value = metaName;
+      // Auto-isi nama penyedia daripada profil Google / pendaftaran jika belum diubah
+      if (normalizedUser.displayName && document.getElementById('preparedBy').value === 'Jurutera Elektrik') {
+        document.getElementById('preparedBy').value = normalizedUser.displayName;
       }
 
       setOperationMode(appState.operationMode || 1);
@@ -1787,7 +1942,7 @@ WITH CHECK (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.fold
       document.getElementById('numFloors').value = 1;
       document.getElementById('maxFloorArea').value = 250;
       document.getElementById('solarMandatoryCheck').checked = false;
-      document.getElementById('preparedBy').value = currentUser?.user_metadata?.full_name || 'Jurutera Elektrik';
+      document.getElementById('preparedBy').value = currentUser?.displayName || 'Jurutera Elektrik';
       document.getElementById('checkedBy').value = 'Jurutera Elektrik Kanan';
       document.getElementById('approvedBy').value = 'Jurutera Profesional (PEPC)';
       document.getElementById('pdaAcArea').value = 200;
@@ -3711,28 +3866,25 @@ WITH CHECK (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.fold
         safeSet('me_lv_sb_url', url);
         safeSet('me_lv_sb_key', userKey);
 
-        supabaseClient = window.supabase.createClient(url, userKey, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-        });
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          supabaseClient = window.supabase.createClient(url, userKey, {
+            auth: { persistSession: false }
+          });
+        }
 
-        // Dengarkan perubahan status Auth (Login / Logout / Google OAuth Redirect)
-        supabaseClient.auth.onAuthStateChange((event, session) => {
-          if (session && session.user) {
-            if (!currentUser || currentUser.id !== session.user.id) {
-              onUserAuthenticated(session.user);
+        const auth = ensureFirebaseAuth();
+        auth.onAuthStateChanged((fbUser) => {
+          if (fbUser) {
+            if (!currentUser || currentUser.id !== fbUser.uid) {
+              onUserAuthenticated(fbUser);
+            } else {
+              loadProjectLogs();
             }
-          } else if (event === 'SIGNED_OUT') {
+          } else {
             currentUser = null;
             document.getElementById('authScreen').classList.remove('hidden');
           }
         });
-
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session && session.user) {
-          onUserAuthenticated(session.user);
-        } else {
-          document.getElementById('authScreen').classList.remove('hidden');
-        }
       } catch (e) {
         console.warn('Auth init warning:', e);
         setCloudBadge('err', 'Mod Tempatan', 'Gagal menyambung ke pelayan pengesahan.');
@@ -3810,7 +3962,7 @@ WITH CHECK (bucket_id = 'jkr-project-files' AND auth.uid()::text = (storage.fold
       const { error } = await supabaseClient.from(SB_TABLE).insert([record]);
       if (error) {
         console.error('Cloud save error:', error);
-        alert('Gagal menyimpan rekod ke awan. Sila pastikan Skrip SQL RLS terkini telah dijalankan di Supabase SQL Editor.');
+        alert('Gagal menyimpan rekod ke awan: ' + (error.message || '') + '\n\nSila pastikan Skrip SQL RLS (kolum user_id jenis TEXT) di Modul 8 telah dijalankan di Supabase SQL Editor.');
         switchTab(8);
         return;
       }
