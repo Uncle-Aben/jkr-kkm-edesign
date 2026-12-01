@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function isVerified() {
+      return request.auth.token.email_verified == true;
+    }
+    function payloadOk() {
+      return request.resource.data.payload is string
+        && request.resource.data.payload.size() < 900000;
+    }
+
+    // Arkib projek: users/{uid}/projects/{projectId}
+    match /users/{uid}/projects/{projectId} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && isVerified() && payloadOk()
+        && request.resource.data.project_name is string
+        && request.resource.data.project_name.size() <= 200
+        && request.resource.data.created_at == request.time;
+      allow update: if false;
+    }
+
+    // Draf auto-simpan (sync antara peranti): users/{uid}/drafts/current
+    match /users/{uid}/drafts/{draftId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isVerified()
+        && draftId == 'current' && payloadOk();
+    }
+
+    // Selain di atas: semua ditolak
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
