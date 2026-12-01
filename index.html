@@ -547,8 +547,8 @@
                 <label class="block font-semibold text-slate-700 mb-1">Jarak Tapak Dari Pantai (Zon Kakisan)</label>
                 <select id="coastalZone" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium bg-white">
                   <option value="gt5">&gt; 5 km dari pantai (Pemasangan Piawai)</option>
-                  <option value="3to5">3 km – 5 km dari pantai (Rawatan luaran sahaja — L-S1 §17.0.2)</option>
-                  <option value="lt3">&lt; 3 km dari pantai (Anti-karat penuh — L-S1 §17.0.1)</option>
+                  <option value="3to5">3 km – 5 km dari pantai (Rawatan luaran sahaja — L-S1 Klausa 17.0.2)</option>
+                  <option value="lt3">&lt; 3 km dari pantai (Anti-karat penuh — L-S1 Klausa 17.0.1)</option>
                 </select>
               </div>
               <div>
@@ -596,7 +596,7 @@
           <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
             <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
-                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">1.2 Anggaran Awalan PDA (Rules of Thumb)</h2><button type="button" onclick="showCitationPopover(event, 'pda_gfa')" class="cite-pill no-print">📖 Ref: JKR Rules of Thumb §A.1–A.3</button></div>
+                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">1.2 Anggaran Awalan PDA (Rules of Thumb)</h2><button type="button" onclick="showCitationPopover(event, 'pda_gfa')" class="cite-pill no-print">📖 Ref: JKR Rules of Thumb Klausa A.1–A.3</button></div>
                 <p class="text-xs text-slate-500">Pengiraan beban kasar berasaskan Gross Floor Area (GFA) &amp; bekalan masuk utiliti (TNB / SEB).</p>
               </div>
               <span class="px-2 py-1 rounded bg-amber-100 text-amber-900 text-[11px] font-bold">Peringkat PDA</span>
@@ -754,7 +754,7 @@
           <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
-                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">4.1 Agihan Papan Agihan (DB) &amp; Imbangan Fasa (Phase Balancing ≤ 15% — SS C.9)</h2><button type="button" onclick="showCitationPopover(event, 'incomer_busbar')" class="cite-pill no-print">📖 Ref: JKR Rules §B.6 &amp; L-S1 §2.4</button></div>
+                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">4.1 Agihan Papan Agihan (DB) &amp; Imbangan Fasa (Phase Balancing ≤ 15% — SS C.9)</h2><button type="button" onclick="showCitationPopover(event, 'incomer_busbar')" class="cite-pill no-print">📖 Ref: JKR Rules Klausa B.6 &amp; L-S1 Klausa 2.4</button></div>
                 <p class="text-xs text-slate-500">Menghimpunkan beban MD (kW) daripada Tab 2 &amp; Tab 3 ke setiap Papan Agihan (DB) dan menyemak imbangan fasa L1, L2, L3 pada MSB / EMSB.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -1021,7 +1021,7 @@
           <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
               <div>
-                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">5.3 Jadual Rantaian Kabel Submain &amp; Susut Voltan Terkumpul</h2><button type="button" onclick="showCitationPopover(event, 'submain_ls1')" class="cite-pill no-print">📖 Ref: JKR L-S1 &amp; D&amp;B NS §5.1.2.5</button></div>
+                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">5.3 Jadual Rantaian Kabel Submain &amp; Susut Voltan Terkumpul</h2><button type="button" onclick="showCitationPopover(event, 'submain_ls1')" class="cite-pill no-print">📖 Ref: JKR L-S1 &amp; D&amp;B NS Klausa 5.1.2.5</button></div>
                 <p class="text-xs text-slate-500">Padanan automatik pemutus dan saiz kabel fasa + CPC mengikut <strong>JKR Standard Specification L-S</strong> &amp; <strong>Garis Panduan Pendawaian ST</strong>.</p>
               </div>
               <span class="px-2.5 py-1 rounded bg-slate-900 text-amber-300 text-[11px] font-bold">Ref: JKR L-S &amp; ST Guidelines</span>
@@ -1288,20 +1288,20 @@ service cloud.firestore {
       pdaNonAcWm2:         { value: 80,   unit: 'W/m²', label: 'Anggaran beban ruang tanpa A/C', src: 'Rules of Thumb', clause: 'A.1', page: 'ms 1', status: 'sah' },
       pdaGensetHospital:   { value: 0.50, unit: '× MD', label: 'Anggaran saiz genset (hospital)', src: 'Rules of Thumb', clause: 'A.3', page: 'ms 1', status: 'sah' },
       pdaGensetGeneral:    { value: 0.30, unit: '× MD', label: 'Anggaran saiz genset (bangunan am / klinik)', src: 'Rules of Thumb', clause: 'A.3', page: 'ms 1', status: 'sah' },
-      incomerSpareMult:    { value: 1.30, unit: '× Ib', label: 'Saiz incomer MSB = MD + 30%', src: 'Rules of Thumb / PT Ed.4', clause: 'B.6 / C5/2 §D.1(b)', page: 'ms 2 / ms 76', status: 'pakar', item: 'A1' },
-      acbThresholdA:       { value: 1000, unit: 'A', label: 'Ambang incomer guna ACB', src: 'Senarai Semak LV 2026 / D&B 2025', clause: 'A.17 / §5.1.2.1.11', page: 'ms 4 / ms 16', status: 'pakar', item: 'A4' },
-      idmtThresholdA:      { value: 160,  unit: 'A', label: 'Ambang relay IDMT EF/OC pada incomer (CT meter)', src: 'Senarai Semak LV 2026 / D&B 2025', clause: 'B.9 / §5.1.2.1.13', page: 'ms 8 / ms 16', status: 'pakar', item: 'A3' },
+      incomerSpareMult:    { value: 1.30, unit: '× Ib', label: 'Saiz incomer MSB = MD + 30%', src: 'Rules of Thumb / PT Ed.4', clause: 'B.6 / C5/2 Klausa D.1(b)', page: 'ms 2 / ms 76', status: 'pakar', item: 'A1' },
+      acbThresholdA:       { value: 1000, unit: 'A', label: 'Ambang incomer guna ACB', src: 'Senarai Semak LV 2026 / D&B 2025', clause: 'A.17 / Klausa 5.1.2.1.11', page: 'ms 4 / ms 16', status: 'pakar', item: 'A4' },
+      idmtThresholdA:      { value: 160,  unit: 'A', label: 'Ambang relay IDMT EF/OC pada incomer (CT meter)', src: 'Senarai Semak LV 2026 / D&B 2025', clause: 'B.9 / Klausa 5.1.2.1.13', page: 'ms 8 / ms 16', status: 'pakar', item: 'A3' },
       busbarMin:           { value: '6mm x 25mm', unit: '', label: 'Saiz minimum busbar kuprum bersadur', src: 'Senarai Semak LV 2026', clause: 'A.8', page: 'ms 3', status: 'sah' },
-      dpmAtMsb:            { value: true, unit: '', label: 'Digital Power Meter (DPM) c/w RS485 di MSB', src: 'Senarai Semak LV 2026 / D&B 2025', clause: 'A.5 / §5.1.2.1.14', page: 'ms 1 / ms 16', status: 'sah' },
-      ssoPerRadial20A:     { value: 2,    unit: 'soket', label: 'Maksimum soket 13A bagi litar jejari 20A', src: 'PT Ed.4', clause: 'C5/6 §5.4(2)', page: 'ms 80', status: 'sah' },
+      dpmAtMsb:            { value: true, unit: '', label: 'Digital Power Meter (DPM) c/w RS485 di MSB', src: 'Senarai Semak LV 2026 / D&B 2025', clause: 'A.5 / Klausa 5.1.2.1.14', page: 'ms 1 / ms 16', status: 'sah' },
+      ssoPerRadial20A:     { value: 2,    unit: 'soket', label: 'Maksimum soket 13A bagi litar jejari 20A', src: 'PT Ed.4', clause: 'C5/6 Klausa 5.4(2)', page: 'ms 80', status: 'sah' },
       lightPointsPerCct:   { value: 8,    unit: 'titik', label: 'Titik lampu/kipas setiap litar 6A (had PT: ≤ 10 titik / ≤ 1000W)', src: 'PT Ed.4', clause: 'C5/4', page: 'ms 78', status: 'sah' },
       lightWattPerCct:     { value: 1000, unit: 'W', label: 'Had beban litar lampu', src: 'PT Ed.4', clause: 'C5/4', page: 'ms 78', status: 'sah' },
       ssoPerRccb30mA:      { value: 14,   unit: 'soket', label: 'Maksimum soket bagi setiap RCCB 30mA', src: 'Rules of Thumb', clause: 'B.3', page: 'ms 2', status: 'sah' },
       phaseImbalanceMaxPct:{ value: 15,   unit: '%', label: 'Had ketidakseimbangan fasa', src: 'Senarai Semak LV 2026', clause: 'C.9', page: 'ms 9', status: 'sah' },
       vdPerCableMaxPct:    { value: 3.5,  unit: '%', label: 'Had susut voltan bagi sesuatu kabel', src: 'Senarai Semak LV 2026', clause: 'K.1', page: 'ms 21', status: 'pakar', item: 'A2' },
-      vdTotalMaxPct:       { value: 4.0,  unit: '%', label: 'Had susut voltan keseluruhan MSB → DB', src: 'PT Ed.4', clause: 'C7/5 §7.5, Rajah 7.1', page: 'ms 103', status: 'pakar', item: 'A2' },
-      gensetSpareMult:     { value: 1.30, unit: '× MD ess.', label: 'Genset = MD essential + 30% spare', src: 'D&B 2025 / KKM EDP', clause: '§5.1.2.10.4 / Jadual 9-1', page: 'ms 26 / ms 95', status: 'pakar', item: 'A10' },
-      apfcMaxSteps:        { value: 12,   unit: 'step', label: 'Pengawal APFC 6 atau 12 step', src: 'L-S2', clause: '§6.1.4', page: 'ms 14', status: 'pakar', item: 'A9' },
+      vdTotalMaxPct:       { value: 4.0,  unit: '%', label: 'Had susut voltan keseluruhan MSB → DB', src: 'PT Ed.4', clause: 'C7/5 Klausa 7.5, Rajah 7.1', page: 'ms 103', status: 'pakar', item: 'A2' },
+      gensetSpareMult:     { value: 1.30, unit: '× MD ess.', label: 'Genset = MD essential + 30% spare', src: 'D&B 2025 / KKM EDP', clause: 'Klausa 5.1.2.10.4 / Jadual 9-1', page: 'ms 26 / ms 95', status: 'pakar', item: 'A10' },
+      apfcMaxSteps:        { value: 12,   unit: 'step', label: 'Pengawal APFC 6 atau 12 step', src: 'L-S2', clause: 'Klausa 6.1.4', page: 'ms 14', status: 'pakar', item: 'A9' },
       apfcStep1MaxPct:     { value: 5,    unit: '% In', label: 'Step 1 kapasitor ≤ 5% incomer', src: 'PT Ed.4', clause: 'C8/13 item 4', page: 'ms 123', status: 'sah' },
       capBreakerMult:      { value: 1.5,  unit: '× I', label: 'Pemutus kapasitor 1.5 × arus terkadar', src: 'PT Ed.4', clause: 'C8/8', page: 'ms 118', status: 'sah' },
       lpdKonv:             { value: 12,   unit: 'W/m²', label: 'Had LPD (Konvensional)', src: 'Senarai Semak LV 2026', clause: 'A.9', page: 'ms 3', status: 'pakar', item: 'A12' },
@@ -1310,8 +1310,8 @@ service cloud.firestore {
       dfLightNonEss:       { value: 0.90, unit: '', label: 'DF lampu/kipas — Kesihatan Non-Essential', src: 'PT Ed.4', clause: 'Bab 5 Appendix 2', page: 'ms 88', status: 'sah' },
       dfSso:               { value: 0.40, unit: '', label: 'DF soket 13A — Kesihatan', src: 'PT Ed.4', clause: 'Bab 5 Appendix 2', page: 'ms 88', status: 'sah' },
       txZOil:              { value: 4.75, unit: '%', label: 'Impedans transformer jenis minyak (PSCC)', src: 'Senarai Semak LV 2026', clause: 'A.13', page: 'ms 4', status: 'sah' },
-      coastalFullKm:       { value: 3,    unit: 'km', label: 'Zon pantai: bahan anti-karat penuh', src: 'L-S1', clause: '§17.0.1', page: 'ms 95', status: 'sah' },
-      coastalExtKm:        { value: 5,    unit: 'km', label: 'Zon 3–5 km: rawatan luaran sahaja', src: 'L-S1', clause: '§17.0.2', page: 'ms 95', status: 'sah' }
+      coastalFullKm:       { value: 3,    unit: 'km', label: 'Zon pantai: bahan anti-karat penuh', src: 'L-S1', clause: 'Klausa 17.0.1', page: 'ms 95', status: 'sah' },
+      coastalExtKm:        { value: 5,    unit: 'km', label: 'Zon 3–5 km: rawatan luaran sahaja', src: 'L-S1', clause: 'Klausa 17.0.2', page: 'ms 95', status: 'sah' }
     };
     const PV = (k) => STD_PARAMS[k].value;
 
@@ -1426,7 +1426,7 @@ service cloud.firestore {
     }
 
     // ==================== JKR SPEC L-S1 & PT ED.4 BAB 6 CONDITIONAL SWITCHBOARD RULES ====================
-    // v7: saiz earth bar utama ikut arus kerosakan bumi prospektif (L-S1 §14.11 Jadual 14A, ms 90)
+    // v7: saiz earth bar utama ikut arus kerosakan bumi prospektif (L-S1 Klausa 14.11 Jadual 14A, ms 90)
     function earthBarByFaultKa(ka) {
       const k = Number(ka) || 0;
       if (k <= 10) return '25mm x 3mm';
@@ -1439,13 +1439,13 @@ service cloud.firestore {
 
     function getLs1SwitchboardSpec(incomerAmp, psccKa = 25, contractRoute = 'konv_2026') {
       const amp = Number(incomerAmp) || 100;
-      // v7: ambang ACB ≥ 1000A bagi kedua-dua laluan (SS 2026 A.17; D&B 2025 §5.1.2.1.11) — item pakar A4
+      // v7: ambang ACB ≥ 1000A bagi kedua-dua laluan (SS 2026 A.17; D&B 2025 Klausa 5.1.2.1.11) — item pakar A4
       const acbThreshold = PV('acbThresholdA');
       const isAcb = amp >= acbThreshold;
       const breakerType = isAcb ? `${amp}A 4P ACB` : `${amp}A 4P MCCB`;
       const icuKa = Math.max(50, Math.ceil((Number(psccKa) || 0) / 5) * 5);
       const icuRating = isAcb ? `${Math.max(50, icuKa)}kA Icu / Icw 1s` : `${icuKa}kA Icu`;
-      // v7: IDMT EF/OC bila incomer ≥ 160A (SS 2026 B.9; D&B §5.1.2.1.13) — item pakar A3. ELR+ZCT di bawah ambang (PT C6/4).
+      // v7: IDMT EF/OC bila incomer ≥ 160A (SS 2026 B.9; D&B Klausa 5.1.2.1.13) — item pakar A3. ELR+ZCT di bawah ambang (PT C6/4).
       const useIdmt = amp >= PV('idmtThresholdA');
       const protectionRelay = useIdmt
         ? 'IDMT OC/EF RELAY (50/51, 50N/51N) C/W RS485 & SHUNT TRIP'
@@ -1453,7 +1453,7 @@ service cloud.firestore {
       const ctSpec = useIdmt
         ? `${amp}/5A PROTECTION CT (CLASS 10P10) + METERING CT (CLASS 1.0)`
         : `${amp}/5A METERING CT (CLASS 1.0) + ZCT`;
-      // v7: DPM wajib di MSB (SS 2026 A.5; D&B §5.1.2.1.14)
+      // v7: DPM wajib di MSB (SS 2026 A.5; D&B Klausa 5.1.2.1.14)
       const meteringSpec = 'DIGITAL POWER METER (DPM c/w RS485, THD, kW, kVAr, kWh, PF) + R/Y/B LED INDICATORS';
       // v7: busbar minimum 6mm x 25mm (SS 2026 A.8); kadar busbar ≥ incomer (PT C6/4 item 3)
       const busbarSpec = {
@@ -1476,7 +1476,7 @@ service cloud.firestore {
       return {
         isAcb, useIdmt, breakerType, icuRating, protectionRelay, ctSpec, meteringSpec,
         busbarSpec, earthBarSpec, formType,
-        // v7: L-S1 §7.0 Jadual 7A (MSB) & §7.4 (perlindungan fius); SS A.15–A.16 (petak berasingan)
+        // v7: L-S1 Klausa 7.0 Jadual 7A (MSB) & Klausa 7.4 (perlindungan fius); SS A.15–A.16 (petak berasingan)
         spdSpec: 'SPD CLASS I+II (Iimp L-N >= 12.5kA, N-E >= 50kA; In >= 20kA, Imax >= 65kA; Up <= 2kV) C/W HRC FUSE, SEPARATE COMPARTMENT'
       };
     }
@@ -1490,7 +1490,7 @@ service cloud.firestore {
       return { hasRelay: false, label: 'TPN MCCB — DOWNSTREAM RCD AT DB' };
     }
 
-    // v7: incomer DB ikut TCL (PT Ed.4 C5/2 §D.1(a), ms 76)
+    // v7: incomer DB ikut TCL (PT Ed.4 C5/2 Klausa D.1(a), ms 76)
     function getDbIncomerBreaker(tclKw) {
       const b = getStandardBreaker(tclKw, 0.85, 1.0);
       return b === '—' ? '32A TPN' : b;
@@ -1792,7 +1792,7 @@ service cloud.firestore {
         dxfText(bay3.feederX + 3.2, 217, `${outProtUps.label}`, 2.0, 'E-TEXT');
       }
 
-      // Capacitor Bank Bay on Left of MSB (Drawn ONLY when Incomer > 200A or Existing/Covered per JKR Rules §B.9)
+      // Capacitor Bank Bay on Left of MSB (Drawn ONLY when Incomer > 200A or Existing/Covered per JKR Rules Klausa B.9)
       const capX = 68;
       if (showCapInDxf) {
         dxfLine(capX, busY, capX, 138, 'E-CABLE');
@@ -1808,7 +1808,7 @@ service cloud.firestore {
         dxfText(capX - 23, 138, '(INCOMER <= 200A)', 2.0, 'E-TEXT');
       }
 
-      // Surge Protection Device (SPD Class I+II) on MSB Busbar (JKR L-S1 §7.0 Table 7A)
+      // Surge Protection Device (SPD Class I+II) on MSB Busbar (JKR L-S1 Klausa 7.0 Table 7A)
       const spdX = 128;
       dxfLine(spdX, busY, spdX, 170, 'E-CABLE');
       dxfBreakerVertical(spdX, 182, 192, 'HRC FUSE', 'BACKUP');
@@ -1846,7 +1846,7 @@ service cloud.firestore {
       dxfText(incX - 52, 126, 'R/Y/B LED + FUSE', 1.9, 'E-TEXT');
 
       if (showEisInDxf) {
-        // Fireman Electrical Isolation Switch (EIS) per JKR Rules §B.5 & UBBL (>= 1000m2 / Multi-storey)
+        // Fireman Electrical Isolation Switch (EIS) per JKR Rules Klausa B.5 & UBBL (>= 1000m2 / Multi-storey)
         dxfRect(incX - 20, 52, 40, 12, 'E-BREAKER');
         dxfText(incX - 17, 56.5, 'FIREMAN EIS (SHUNT TRIP)', 2.0, 'E-TEXT');
       }
@@ -2012,9 +2012,9 @@ service cloud.firestore {
         formula: 'VD = Vd × L × In / 1000  (kabel ≤ 3.5% | jumlah ≤ 4%)'
       },
       cap_bank: {
-        badge: 'Ref: JKR PT Ed.4 Bab 8 & L-S2 §6.1.4',
+        badge: 'Ref: JKR PT Ed.4 Bab 8 & L-S2 Klausa 6.1.4',
         doc: 'JKR Panduan Teknik Edisi 4 & JKR Spec. L-S2',
-        clause: 'PT C8/8 (pemutus 1.5×, ms 118), C8/13 (Step 1 ≤ 5%, ms 123); L-S2 §6.1.4 (6 / 12 step, ms 14)',
+        clause: 'PT C8/8 (pemutus 1.5×, ms 118), C8/13 (Step 1 ≤ 5%, ms 123); L-S2 Klausa 6.1.4 (6 / 12 step, ms 14)',
         quote: 'Ringkasan: Step 1 tidak melebihi 5% saiz incomer; pemutus kapasitor 1.5 × arus terkadar; pengawal APFC jenis 6 atau 12 step.',
         formula: 'I415 = (Q525 / 1.6) / (√3 × 415) | MCCB ≥ 1.5 × I | Step 1 ≤ 5% In | ≤ 12 step'
       },
@@ -2026,9 +2026,9 @@ service cloud.firestore {
         formula: 'Ib ≤ In ≤ It·Ca·Cg·Ci | VD kabel ≤ 3.5% | jumlah ≤ 4%'
       },
       coastal_corrosive: {
-        badge: 'Ref: JKR Spec. L-S1 §17.0',
+        badge: 'Ref: JKR Spec. L-S1 Klausa 17.0',
         doc: 'JKR Spec. L-S1',
-        clause: '§17.0.1 & §17.0.2 (ms 95)',
+        clause: 'Klausa 17.0.1 & Klausa 17.0.2 (ms 95)',
         quote: 'Ringkasan: dalam 3 km dari pantai — semua bahan jenis kalis karat; 3–5 km — rawatan khas salt-spray untuk pemasangan luaran sahaja.',
         formula: '< 3 km: Anti-Karat Penuh | 3–5 km: Luaran sahaja | > 5 km: Piawai'
       }
@@ -2196,7 +2196,7 @@ service cloud.firestore {
       const validStep1s = stdStep1Modules.filter(m => m <= maxStep1AllowedKvar && m <= kvar);
       const step1 = validStep1s.length > 0 ? validStep1s[validStep1s.length - 1] : 5;
 
-      // Bina siri nisbah PT Ed.4 C8/13 (1:1:2:2:2:4:4:4…) dalam had pengawal L-S2 §6.1.4 (6 atau 12 step)
+      // Bina siri nisbah PT Ed.4 C8/13 (1:1:2:2:2:4:4:4…) dalam had pengawal L-S2 Klausa 6.1.4 (6 atau 12 step)
       const maxSteps = PV('apfcMaxSteps');
       // v7: bilangan unit (Step 1) dibundarkan ke atas → semua step gandaan Step 1, susunan menaik (tiada nisbah pecahan seperti 1:1:2:2:1:0.5)
       const pattern = [1, 1, 2, 2, 2, 4, 4, 4, 8, 8, 8, 8].slice(0, maxSteps);
@@ -2403,10 +2403,10 @@ service cloud.firestore {
           { id: 'a2', title: 'Electrical Isolation Switch (EIS) di tangga bomba setiap tingkat (luas ≥ 1,000 m²)', ref: 'Rules of Thumb B.5 & keperluan Bomba (UBBL)', checked: false },
           { id: 'a3', title: 'Susut voltan: setiap kabel ≤ 3.5% & keseluruhan ≤ 4%; It·Ca·Cg·Ci ≥ In ≥ Ib', ref: 'SS LV 2026 K.1 (ms 21); PT Ed.4 C7/5–C7/6 (ms 103–104), C7/2–C7/4 — [pakar A2]', checked: false },
           { id: 'a4', title: 'Ketidakseimbangan fasa ≤ 15%; busbar kuprum bersadur min. 6×25mm; DPM di MSB', ref: 'SS LV 2026 C.9 (ms 9), A.8 (ms 3), A.5 (ms 1)', checked: false },
-          { id: 'a5', title: 'Saiz genset = (MD essential + 30%) / 0.8; ATS 4-kutub', ref: 'D&B 2025 §5.1.2.10.4 (ms 26); KKM EDP Jadual 9-1 (ms 95) — [pakar A10]', checked: false },
-          { id: 'a6', title: 'Capacitor bank 525V detuned; Step 1 ≤ 5% incomer; pengawal 6/12 step; pemutus 1.5 × I', ref: 'PT Ed.4 C8/13 (ms 123), C8/8 (ms 118); L-S2 §6.1.4 (ms 14) — [pakar A9]', checked: false },
-          { id: 'a7', title: 'RCD 100mA lampu / 30mA soket (≤ 14 soket per RCCB); SPD Class I+II (Up ≤ 2kV) c/w fius', ref: 'PT Ed.4 C5/4; Rules of Thumb B.3 (ms 2); L-S1 §7.0 Jadual 7A & §7.4', checked: false },
-          { id: 'a8', title: 'Sistem pembumian: elektrod 16mm × 1500mm (ditanam 3000mm); earth bar ikut Jadual 14A', ref: 'L-S1 §14.14 & Jadual 14A (ms 90)', checked: false }
+          { id: 'a5', title: 'Saiz genset = (MD essential + 30%) / 0.8; ATS 4-kutub', ref: 'D&B 2025 Klausa 5.1.2.10.4 (ms 26); KKM EDP Jadual 9-1 (ms 95) — [pakar A10]', checked: false },
+          { id: 'a6', title: 'Capacitor bank 525V detuned; Step 1 ≤ 5% incomer; pengawal 6/12 step; pemutus 1.5 × I', ref: 'PT Ed.4 C8/13 (ms 123), C8/8 (ms 118); L-S2 Klausa 6.1.4 (ms 14) — [pakar A9]', checked: false },
+          { id: 'a7', title: 'RCD 100mA lampu / 30mA soket (≤ 14 soket per RCCB); SPD Class I+II (Up ≤ 2kV) c/w fius', ref: 'PT Ed.4 C5/4; Rules of Thumb B.3 (ms 2); L-S1 Klausa 7.0 Jadual 7A & Klausa 7.4', checked: false },
+          { id: 'a8', title: 'Sistem pembumian: elektrod 16mm × 1500mm (ditanam 3000mm); earth bar ikut Jadual 14A', ref: 'L-S1 Klausa 14.14 & Jadual 14A (ms 90)', checked: false }
         ]
       };
     }
@@ -3195,11 +3195,11 @@ service cloud.firestore {
         alerts.push(`<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-medium">⚠️ <strong>Luas Lantai (${maxFloorArea} m² ≥ 1,000 m²):</strong> Wajib pasang <em>Electrical Isolation Switch (EIS)</em> di tangga bomba setiap tingkat.</div>`);
       }
       if (coastalZone === 'gt5') {
-        alerts.push(`<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium flex flex-wrap items-center justify-between gap-2"><span>✅ <strong>Lokasi &gt; 5 km dari pantai:</strong> Spesifikasi pemasangan piawai persekitaran biasa.</span>${renderCitePill('coastal_corrosive', 'Ref: JKR L-S1 §17.0')}</div>`);
+        alerts.push(`<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium flex flex-wrap items-center justify-between gap-2"><span>✅ <strong>Lokasi &gt; 5 km dari pantai:</strong> Spesifikasi pemasangan piawai persekitaran biasa.</span>${renderCitePill('coastal_corrosive', 'Ref: JKR L-S1 Klausa 17.0')}</div>`);
       } else if (coastalZone === '3to5') {
-        alerts.push(`<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-medium flex flex-wrap items-center justify-between gap-2"><span>⚠️ <strong>Zon 3 km – 5 km dari pantai:</strong> Rawatan khas persekitaran <em>salt-spray</em> diwajibkan untuk pemasangan luaran sahaja.</span>${renderCitePill('coastal_corrosive', 'Ref: JKR L-S1 §17.0.2')}</div>`);
+        alerts.push(`<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-medium flex flex-wrap items-center justify-between gap-2"><span>⚠️ <strong>Zon 3 km – 5 km dari pantai:</strong> Rawatan khas persekitaran <em>salt-spray</em> diwajibkan untuk pemasangan luaran sahaja.</span>${renderCitePill('coastal_corrosive', 'Ref: JKR L-S1 Klausa 17.0.2')}</div>`);
       } else {
-        alerts.push(`<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 font-medium flex flex-wrap items-center justify-between gap-2"><span>⚠️ <strong>Zon Pantai (&lt; 3 km dari pantai):</strong> Semua bahan/peralatan wajib jenis kalis karat (<em>rust proof / anti-corrosive</em>).</span>${renderCitePill('coastal_corrosive', 'Ref: JKR L-S1 §17.0.1')}</div>`);
+        alerts.push(`<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 font-medium flex flex-wrap items-center justify-between gap-2"><span>⚠️ <strong>Zon Pantai (&lt; 3 km dari pantai):</strong> Semua bahan/peralatan wajib jenis kalis karat (<em>rust proof / anti-corrosive</em>).</span>${renderCitePill('coastal_corrosive', 'Ref: JKR L-S1 Klausa 17.0.1')}</div>`);
       }
       if (solarCheck) {
         alerts.push(`<div class="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 font-medium">☀️ <strong>Syarat Solar PV Aktif (SS 2026 K.32, ms 26):</strong> Bangunan baharu kerajaan di WP Kuala Lumpur dengan keluasan &gt; 1,000 m² — sediakan Solar PV ≥ 30% luas bumbung efektif.</div>`);
@@ -3681,7 +3681,7 @@ service cloud.firestore {
         <line x1="153" y1="645" x2="159" y2="639" stroke="#000" stroke-width="0.9"/>
         <line x1="157" y1="645" x2="163" y2="639" stroke="#000" stroke-width="0.9"/>
 
-        <!-- SPD Class I+II on MSB Busbar (JKR L-S1 §7.0 Table 7A) -->
+        <!-- SPD Class I+II on MSB Busbar (JKR L-S1 Klausa 7.0 Table 7A) -->
         <line x1="295" y1="642" x2="295" y2="695" stroke="#000" stroke-width="0.9"/>
         <rect x="282" y="695" width="26" height="22" fill="#fff" stroke="#000" stroke-width="0.85"/>
         <text x="295" y="705" font-size="5.5" font-weight="bold" text-anchor="middle">SPD</text>
@@ -3721,7 +3721,7 @@ service cloud.firestore {
         ` : `
         <rect x="95" y="715" width="185" height="44" fill="#f8fafc" stroke="#000" stroke-width="0.8" stroke-dasharray="4,2"/>
         <text x="187" y="734" font-size="6.5" font-weight="bold" text-anchor="middle">${d11.capStatus === 'covered' ? 'POWER FACTOR COVERED BY' : 'CAPACITOR BANK OMITTED'}</text>
-        <text x="187" y="744" font-size="6.2" text-anchor="middle">${d11.capStatus === 'covered' ? 'EXISTING MSB CAP BANK (' + d11.exCapBankKvar + ' kVAR)' : 'INCOMER <= 200A (JKR RULES §B.9)'}</text>
+        <text x="187" y="744" font-size="6.2" text-anchor="middle">${d11.capStatus === 'covered' ? 'EXISTING MSB CAP BANK (' + d11.exCapBankKvar + ' kVAR)' : 'INCOMER <= 200A (JKR RULES CL. B.9)'}</text>
         `}
 
         <line x1="405" y1="642" x2="405" y2="965" stroke="#000" stroke-width="1.4" marker-start="url(#cadArrow)"/>
@@ -4543,7 +4543,7 @@ service cloud.firestore {
           <div><strong>Capacitor Bank (PF ${pfInit.toFixed(2)} → ${pfTarg.toFixed(2)}):</strong> ${capMandateTag}</div>
           <div>• Q<sub>415</sub> = ${ncKvar.toFixed(2)} kVAR | Q<sub>525 (7% Reactor)</sub> = ${qc525Kvar.toFixed(2)} kVAR → <strong>Dipilih: ${chosenCapBank} kVAR</strong></div>
           <div>• <strong>Susunan Step:</strong> ${esc(capStepInfo.text)} — Nisbah <code>${esc(capStepInfo.ratioStr)}</code></div>
-          <div>• <strong>Semakan Step 1 (≤ 5% Incomer ${refIncomerForStep}A):</strong> Step 1 = <strong>${capStepInfo.step1Kvar} kVAR</strong> (Had Maks: ${capStepInfo.maxStep1AllowedKvar.toFixed(1)} kVAR) — <strong class="${capStepInfo.passStep1 && capStepInfo.passMax14 ? 'text-emerald-700' : 'text-rose-700'}">${capStepInfo.passStep1 && capStepInfo.passMax14 ? `PATUH (pengawal ${capStepInfo.controller}, L-S2 §6.1.4) ✓` : 'SEMAK HAD (Step 1 / bilangan step)'}</strong></div>
+          <div>• <strong>Semakan Step 1 (≤ 5% Incomer ${refIncomerForStep}A):</strong> Step 1 = <strong>${capStepInfo.step1Kvar} kVAR</strong> (Had Maks: ${capStepInfo.maxStep1AllowedKvar.toFixed(1)} kVAR) — <strong class="${capStepInfo.passStep1 && capStepInfo.passMax14 ? 'text-emerald-700' : 'text-rose-700'}">${capStepInfo.passStep1 && capStepInfo.passMax14 ? `PATUH (pengawal ${capStepInfo.controller}, L-S2 Klausa 6.1.4) ✓` : 'SEMAK HAD (Step 1 / bilangan step)'}</strong></div>
           <div>• <strong>Arus &amp; Pemutus (PT C8/8: 1.5 × I):</strong> I<sub>415</sub> = <strong>${capIb.toFixed(2)} A</strong> | +50% = ${capBreakerReq.toFixed(1)} A → <strong>MCCB ${chosenCapBreaker}A TPN</strong></div>
         </div>
         <div class="pt-0.5"><strong>Kapasiti Solar PV (30% Bumbung = ${solarArea.toFixed(0)} m²):</strong> ± ${solarKwp.toFixed(1)} kWp</div>

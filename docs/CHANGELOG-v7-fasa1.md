@@ -17,10 +17,10 @@ Tarikh: 2 Disember 2026
 | 4 | SVG, DXF dan imbangan fasa menggunakan tiga logik litar berbeza | Satu fungsi `buildCircuitPlan()` digunakan oleh ketiga-tiganya |
 | 5 | 3 SSO bagi setiap litar 20A | Maksimum 2 SSO (PT C5/6); lampu ≤ 8 titik / ≤ 1000W |
 | 6 | Laporan PDF/Excel: kipas guna DF 1.0 dan isolator guna 0.6 tetap (berbeza daripada pengiraan) | Satu fungsi `buildLoadListItems()`; Excel Sheet 2 kini memasukkan ruang, bukan mekanikal sahaja |
-| 7 | Zon pantai 1–5 km / < 1 km | < 3 km / 3–5 km (L‑S1 §17.0); nilai lama dipetakan secara automatik |
+| 7 | Zon pantai 1–5 km / < 1 km | < 3 km / 3–5 km (L‑S1 Klausa 17.0); nilai lama dipetakan secara automatik |
 | 8 | Senarai semak lalai ditanda "PATUH"; KPI "8/8" dikod keras | Semua item bermula tidak ditanda; KPI dikira |
 | 9 | `getLs1SwitchboardSpec(..., true/false)` (argumen salah jenis) | Dibetulkan |
-| 10 | Nisbah cap bank pelik, contohnya 1:1:2:2:1:0.5 | Semua step ialah gandaan Step 1 dalam susunan menaik, contohnya 1:1:2:2:2. Pengawal 6/12 step (L‑S2 §6.1.4) |
+| 10 | Nisbah cap bank pelik, contohnya 1:1:2:2:1:0.5 | Semua step ialah gandaan Step 1 dalam susunan menaik, contohnya 1:1:2:2:2. Pengawal 6/12 step (L‑S2 Klausa 6.1.4) |
 | 11 | Laporan PDF ralat selepas formula suhu dibuang | Dibetulkan; kaedah PT dipaparkan |
 
 ## B. Keselamatan
@@ -47,13 +47,13 @@ Tarikh: 2 Disember 2026
 | Busbar | Minimum 6×25mm | SS A.8 |
 | DPM | Sentiasa di MSB | SS A.5 |
 | Earth bar | Ikut arus kerosakan | L‑S1 Jadual 14A |
-| SPD | Class I+II; Up ≤ 2kV; N‑E ≥ 50kA; Imax ≥ 65kA; fius HRC | L‑S1 §7.0, §7.4 |
+| SPD | Class I+II; Up ≤ 2kV; N‑E ≥ 50kA; Imax ≥ 65kA; fius HRC | L‑S1 Klausa 7.0, Klausa 7.4 |
 | PSCC | Pilihan jenis transformer: minyak 4.75%, cast resin 4%/6%; Icu ≥ 50kA | SS A.13 |
 | DF lalai | Essential 0.8 / Non‑Ess 0.9; soket 0.4 | PT App.2 |
 | PDA | Istilah "staf × 150W" dibuang; genset 50% (hospital) / 30% (lain) | RoT A.1, A.3 |
 | Solar | Label: WP KL, > 1000 m² | SS K.32 |
 | Relay "> 30m" | Dibuang (tiada sumber) | PT C6/4 |
-| "Earthing ≤ 1.0 Ω" | Diganti dengan "TO JKR L‑S1 SECTION 14" | L‑S1 §14 |
+| "Earthing ≤ 1.0 Ω" | Diganti dengan "TO JKR L‑S1 SECTION 14" | L‑S1 Klausa 14 |
 | Petikan rujukan | Dilabel "Ringkasan" dengan klausa dan muka surat yang betul | — |
 
 ## D. Nilai cadangan awal (menunggu keputusan pakar, Bahagian A)
