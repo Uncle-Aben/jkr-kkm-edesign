@@ -8,10 +8,10 @@
 //  dan sekatan domain API key (lihat README.md).
 // =====================================================================
 window.FIREBASE_CONFIG = {
-  apiKey: "GANTI_DENGAN_API_KEY",
-  authDomain: "nama-projek.firebaseapp.com",
-  projectId: "nama-projek",
-  storageBucket: "nama-projek.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:0000000000000000"
+  apiKey: "AIzaSyDtMQANWCfAaDDQR9LmB2ak24CDFcLAZns",
+  authDomain: "jkr-kkm-edesign.firebaseapp.com",
+  projectId: "jkr-kkm-edesign",
+  storageBucket: "jkr-kkm-edesign.firebasestorage.app",
+  messagingSenderId: "854055010032",
+  appId: "1:854055010032:web:d74c4b1f404bd52adf8c35"
 };
