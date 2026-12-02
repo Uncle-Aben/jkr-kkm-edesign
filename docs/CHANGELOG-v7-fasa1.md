@@ -356,3 +356,20 @@ Sumber: folder Drive "Step Pengiraan volatge drop" (Nota_Saiz_Kabel_dan_Voltage_
 - Ujian Wad 1 (Besut): 4C 25mm² XLPE/SWA/PVC atas dulang, 90 m, In 80A.
   - VD = 1.65 × 90 × 80 ÷ 1000 = 11.88 V = 2.97%, sama dengan spreadsheet.
   - Saiz Auto (had 2.5%): 35mm², VD 2.07%.
+
+## Q. Pemilihan jenis kabel automatik ikut laluan (2 Dis 2026)
+
+Pengguna hanya memilih laluan kabel. Aplikasi memilih jenis kabel dan jadual, ikut nota pakar langkah 3–4:
+
+| Laluan | Jenis kabel | Jadual |
+|---|---|---|
+| Dalam konduit GS/uPVC | PVC 1C | 4D1A/B Kaedah B |
+| Dalam bangunan — trunking | PVC/PVC 1C | 4D1A/B Kaedah B |
+| Dalam bangunan — dulang/ladder | PVC/PVC 1C | 4D1A/B Kaedah C |
+| Overhead / luar bangunan | XLPE/PVC 1C | 4E1A/B Kaedah C |
+| Bawah tanah — duct | XLPE/SWA/PVC 4C | 4E4A/B D1 |
+| Bawah tanah — ditanam terus | XLPE/SWA/PVC 4C | 4E4A/B D2 |
+
+- Pilihan "Manual" membuka semula pilihan jenis kabel penuh.
+- Bagi kabel masuk, susunan Cg (Jadual 4C1) turut diset secara automatik: dulang → "atas dulang berlubang"; lain-lain → "berkumpul".
+- Projek lama yang tidak menyimpan laluan dibuka dalam mod Manual, supaya jenis kabel asalnya kekal.

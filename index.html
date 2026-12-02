@@ -928,8 +928,9 @@
                   </select>
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Jenis Kabel &amp; Kaedah Pemasangan (Langkah 3–4 nota pakar)</label>
-                  <select id="vdInstallMethod" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
+                  <label class="block font-semibold text-slate-700 mb-1">Laluan Kabel Masuk (aplikasi pilih jenis kabel — nota pakar langkah 3–4)</label>
+                  <select id="vdRoute" onchange="applyCableRoute('vdRoute')" class="w-full border border-blue-300 rounded-lg px-3 py-2 font-bold bg-blue-50 mb-1"><option value="conduit">Dalam konduit GS / uPVC (permukaan atau tersorok)</option><option value="trunking">Dalam bangunan — dalam trunking</option><option value="tray">Dalam bangunan — atas dulang / ladder</option><option value="overhead">Overhead / luar bangunan — trunking, dulang atau ladder</option><option value="ug_duct" selected>Bawah tanah — dalam duct / paip</option><option value="ug_direct">Bawah tanah — ditanam terus</option><option value="manual">Manual — saya pilih jenis kabel sendiri</option></select>
+                  <select id="vdInstallMethod" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white disabled:bg-slate-100 disabled:text-slate-600">
                     <option value="pvc_conduit">PVC 1C dalam konduit GS / uPVC (permukaan / tersorok) — 4D1A/4D1B Kaedah B</option>
                     <option value="pvcpvc_trunking">PVC/PVC 1C dalam trunking — 4D1A/4D1B Kaedah B</option>
                     <option value="pvcpvc_tray">PVC/PVC 1C atas dulang / ladder — 4D1A/4D1B Kaedah C</option>
@@ -1072,8 +1073,11 @@
                 <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">5.3 Jadual Rantaian Kabel Submain &amp; Susut Voltan Terkumpul</h2><button type="button" onclick="showCitationPopover(event, 'submain_ls1')" class="cite-pill no-print">📖 Ref: PT Ed.4 Bab 7, BS 7671 &amp; L-S1 Jadual 54.3</button></div>
                 <p class="text-xs text-slate-500">Pemutus DB ikut TCL (PT C5/2 D.1(a), ms 76); saiz kabel dikira ikut PT Ed.4 Bab 7 dengan jadual BS 7671; CPC ikut L-S1 Jadual 54.3.</p>
               </div>
-              <label class="text-[11px] font-semibold text-slate-700">Kaedah pemasangan submain:
-                <select id="submainInstallMethod" onchange="recalculateAll()" class="ml-1 border border-slate-300 rounded px-2 py-1 font-bold bg-white max-w-full">
+              <label class="text-[11px] font-semibold text-slate-700 block">Laluan kabel submain (aplikasi pilih jenis kabel):
+                <select id="subRoute" onchange="applyCableRoute('subRoute')" class="ml-1 border border-blue-300 rounded px-2 py-1 font-bold bg-blue-50 max-w-full"><option value="conduit" selected>Dalam konduit GS / uPVC (permukaan atau tersorok)</option><option value="trunking">Dalam bangunan — dalam trunking</option><option value="tray">Dalam bangunan — atas dulang / ladder</option><option value="overhead">Overhead / luar bangunan — trunking, dulang atau ladder</option><option value="ug_duct">Bawah tanah — dalam duct / paip</option><option value="ug_direct">Bawah tanah — ditanam terus</option><option value="manual">Manual — saya pilih jenis kabel sendiri</option></select>
+              </label>
+              <label class="text-[11px] font-semibold text-slate-700 block mt-1">Jenis kabel:
+                <select id="submainInstallMethod" onchange="recalculateAll()" class="ml-1 border border-slate-300 rounded px-2 py-1 font-bold bg-white max-w-full disabled:bg-slate-100 disabled:text-slate-600">
                   <option value="pvc_conduit" selected>PVC 1C dalam konduit GS / uPVC (permukaan / tersorok) — 4D1A/4D1B Kaedah B</option>
                   <option value="pvcpvc_trunking">PVC/PVC 1C dalam trunking — 4D1A/4D1B Kaedah B</option>
                   <option value="pvcpvc_tray">PVC/PVC 1C atas dulang / ladder — 4D1A/4D1B Kaedah C</option>
@@ -2257,6 +2261,28 @@ service cloud.firestore {
       conduit: (s) => `4 x 1C ${s}mm² PVC dalam konduit/trunking`, tray: (s) => `1 x 4C ${s}mm² XLPE/SWA/PVC atas dulang`, ground: (s) => `1 x 4C ${s}mm² XLPE/SWA/PVC dalam duct bawah tanah`
     };
     function cableTableFor(method) { return BS_CABLE[INSTALL_TO_TABLE[method] || 'pvc1c_B']; }
+    // Pemilihan jenis kabel automatik ikut laluan — nota pakar langkah 3:
+    // konduit → PVC; trunking/dulang/ladder dalam bangunan → PVC/PVC; overhead → XLPE/PVC; bawah tanah → XLPE/SWA/PVC 4C
+    const ROUTE_TO_CABLE = {
+      conduit: 'pvc_conduit', trunking: 'pvcpvc_trunking', tray: 'pvcpvc_tray', overhead: 'xlpepvc_tray',
+      ug_duct: 'swa4c_duct', ug_direct: 'swa4c_direct'
+    };
+    // Susunan Cg yang sepadan (Jadual 4C1)
+    const ROUTE_TO_ARRANGEMENT = { conduit: 'bunched', trunking: 'bunched', tray: 'tray', overhead: 'tray', ug_duct: 'bunched', ug_direct: 'bunched' };
+    function applyCableRoute(routeId, silent = false) {
+      const pair = routeId === 'vdRoute' ? 'vdInstallMethod' : 'submainInstallMethod';
+      const route = document.getElementById(routeId)?.value || 'manual';
+      const sel = document.getElementById(pair);
+      if (!sel) return;
+      if (route === 'manual') { sel.disabled = false; }
+      else {
+        sel.value = ROUTE_TO_CABLE[route];
+        sel.disabled = true;
+        if (routeId === 'vdRoute' && !silent) { const arr = document.getElementById('cfArrangement'); if (arr) arr.value = ROUTE_TO_ARRANGEMENT[route] || 'bunched'; }
+      }
+      if (!silent) recalculateAll();
+    }
+
     function cableTypeForMethod(method, sizeMm2, multicore = false, runs = 1) {
       const t = (CABLE_TYPE_TEXT[method] || CABLE_TYPE_TEXT.pvc_conduit)(sizeMm2);
       return runs > 1 ? `${runs} x (${t}) SELARI` : t;
@@ -2906,6 +2932,8 @@ service cloud.firestore {
         vdMethod: 'pt',
         vdInstallMethod: document.getElementById('vdInstallMethod')?.value || 'ground',
         submainInstallMethod: document.getElementById('submainInstallMethod')?.value || 'conduit',
+        vdRoute: document.getElementById('vdRoute')?.value || 'ug_duct',
+        subRoute: document.getElementById('subRoute')?.value || 'conduit',
         tapMsbMaxPct: document.getElementById('tapMsbMaxPct')?.value || '77',
         tapGensetMaxPct: document.getElementById('tapGensetMaxPct')?.value || '83',
         tapCapMinPct: document.getElementById('tapCapMinPct')?.value || '90',
@@ -2950,6 +2978,11 @@ service cloud.firestore {
       });
       const hdr = document.getElementById('headerContractSelect');
       if (hdr) hdr.value = document.getElementById('contractRoute').value;
+      // Projek lama tanpa laluan kabel: kekalkan jenis kabel yang disimpan (mod Manual)
+      if (!('vdRoute' in form) && document.getElementById('vdRoute')) document.getElementById('vdRoute').value = 'manual';
+      if (!('subRoute' in form) && document.getElementById('subRoute')) document.getElementById('subRoute').value = 'manual';
+      applyCableRoute('vdRoute', true);
+      applyCableRoute('subRoute', true);
     }
 
     function saveDraftToLocal() {
@@ -3062,8 +3095,9 @@ service cloud.firestore {
       document.getElementById('coastalZone').value = 'gt5';
       if (document.getElementById('psccTxType')) document.getElementById('psccTxType').value = 'oil';
       if (document.getElementById('cfCa')) document.getElementById('cfCa').value = 0.96;
-      [['cfAmbient', '35'], ['cfGroup', '1'], ['cfArrangement', 'bunched'], ['cfInsul', '0'], ['vdMethod', 'pt'], ['vdInstallMethod', 'swa4c_duct'], ['submainInstallMethod', 'pvc_conduit'], ['vdAllocMsbSsb', '1'], ['vdAllocSsbDb', '2.5'], ['vdCurrentBasis', 'in'], ['tapMsbMaxPct', '77'], ['tapGensetMaxPct', '83'], ['tapCapMinPct', '90'], ['tnbSupplyAmp', '0']]
+      [['cfAmbient', '35'], ['cfGroup', '1'], ['cfArrangement', 'bunched'], ['cfInsul', '0'], ['vdMethod', 'pt'], ['vdInstallMethod', 'swa4c_duct'], ['submainInstallMethod', 'pvc_conduit'], ['vdRoute', 'ug_duct'], ['subRoute', 'conduit'], ['vdAllocMsbSsb', '1'], ['vdAllocSsbDb', '2.5'], ['vdCurrentBasis', 'in'], ['tapMsbMaxPct', '77'], ['tapGensetMaxPct', '83'], ['tapCapMinPct', '90'], ['tnbSupplyAmp', '0']]
         .forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+      applyCableRoute('vdRoute', true); applyCableRoute('subRoute', true);
       if (document.getElementById('cfCg')) document.getElementById('cfCg').value = 1.00;
       if (document.getElementById('cfCi')) document.getElementById('cfCi').value = 1.00;
       document.getElementById('numFloors').value = 1;
@@ -5366,6 +5400,7 @@ service cloud.firestore {
 
     // ==================== SAFE INITIALIZATION ON LOAD ====================
     function bootApp() {
+      try { applyCableRoute('vdRoute', true); applyCableRoute('subRoute', true); } catch (e) { /* abaikan */ }
       try {
         setOperationMode(1);
       } catch (err) {
