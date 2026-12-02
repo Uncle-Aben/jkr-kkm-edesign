@@ -4608,6 +4608,7 @@ service cloud.firestore {
         <div>Kabel: <strong>${esc(cableSpecTxt)}</strong>, ${len} m — ${sizeSel === 'auto' ? 'saiz dipilih automatik' : 'saiz dipilih pengguna'} (BS 7671 Jadual ${d11.table.tbl})</div>
         <div>VD = ${d11.z} mV/A/m × ${len} m × In ${incomer} A ÷ 1000${d11.runs > 1 ? ` ÷ ${d11.runs} larian` : ''} = <strong>${d11.vdV.toFixed(2)} V</strong> <span class="text-slate-500">(maklumat: guna Ib ${amp.toFixed(1)} A → ${d11.vdIbV.toFixed(2)} V, ${d11.vdIbPct.toFixed(2)}%)</span></div>
         <div>Jumlah: <strong>${totalVdPct.toFixed(2)}%</strong> (${d11.vdPct.toFixed(2)}% kabel masuk${finalVd > 0 ? ` + ${finalVd.toFixed(1)}% lampu luar` : ''}) — <strong>${passVd ? `LULUS (≤ ${PV('vdTotalMaxPct')}%, PT C7/5)` : `GAGAL (> ${PV('vdTotalMaxPct')}%)`}</strong>${allocWarn ? ` <span class="text-amber-700">— melebihi agihan panduan ${PV('vdIncomingAllocPct')}% (PT Rajah 7.1); baki untuk submain menjadi kecil</span>` : ''}</div>
+        ${sizeSel !== 'auto' && !(passVd && passIz) ? (() => { const a = sizeCable(instMethod, incomer, amp, len, Math.max(0.5, PV('vdTotalMaxPct') - finalVd - PV('vdSubmainAllocPct'))); return `<div class="font-bold text-amber-800">💡 Saiz ${sizeMm2}mm² tidak lulus. Saiz terkecil yang lulus: ${a.runs > 1 ? a.runs + ' × ' : ''}${a.size}mm² — pilih "Auto" dalam Saiz Kabel Masuk.</div>`; })() : ''}
         <div>Semakan Kabel: <strong>Ib (${amp.toFixed(1)}A) ≤ In (${incomer}A) ≤ It·Ca·Cg·Ci (${d11.itab}${d11.runs > 1 ? ` × ${d11.runs}` : ''} × ${d11.cf.total.toFixed(2)} = ${d11.izCorrected.toFixed(0)}A)</strong> — <strong>${passIz ? 'PATUH ✓' : 'TIDAK PATUH'}</strong></div>
       `;
 
@@ -4766,7 +4767,9 @@ service cloud.firestore {
         const brk = getDbIncomerBreaker(db.tcl !== undefined ? db.tcl : mdKw);
         const lenM = appState.submainLengths[db.code] !== undefined ? Number(appState.submainLengths[db.code]) : 20;
         // PT Ed.4 C7/5 Rajah 7.1 (ms 103): jumlah MSB → DB ≤ 4%; baki selepas kabel masuk & elaun litar akhir menjadi had saiz submain
-        const budget = PV('vdTotalMaxPct') - d11Data.vdPct - d11Data.finalVd;
+        // Jika kabel masuk sudah menghabiskan had, saiz submain ikut agihan panduan 1.5% (jumlah tetap GAGAL sehingga kabel masuk dibetulkan)
+        const remaining = PV('vdTotalMaxPct') - d11Data.vdPct - d11Data.finalVd;
+        const budget = remaining >= 0.5 ? remaining : PV('vdSubmainAllocPct');
         const specObj = getSubmainCableSpec(brk, mdKw, lenM, budget);
         const totalCascadingVd = d11Data.vdPct + specObj.vdPct + d11Data.finalVd;
         const cpcTable = cpcTableSize(specObj.size);
@@ -4783,7 +4786,7 @@ service cloud.firestore {
             <td class="p-2 text-right font-semibold">${s.mdKw.toFixed(2)}</td>
             <td class="p-2 text-right">${s.ib.toFixed(1)} A</td>
             <td class="p-2 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-slate-800">${s.breaker}</span></td>
-            <td class="p-2"><div class="font-bold text-slate-900">${s.spec}</div><div class="text-[10px] text-slate-500">${s.ref} (It = ${s.itab}A × C ${(s.izCorrected / s.itab).toFixed(2)} = ${s.izCorrected.toFixed(0)}A)</div><div class="text-[10px] text-amber-800">${s.cpcNote}</div></td>
+            <td class="p-2"><div class="font-bold text-slate-900">${s.spec}</div><div class="text-[10px] text-slate-500">${s.ref} (It = ${s.runs > 1 ? `${s.runs} × ` : ''}${s.itab}A × C ${(s.izCorrected / s.itab / (s.runs || 1)).toFixed(2)} = ${s.izCorrected.toFixed(0)}A)</div><div class="text-[10px] text-amber-800">${s.cpcNote}</div></td>
             <td class="p-2 text-right"><input type="number" min="1" value="${s.lengthM}" data-code="${esc(s.code)}" onchange="updateSubmainLength(this.dataset.code, this.value)" class="w-16 text-right border border-blue-300 bg-blue-50/40 rounded px-1.5 py-1 font-bold" /></td>
             <td class="p-2 text-right font-semibold">${s.vdPct.toFixed(2)}%</td>
             <td class="p-2 text-right font-extrabold ${s.pass ? 'text-emerald-700' : 'text-rose-600'}">${s.totalCascadingVd.toFixed(2)}%</td>
