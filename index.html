@@ -844,10 +844,10 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-3 p-2 rounded-lg bg-white border border-amber-200 text-[11px]">
-                <span class="font-bold text-amber-900">Had semakan (keputusan jurutera — tiada nilai dalam folder rujukan):</span>
-                <label class="font-semibold">Guna MSB maks. <input type="number" id="tapMsbMaxPct" value="85" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> %</label>
-                <label class="font-semibold">Guna genset maks. <input type="number" id="tapGensetMaxPct" value="85" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> %</label>
-                <label class="font-semibold">Cap bank sedia ada min. <input type="number" id="tapCapMinPct" value="90" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % keperluan</label>
+                <span class="font-bold text-amber-900 w-full">Had kapasiti untuk tambahan beban (boleh diubah jika ada justifikasi):</span>
+                <label class="font-semibold" title="PT Ed.4 C5/2 D.1(b)(i), ms 76: incomer = MD + 30% → beban maksimum = 100 ÷ 130 = 77% incomer">MSB: beban ≤ <input type="number" id="tapMsbMaxPct" value="77" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % incomer <span class="text-slate-500 font-normal">(PT C5/2: simpan ruang 30%)</span></label>
+                <label class="font-semibold" title="PT Ed.4 C9/3, ms 127: genset = beban + 20% → beban maksimum = 100 ÷ 120 = 83% kadar genset">Genset: beban ≤ <input type="number" id="tapGensetMaxPct" value="83" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % kadar <span class="text-slate-500 font-normal">(PT C9/3: simpan ruang 20%)</span></label>
+                <label class="font-semibold" title="Tiada nilai dalam folder rujukan — keputusan jurutera">Cap bank sedia ada ≥ <input type="number" id="tapCapMinPct" value="90" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % keperluan <span class="text-slate-500 font-normal">(keputusan jurutera)</span></label>
               </div>
 
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
@@ -1323,6 +1323,8 @@ service cloud.firestore {
       vdSubmainAllocPct:   { value: 1.5,  unit: '%', label: 'Agihan panduan VD: SSB → DB', src: 'PT Ed.4', clause: 'C7/5 Rajah 7.1; contoh rasmi Hospital Besut', page: 'ms 103', status: 'sah' },
       vdMethodDefault:     { value: 'PT C7/6', unit: '', label: 'VD = Vd (mV/A/m) × L × In ÷ 1000 — Vd dari BS 7671 Jadual 4D1B/4E1B/4E4B', src: 'PT Ed.4', clause: 'C7/6 Klausa 7.5', page: 'ms 104', status: 'sah' },
       vdTotalMaxPct:       { value: 4.0,  unit: '%', label: 'Had susut voltan keseluruhan MSB → DB (litar akhir ≤ 80 m diabaikan)', src: 'PT Ed.4', clause: 'C7/5 Klausa 7.5, Rajah 7.1 / C7/6 Rajah 7.2', page: 'ms 103–104', status: 'sah' },
+      tapMsbMaxPct:        { value: 77,   unit: '% incomer', label: 'Tapping: had beban MSB sedia ada = 100 ÷ 130 (ruang MD + 30%)', src: 'PT Ed.4', clause: 'C5/2 D.1(b)(i) — diterbitkan', page: 'ms 76', status: 'sah' },
+      tapGensetMaxPct:     { value: 83,   unit: '% kadar', label: 'Tapping: had beban genset sedia ada = 100 ÷ 120 (ruang + 20%)', src: 'PT Ed.4', clause: 'C9/3 — diterbitkan', page: 'ms 127', status: 'sah' },
       gensetSpareMult:     { value: 1.20, unit: '× MD ess.', label: 'Genset = beban utama + 20%', src: 'PT Ed.4', clause: 'C9/3', page: 'ms 127', status: 'sah' },
       dfMech:              { value: 1.00, unit: '', label: 'DF beban mekanikal (A/C, pam) — "usually DF = 1"', src: 'PT Ed.4', clause: 'C5/9 Klausa 5.5(3); Appendix 2', page: 'ms 83, 88', status: 'sah' },
       apfcMaxSteps:        { value: 12,   unit: 'step', label: 'Pengawal APFC 6 atau 12 step', src: 'L-S2', clause: 'Klausa 6.1.4', page: 'ms 14', status: 'sah' },
@@ -2149,6 +2151,25 @@ service cloud.firestore {
       if (phaseMm2 <= 35) return 16;
       return CPC_STD_SIZES.find(s => s >= phaseMm2 / 2) || phaseMm2 / 2;
     }
+    // Paparan kapasiti tapping: bar beban lama (kelabu) + baharu (biru/merah) dengan garis had
+    function utilBar(existingPct, newPct, limitPct) {
+      const e = Math.max(0, Math.min(existingPct || 0, 100));
+      const n = Math.max(0, Math.min(newPct || 0, 100 - e));
+      const over = (existingPct + newPct) > limitPct;
+      const lim = Math.max(0, Math.min(limitPct, 100));
+      return `<div class="relative h-3.5 rounded bg-slate-100 overflow-hidden mt-1.5 border border-slate-200">
+          <div class="absolute inset-y-0 left-0 bg-slate-400" style="width:${e}%"></div>
+          <div class="absolute inset-y-0 ${over ? 'bg-rose-500' : 'bg-blue-500'}" style="left:${e}%;width:${n}%"></div>
+          <div class="absolute inset-y-0 border-l-2 border-dashed border-slate-900" style="left:${lim}%"></div>
+        </div>
+        <div class="flex justify-between text-[10px] text-slate-500 mt-0.5"><span><span class="inline-block w-2 h-2 bg-slate-400 rounded-sm"></span> lama &nbsp;<span class="inline-block w-2 h-2 ${over ? 'bg-rose-500' : 'bg-blue-500'} rounded-sm"></span> baharu</span><span>┆ had ${lim}%</span></div>`;
+    }
+    function headroomText(kw, pf) {
+      const a = Math.abs(kw) * 1000 / (Math.sqrt(3) * 400 * pf);
+      return kw >= 0
+        ? `<strong class="text-emerald-700">✓ Masih boleh tambah ±${kw.toFixed(1)} kW (≈ ${a.toFixed(0)} A)</strong> sebelum mencapai had.`
+        : `<strong class="text-rose-700">✗ Melebihi had sebanyak ${(-kw).toFixed(1)} kW (≈ ${a.toFixed(0)} A)</strong> — naik taraf atau kurangkan beban.`;
+    }
     // VD: PT Ed.4 C7/6 (ms 104): VD = Vd(mV/A/m) × L × In / 1000; % atas 400V (seperti contoh rasmi Hospital Besut).
     const VD_METHOD_LABEL = { pt: 'PT Ed.4 C7/6 (mV/A/m × In × L)', ib: 'Maklumat: mV/A/m × Ib × L' };
     function getVdMethod() { return 'pt'; }
@@ -2754,8 +2775,8 @@ service cloud.firestore {
         vdMethod: 'pt',
         vdInstallMethod: document.getElementById('vdInstallMethod')?.value || 'ground',
         submainInstallMethod: document.getElementById('submainInstallMethod')?.value || 'conduit',
-        tapMsbMaxPct: document.getElementById('tapMsbMaxPct')?.value || '85',
-        tapGensetMaxPct: document.getElementById('tapGensetMaxPct')?.value || '85',
+        tapMsbMaxPct: document.getElementById('tapMsbMaxPct')?.value || '77',
+        tapGensetMaxPct: document.getElementById('tapGensetMaxPct')?.value || '83',
         tapCapMinPct: document.getElementById('tapCapMinPct')?.value || '90',
         tnbSupplyAmp: document.getElementById('tnbSupplyAmp')?.value || '0',
         roofArea: document.getElementById('roofArea').value,
@@ -2910,7 +2931,7 @@ service cloud.firestore {
       document.getElementById('coastalZone').value = 'gt5';
       if (document.getElementById('psccTxType')) document.getElementById('psccTxType').value = 'oil';
       if (document.getElementById('cfCa')) document.getElementById('cfCa').value = 0.96;
-      [['cfAmbient', '35'], ['cfGroup', '1'], ['cfInsul', '0'], ['vdMethod', 'pt'], ['vdInstallMethod', 'ground'], ['submainInstallMethod', 'conduit'], ['tapMsbMaxPct', '85'], ['tapGensetMaxPct', '85'], ['tapCapMinPct', '90'], ['tnbSupplyAmp', '0']]
+      [['cfAmbient', '35'], ['cfGroup', '1'], ['cfInsul', '0'], ['vdMethod', 'pt'], ['vdInstallMethod', 'ground'], ['submainInstallMethod', 'conduit'], ['tapMsbMaxPct', '77'], ['tapGensetMaxPct', '83'], ['tapCapMinPct', '90'], ['tnbSupplyAmp', '0']]
         .forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
       if (document.getElementById('cfCg')) document.getElementById('cfCg').value = 1.00;
       if (document.getElementById('cfCi')) document.getElementById('cfCi').value = 1.00;
@@ -4583,7 +4604,7 @@ service cloud.firestore {
       const exMsbRatedKw = (Math.sqrt(3) * 400 * (tnbAmpForMsb > 0 ? Math.min(tnbAmpForMsb, exMsbIncomerAmp) : exMsbIncomerAmp) * 0.85) / 1000;
       const combinedMsbMdKw = exMsbCurrentMdKw + totalMdKw;
       const msbUtilPct = exMsbRatedKw > 0 ? (combinedMsbMdKw / exMsbRatedKw) * 100 : 0;
-      const tapMsbMax = num(document.getElementById('tapMsbMaxPct')?.value, 85, 50, 100);
+      const tapMsbMax = num(document.getElementById('tapMsbMaxPct')?.value, 77, 50, 100);
       const passMsbCap = msbUtilPct <= tapMsbMax;
       const passSpareBrk = exMsbSpareBreakerAmp >= amp;
       const totalSystemNcKvar = combinedMsbMdKw * mult;
@@ -4592,7 +4613,7 @@ service cloud.firestore {
       const combinedEssKw = exGensetLoadKw + totalEssentialKw;
       const exGensetRatedKw = exGensetKva * 0.80;
       const gensetUtilPct = exGensetRatedKw > 0 ? (combinedEssKw / exGensetRatedKw) * 100 : 0;
-      const tapGensetMax = num(document.getElementById('tapGensetMaxPct')?.value, 85, 50, 100);
+      const tapGensetMax = num(document.getElementById('tapGensetMaxPct')?.value, 83, 50, 100);
       const passExGenset = gensetStatus === 'none' || gensetStatus === 'new' || gensetUtilPct <= tapGensetMax;
       // Had bekalan TNB / pemegang lesen: kapasiti berkesan = nilai terkecil antara incomer dan bekalan diluluskan
       const tnbAmp = num(document.getElementById('tnbSupplyAmp')?.value, 0, 0, 10000);
@@ -4629,9 +4650,11 @@ service cloud.firestore {
       if (tappingSummaryBox) {
         tappingSummaryBox.innerHTML = `
           <div class="p-2.5 rounded-lg bg-white border ${passMsbCap && passSpareBrk ? 'border-emerald-300' : 'border-rose-300'}">
-            <div class="font-bold text-slate-900">1. Kapasiti MSB &amp; Spare Breaker</div>
-            <div class="mt-0.5 text-slate-700">Jumlah MD: <strong>${combinedMsbMdKw.toFixed(1)} kW</strong> / ${exMsbRatedKw.toFixed(1)} kW (<strong>${msbUtilPct.toFixed(1)}%</strong>)</div>
-            <div class="text-slate-700">Spare MCCB: <strong>${exMsbSpareBreakerAmp}A</strong> vs Ib <strong>${amp.toFixed(1)}A</strong> → <strong class="${passMsbCap && passSpareBrk ? 'text-emerald-700' : 'text-rose-700'}">${passMsbCap && passSpareBrk ? 'MENCUKUPI' : 'MELEBIHI HAD'}</strong></div>
+            <div class="font-bold text-slate-900">1. Kapasiti MSB sedia ada</div>
+            <div class="mt-0.5 text-slate-700">Beban lama ${exMsbCurrentMdKw.toFixed(1)} kW + baharu ${totalMdKw.toFixed(1)} kW = <strong>${combinedMsbMdKw.toFixed(1)} kW</strong> daripada ${exMsbRatedKw.toFixed(1)} kW (<strong>${msbUtilPct.toFixed(0)}%</strong>)</div>
+            ${utilBar(exMsbCurrentMdKw / exMsbRatedKw * 100, totalMdKw / exMsbRatedKw * 100, tapMsbMax)}
+            <div class="text-slate-700">${headroomText(exMsbRatedKw * tapMsbMax / 100 - combinedMsbMdKw, 0.85)}</div>
+            <div class="text-slate-700">Spare MCCB ${exMsbSpareBreakerAmp}A untuk Ib ${amp.toFixed(1)}A: <strong class="${passSpareBrk ? 'text-emerald-700' : 'text-rose-700'}">${passSpareBrk ? 'cukup ✓' : 'terlalu kecil ✗'}</strong></div>
           </div>
           <div class="p-2.5 rounded-lg bg-white border ${capStatus !== 'covered' || passExCapBank ? 'border-emerald-300' : 'border-rose-300'}">
             <div class="font-bold text-slate-900">2. Perlindungan Power Factor (Cap Bank)</div>
@@ -4639,9 +4662,12 @@ service cloud.firestore {
             <div class="text-slate-700">Status: <strong class="${capStatus !== 'covered' || passExCapBank ? 'text-emerald-700' : 'text-rose-700'}">${capStatus === 'none' ? 'Tidak Berkaitan' : (capStatus === 'new' ? 'Bekal Cap Bank Baharu' : (passExCapBank ? 'Dilindungi Cap Bank MSB ✓' : 'Cap Bank Sedia Ada Kurang'))}</strong></div>
           </div>
           <div class="p-2.5 rounded-lg bg-white border ${passExGenset ? 'border-emerald-300' : 'border-rose-300'}">
-            <div class="font-bold text-slate-900">3. Kapasiti Genset Sedia Ada</div>
-            <div class="mt-0.5 text-slate-700">Beban Ess.: <strong>${combinedEssKw.toFixed(1)} kW</strong> / ${exGensetRatedKw.toFixed(1)} kW (<strong>${gensetUtilPct.toFixed(1)}%</strong>)</div>
-            <div class="text-slate-700">Status: <strong class="${passExGenset ? 'text-emerald-700' : 'text-rose-700'}">${gensetStatus === 'none' ? 'Tiada Beban Genset' : (gensetStatus === 'new' ? 'Genset Baharu ' + chosenGenset + ' kVA' : (passExGenset ? 'Genset Sedia Ada Cukup ✓' : 'Genset Sedia Ada Penuh'))}</strong></div>
+            <div class="font-bold text-slate-900">3. Kapasiti genset sedia ada</div>
+            ${gensetStatus === 'existing' || (gensetStatus !== 'none' && gensetStatus !== 'new') ? `
+            <div class="mt-0.5 text-slate-700">Beban essential lama ${exGensetLoadKw.toFixed(1)} kW + baharu ${totalEssentialKw.toFixed(1)} kW = <strong>${combinedEssKw.toFixed(1)} kW</strong> daripada ${exGensetRatedKw.toFixed(1)} kW (<strong>${gensetUtilPct.toFixed(0)}%</strong>)</div>
+            ${utilBar(exGensetLoadKw / exGensetRatedKw * 100, totalEssentialKw / exGensetRatedKw * 100, tapGensetMax)}
+            <div class="text-slate-700">${headroomText(exGensetRatedKw * tapGensetMax / 100 - combinedEssKw, 0.8)}</div>` : `
+            <div class="mt-0.5 text-slate-700">Status: <strong>${gensetStatus === 'none' ? 'Tiada beban genset' : 'Genset baharu ' + chosenGenset + ' kVA'}</strong></div>`}
           </div>
         `;
       }

@@ -260,3 +260,16 @@ Rujukan berikut dibuang:
   - guna MSB maksimum (lalai 85%);
   - guna genset maksimum (lalai 85%);
   - cap bank sedia ada minimum (lalai 90% keperluan).
+
+## L. Had tapping ikut PT Ed.4 & paparan kapasiti (2 Dis 2026)
+
+**Had lalai baharu (masih boleh diubah):**
+- MSB sedia ada: beban ≤ 77% incomer, iaitu 100 ÷ 130 (PT C5/2 D.1(b)(i): MD + 30%, ms 76). Sebelum ini 85%.
+- Genset sedia ada: beban ≤ 83% kadar, iaitu 100 ÷ 120 (PT C9/3: beban + 20%, ms 127). Sebelum ini 85%.
+- Cap bank sedia ada: kekal input jurutera (lalai 90%), kerana tiada nilai dalam PT.
+
+**Paparan Tab 5.0:**
+- Bar kapasiti bagi MSB dan genset: beban lama (kelabu), beban baharu (biru, atau merah jika melebihi), dan garis putus-putus pada had.
+- Mesej mudah: "Masih boleh tambah ±X kW (≈ Y A)" atau "Melebihi had sebanyak X kW".
+
+**Tab 7:** dua parameter baharu (tapMsbMaxPct, tapGensetMaxPct) dengan sumber PT.
