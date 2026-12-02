@@ -945,14 +945,14 @@
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-700 mb-1">Kaedah Kiraan Susut Voltan</label>
-                  <div class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-slate-50 font-bold">VD = Vd (mV/A/m) × L × Ib ÷ 1000; % = VD ÷ 400 × 100 (nota pakar langkah 10–11)</div>
+                  <div class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-slate-50 font-bold">VD = Vd (mV/A/m) × L × In ÷ 1000; % = VD ÷ 400 × 100 (nota pakar langkah 10–11)</div>
                   <input type="hidden" id="vdMethod" value="pt" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-700 mb-1">Arus untuk kiraan VD</label>
                   <select id="vdCurrentBasis" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
-                    <option value="ib" selected>Ib — arus reka bentuk (nota pakar langkah 10)</option>
-                    <option value="in">In — kadar MCCB (PT C7/6; spreadsheet rasmi Hospital Besut)</option>
+                    <option value="in" selected>In — kadar MCCB (nota pakar langkah 10; PT C7/6; spreadsheet rasmi Besut)</option>
+                    <option value="ib">Ib — arus reka bentuk (maklumat / semakan)</option>
                   </select>
                 </div>
                 <div class="col-span-2 grid grid-cols-3 gap-2 p-2 rounded-lg bg-blue-50 border border-blue-200">
@@ -1401,7 +1401,7 @@ service cloud.firestore {
       vdIncomingAllocPct:  { value: 1.0,  unit: '%', label: 'Had VD: MSB → SSB baharu (boleh diubah di Tab 5.1)', src: 'Ketetapan pengguna/pakar', clause: 'Jumlah tetap ≤ 4% (PT C7/5 Rajah 7.1)', page: 'ms 103', status: 'sah' },
       vdSubmainAllocPct:   { value: 2.5,  unit: '%', label: 'Had VD: SSB → DB (boleh diubah di Tab 5.1)', src: 'Ketetapan pengguna/pakar', clause: 'Jumlah tetap ≤ 4% (PT C7/5 Rajah 7.1)', page: 'ms 103', status: 'sah' },
       vdFinalAllocPct:     { value: 0.5,  unit: '%', label: 'Had VD: DB → titik akhir (boleh diubah di Tab 5.1)', src: 'Ketetapan pengguna/pakar; PT Ed.4', clause: 'C7/6 Rajah 7.2 (0.5%)', page: 'ms 104', status: 'sah' },
-      vdMethodDefault:     { value: 'Vd × L × Ib', unit: '', label: 'VD = Vd (mV/A/m) × L × Ib ÷ 1000; % = VD ÷ 400 × 100 — Vd dari BS 7671 Jadual 4D1B/4E1B/4E4B', src: 'Nota pakar (folder "Step Pengiraan voltage drop")', clause: 'Langkah 1–12', page: '—', status: 'sah' },
+      vdMethodDefault:     { value: 'Vd × L × In', unit: '', label: 'VD = Vd (mV/A/m) × L × In ÷ 1000; % = VD ÷ 400 × 100 — Vd dari BS 7671 Jadual 4D1B/4E1B/4E4B', src: 'Nota pakar (folder "Step Pengiraan voltage drop")', clause: 'Langkah 1–12', page: '—', status: 'sah' },
       cfCaCg:              { value: '4B1 / 4C1', unit: '', label: 'Faktor suhu (Ca) dan kumpulan kabel (Cg) ikut susunan', src: 'BS 7671:2018', clause: 'Jadual 4B1 & 4C1 (folder Table)', page: '—', status: 'sah' },
       vdTotalMaxPct:       { value: 4.0,  unit: '%', label: 'Had susut voltan keseluruhan MSB → DB (litar akhir ≤ 80 m diabaikan)', src: 'PT Ed.4', clause: 'C7/5 Klausa 7.5, Rajah 7.1 / C7/6 Rajah 7.2', page: 'ms 103–104', status: 'sah' },
       tapMsbMaxPct:        { value: 77,   unit: '% incomer', label: 'Tapping: had beban MSB sedia ada = 100 ÷ 130 (ruang MD + 30%)', src: 'PT Ed.4', clause: 'C5/2 D.1(b)(i) — diterbitkan', page: 'ms 76', status: 'sah' },
@@ -2110,8 +2110,8 @@ service cloud.firestore {
         badge: 'Ref: Nota pakar (12 langkah), PT Ed.4 Bab 7 & BS 7671',
         doc: 'JKR Panduan Teknik Edisi 4; BS 7671:2018 Jadual 4D1A/B, 4E1A/B, 4E4A/B',
         clause: 'PT C7/3–C7/4 (ms 101–102): Iz > In > Ib, It ≥ In/(Ca·Cg·Ci); C7/5 Rajah 7.1 (ms 103): jumlah ≤ 4% (agihan 2.5% + 1.5%); C7/6 (ms 104): formula VD; C7/6–C7/7 Klausa 7.6 (ms 104–105): jenis kabel',
-        quote: 'Langkah pakar: Ib → In → jenis kabel → jadual 4xxA → Iz > In > Ib (naik satu saiz) → Vd jadual 4xxB → panjang → VD = Vd × L × Ib / 1000 → % = VD / 400 × 100 → lulus jika jumlah MSB → DB ≤ 4% (PT C7/5).',
-        formula: 'VD = Vd × L × Ib / 1000;  % = VD / 400 × 100  (jumlah ≤ 4%)'
+        quote: 'Langkah pakar: Ib → In → jenis kabel → jadual 4xxA → Iz > In > Ib (naik satu saiz) → Vd jadual 4xxB → panjang → VD = Vd × L × In / 1000 → % = VD / 400 × 100 → had MSB→SSB 1%, SSB→DB 2.5%, titik akhir 0.5%, jumlah ≤ 4%.',
+        formula: 'VD = Vd × L × In / 1000;  % = VD / 400 × 100  (jumlah ≤ 4%)'
       },
       cap_bank: {
         badge: 'Ref: JKR PT Ed.4 Bab 8 & L-S2 Klausa 6.1.4',
@@ -2288,7 +2288,7 @@ service cloud.firestore {
         : `<strong class="text-rose-700">✗ Melebihi had sebanyak ${(-kw).toFixed(1)} kW (≈ ${a.toFixed(0)} A)</strong> — naik taraf atau kurangkan beban.`;
     }
     // VD: PT Ed.4 C7/6 (ms 104): VD = Vd(mV/A/m) × L × In / 1000; % atas 400V (seperti contoh rasmi Hospital Besut).
-    const VD_METHOD_LABEL = { pt: 'Nota pakar langkah 10 (Vd × L × Ib ÷ 1000)', in: 'Maklumat: kaedah PT C7/6 (Vd × L × In)' };
+    const VD_METHOD_LABEL = { pt: 'Nota pakar langkah 10 / PT C7/6 (Vd × L × In ÷ 1000)' };
     function getVdMethod() { return 'pt'; }
     function vdAlloc() {
       return {
@@ -2297,7 +2297,7 @@ service cloud.firestore {
         final: num(document.getElementById('vdFinalPct')?.value, PV('vdFinalAllocPct'), 0, 4)
       };
     }
-    function vdBasis() { return document.getElementById('vdCurrentBasis')?.value === 'in' ? 'in' : 'ib'; }
+    function vdBasis() { return document.getElementById('vdCurrentBasis')?.value === 'ib' ? 'ib' : 'in'; }
     function vdOf(z, amps, lengthM, runs = 1) { const v = z * amps * lengthM / 1000 / Math.max(1, runs); return { v, pct: v / 4 }; }
     // Pemilihan saiz: PT Ed.4 C7/3–C7/4 (ms 101–102) Iz > In > Ib dengan It ≥ In ÷ (Ca·Cg·Ci); naikkan saiz jika VD melebihi had (contoh PT C7/9 (b), ms 107).
     function sizeCable(method, inA, ib, lengthM, vdLimitPct, fixedSize = null) {
@@ -2328,12 +2328,12 @@ service cloud.firestore {
       const res = sizeCable(method, Number(inA) || ib, ib, lengthM, vdAlloc().msbSsb, sizeMm2 === 'auto' ? null : Number(sizeMm2));
       return { ...res, method: 'pt', all: { v: { pt: res.vdV, in: res.vdInV }, pct: { pt: res.vdPct, in: res.vdInPct } }, t1: null };
     }
-    function getSubmainCableSpec(breakerText, mdKw, lengthM = 20, vdBudgetPct = null) {
+    function getSubmainCableSpec(breakerText, mdKw, lengthM = 20, vdBudgetPct = null, fixedSize = null) {
       const rating = parseInt((breakerText || '32A').replace(/[^0-9]/g, ''), 10) || 32;
       const ib = mdKw > 0 ? (mdKw * 1000) / (Math.sqrt(3) * 400 * 0.85) : 0;
       const instMethod = document.getElementById('submainInstallMethod')?.value || 'conduit';
       const budget = vdBudgetPct !== null ? vdBudgetPct : vdAlloc().ssbDb;
-      const res = sizeCable(instMethod, rating, ib, lengthM, Math.max(0.1, budget));
+      const res = sizeCable(instMethod, rating, ib, lengthM, Math.max(0.1, budget), fixedSize && fixedSize !== 'auto' ? Number(fixedSize) : null);
       const cpc = cpcTableSize(res.size);
       const spec = cableTypeForMethod(instMethod, res.size, false, res.runs) + ` + 1 x 1C ${cpc}mm² CPC`;
       const ref = `BS 7671 Jadual ${res.table.tbl}`;
@@ -2891,7 +2891,7 @@ service cloud.firestore {
         vdFinalPct: document.getElementById('vdFinalPct').value,
         vdAllocMsbSsb: document.getElementById('vdAllocMsbSsb')?.value || '1',
         vdAllocSsbDb: document.getElementById('vdAllocSsbDb')?.value || '2.5',
-        vdCurrentBasis: document.getElementById('vdCurrentBasis')?.value || 'ib',
+        vdCurrentBasis: document.getElementById('vdCurrentBasis')?.value || 'in',
         d11FromBoard: document.getElementById('d11FromBoard').value,
         d11ToBoard: document.getElementById('d11ToBoard').value,
         psccTxKva: document.getElementById('psccTxKva').value,
@@ -3062,7 +3062,7 @@ service cloud.firestore {
       document.getElementById('coastalZone').value = 'gt5';
       if (document.getElementById('psccTxType')) document.getElementById('psccTxType').value = 'oil';
       if (document.getElementById('cfCa')) document.getElementById('cfCa').value = 0.96;
-      [['cfAmbient', '35'], ['cfGroup', '1'], ['cfArrangement', 'bunched'], ['cfInsul', '0'], ['vdMethod', 'pt'], ['vdInstallMethod', 'swa4c_duct'], ['submainInstallMethod', 'pvc_conduit'], ['vdAllocMsbSsb', '1'], ['vdAllocSsbDb', '2.5'], ['vdCurrentBasis', 'ib'], ['tapMsbMaxPct', '77'], ['tapGensetMaxPct', '83'], ['tapCapMinPct', '90'], ['tnbSupplyAmp', '0']]
+      [['cfAmbient', '35'], ['cfGroup', '1'], ['cfArrangement', 'bunched'], ['cfInsul', '0'], ['vdMethod', 'pt'], ['vdInstallMethod', 'swa4c_duct'], ['submainInstallMethod', 'pvc_conduit'], ['vdAllocMsbSsb', '1'], ['vdAllocSsbDb', '2.5'], ['vdCurrentBasis', 'in'], ['tapMsbMaxPct', '77'], ['tapGensetMaxPct', '83'], ['tapCapMinPct', '90'], ['tnbSupplyAmp', '0']]
         .forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
       if (document.getElementById('cfCg')) document.getElementById('cfCg').value = 1.00;
       if (document.getElementById('cfCi')) document.getElementById('cfCi').value = 1.00;
@@ -3212,6 +3212,10 @@ service cloud.firestore {
       if (st.submainLengths && typeof st.submainLengths === 'object') {
         out.submainLengths = {};
         Object.keys(st.submainLengths).slice(0, 100).forEach(k => { out.submainLengths[String(k).slice(0, 40)] = num(st.submainLengths[k], 20, 1, 2000); });
+      }
+      if (st.submainSizes && typeof st.submainSizes === 'object') {
+        out.submainSizes = {};
+        Object.keys(st.submainSizes).slice(0, 100).forEach(k => { const v = st.submainSizes[k]; out.submainSizes[String(k).slice(0, 40)] = v === 'auto' ? 'auto' : String(num(v, 0, 0, 1000) || 'auto'); });
       }
       if (Array.isArray(st.auditItems)) {
         out.auditItems = base.auditItems.map(it => {
@@ -4224,7 +4228,7 @@ service cloud.firestore {
           <div class="border border-slate-800 p-2.5 space-y-2 text-[10px]">
             <div class="font-bold underline">Calculations — ${VD_METHOD_LABEL.pt}:</div>
             <div><span class="formula-box font-bold">Design Current, I<sub>b</sub></span> = <strong class="underline text-xs">${d11.amp.toFixed(2)} A</strong> | <span class="formula-box font-bold">Check I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>t</sub>·C</span> = <strong class="underline text-xs">${d11.amp.toFixed(1)} ≤ ${m.incomer} ≤ ${d11.izCorrected.toFixed(0)} → ${d11.passIz ? 'COMPLY' : 'CHECK'}</strong></div>
-            <div><span class="formula-box font-bold">Voltage Drop, V<sub>D</sub></span> = ${d11.z} × ${d11.len} × ${m.ibAmp.toFixed(1)} (Ib) / 1000${d11.runs > 1 ? ` / ${d11.runs}` : ''} = <strong class="underline text-xs">${d11.vdV.toFixed(2)} V (${d11.vdPct.toFixed(2)}%)</strong> | <span class="formula-box font-bold">Total VD (+ext. lighting ${d11.finalVd.toFixed(1)}%)</span> = <strong class="underline text-xs">${d11.totalVdPct.toFixed(2)}%</strong></div>
+            <div><span class="formula-box font-bold">Voltage Drop, V<sub>D</sub></span> = ${d11.z} × ${d11.len} × ${m.incomer} (In) / 1000${d11.runs > 1 ? ` / ${d11.runs}` : ''} = <strong class="underline text-xs">${d11.vdV.toFixed(2)} V (${d11.vdPct.toFixed(2)}%)</strong> | <span class="formula-box font-bold">Total VD (+ext. lighting ${d11.finalVd.toFixed(1)}%)</span> = <strong class="underline text-xs">${d11.totalVdPct.toFixed(2)}%</strong></div>
           </div>
 
           <table class="eng-table">
@@ -4878,6 +4882,11 @@ service cloud.firestore {
       };
     }
 
+    function updateSubmainSize(dbCode, v) {
+      if (!appState.submainSizes) appState.submainSizes = {};
+      appState.submainSizes[dbCode] = v === 'auto' ? 'auto' : String(parseFloat(v) || 'auto');
+      recalculateAll();
+    }
     function updateSubmainLength(dbCode, newLen) {
       if (!appState.submainLengths) appState.submainLengths = {};
       appState.submainLengths[dbCode] = Math.max(1, parseFloat(newLen) || 15);
@@ -4895,7 +4904,9 @@ service cloud.firestore {
         // Jika kabel masuk sudah menghabiskan had, saiz submain ikut agihan panduan 1.5% (jumlah tetap GAGAL sehingga kabel masuk dibetulkan)
         const allocSub = vdAlloc().ssbDb;
         const budget = allocSub;
-        const specObj = getSubmainCableSpec(brk, mdKw, lenM, budget);
+        const sizeSel = (appState.submainSizes || {})[db.code] || 'auto';
+        const specObj = getSubmainCableSpec(brk, mdKw, lenM, budget, sizeSel);
+        specObj.sizeSel = sizeSel;
         const totalCascadingVd = d11Data.vdPct + specObj.vdPct + d11Data.finalVd;
         const cpcTable = cpcTableSize(specObj.size);
         // PT C7/3 (ms 101): Iz > In > Ib; PT C7/5 (ms 103): jumlah ≤ 4%
@@ -4912,7 +4923,11 @@ service cloud.firestore {
             <td class="p-2 text-right">${s.ib.toFixed(1)} A</td>
             <td class="p-2 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-slate-800">${s.breaker}</span></td>
             <td class="p-2"><div class="font-bold text-slate-900">${s.spec}</div><div class="text-[10px] text-slate-500">${s.ref} (It = ${s.runs > 1 ? `${s.runs} × ` : ''}${s.itab}A × C ${(s.izCorrected / s.itab / (s.runs || 1)).toFixed(2)} = ${s.izCorrected.toFixed(0)}A)</div><div class="text-[10px] text-amber-800">${s.cpcNote}</div></td>
-            <td class="p-2 text-right"><input type="number" min="1" value="${s.lengthM}" data-code="${esc(s.code)}" onchange="updateSubmainLength(this.dataset.code, this.value)" class="w-16 text-right border border-blue-300 bg-blue-50/40 rounded px-1.5 py-1 font-bold" /></td>
+            <td class="p-2 text-right"><input type="number" min="1" value="${s.lengthM}" data-code="${esc(s.code)}" onchange="updateSubmainLength(this.dataset.code, this.value)" class="w-16 text-right border border-blue-300 bg-blue-50/40 rounded px-1.5 py-1 font-bold" />
+              <select data-code="${esc(s.code)}" onchange="updateSubmainSize(this.dataset.code, this.value)" title="Saiz kabel: Auto (kiraan) atau saiz reka bentuk" class="mt-1 w-20 border border-slate-300 rounded px-1 py-0.5 text-[10px] font-semibold bg-white">
+                <option value="auto" ${s.sizeSel === 'auto' ? 'selected' : ''}>Auto</option>
+                ${Object.keys(cableTableFor(s.instMethod).data).map(Number).sort((a, b) => a - b).map(z => `<option value="${z}" ${String(s.sizeSel) === String(z) ? 'selected' : ''}>${z}mm²</option>`).join('')}
+              </select></td>
             <td class="p-2 text-right font-semibold">${s.vdPct.toFixed(2)}%</td>
             <td class="p-2 text-right font-extrabold ${s.pass ? 'text-emerald-700' : 'text-rose-600'}">${s.totalCascadingVd.toFixed(2)}%</td>
             <td class="p-2 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${s.pass ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${s.pass ? 'PATUH ✓' : 'SEMAK'}</span></td>

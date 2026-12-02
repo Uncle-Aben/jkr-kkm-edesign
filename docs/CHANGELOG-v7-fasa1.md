@@ -348,3 +348,11 @@ Sumber: folder Drive "Step Pengiraan volatge drop" (Nota_Saiz_Kabel_dan_Voltage_
   Setiap peringkat mesti lulus hadnya sendiri, dan jumlah mesti ≤ 4%.
 - Jika In < Ib, aplikasi kini memaparkan "naikkan kadar pemutus". Sebelum ini ia mencadangkan kabel selari yang tidak munasabah.
 - Susunan Cg (cfArrangement) dan agihan VD kini disimpan bersama projek.
+
+## P. Asas VD lalai = In; saiz submain boleh dipilih (2 Dis 2026)
+
+- Arus lalai untuk kiraan VD kini In (kadar MCCB), ikut nota pakar langkah 10, PT C7/6 dan spreadsheet rasmi. Ib masih boleh dipilih sebagai semakan.
+- Tab 5.3: setiap baris submain kini ada pilihan saiz kabel, iaitu Auto (kiraan) atau saiz reka bentuk. Saiz yang dipilih disimpan bersama projek (submainSizes).
+- Ujian Wad 1 (Besut): 4C 25mm² XLPE/SWA/PVC atas dulang, 90 m, In 80A.
+  - VD = 1.65 × 90 × 80 ÷ 1000 = 11.88 V = 2.97%, sama dengan spreadsheet.
+  - Saiz Auto (had 2.5%): 35mm², VD 2.07%.
