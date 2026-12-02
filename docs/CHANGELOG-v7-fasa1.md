@@ -330,3 +330,21 @@ Sumber: folder Drive "Step Pengiraan volatge drop" (Nota_Saiz_Kabel_dan_Voltage_
   - berjarak > 2 × diameter (tiada faktor, Nota 2).
 - Bilangan litar Cg: 1–20.
 - Ca dan Cg kini bersumber (sebelum ini andaian).
+
+## O. Ujian silang dengan spreadsheet rasmi Hospital Besut & agihan VD pengguna (2 Dis 2026)
+
+**Ujian baris 1–7 tab VOLTAGE DROP:**
+- It, Vd (mV/A/m) dan VD (V) aplikasi sama tepat dengan spreadsheet apabila asas In digunakan.
+
+**Perubahan:**
+- Pilihan baharu "Arus untuk kiraan VD":
+  - Ib, ikut nota pakar (lalai);
+  - In, ikut PT C7/6 dan spreadsheet rasmi.
+- Agihan had VD kini input di Tab 5.1:
+  - MSB → SSB: 1%;
+  - SSB → DB: 2.5%;
+  - DB → titik akhir: 0.5%.
+
+  Setiap peringkat mesti lulus hadnya sendiri, dan jumlah mesti ≤ 4%.
+- Jika In < Ib, aplikasi kini memaparkan "naikkan kadar pemutus". Sebelum ini ia mencadangkan kabel selari yang tidak munasabah.
+- Susunan Cg (cfArrangement) dan agihan VD kini disimpan bersama projek.

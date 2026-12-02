@@ -949,8 +949,20 @@
                   <input type="hidden" id="vdMethod" value="pt" />
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Elaun Litar Akhir Lampu Luar (% — PT Rajah 7.2: 0.5%, lain-lain 0)</label>
-                  <input type="number" id="vdFinalPct" value="0" step="0.1" min="0" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
+                  <label class="block font-semibold text-slate-700 mb-1">Arus untuk kiraan VD</label>
+                  <select id="vdCurrentBasis" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
+                    <option value="ib" selected>Ib — arus reka bentuk (nota pakar langkah 10)</option>
+                    <option value="in">In — kadar MCCB (PT C7/6; spreadsheet rasmi Hospital Besut)</option>
+                  </select>
+                </div>
+                <div class="col-span-2 grid grid-cols-3 gap-2 p-2 rounded-lg bg-blue-50 border border-blue-200">
+                  <div class="col-span-3 font-semibold text-blue-900">Agihan had susut voltan (jumlah ≤ 4% — PT C7/5)</div>
+                  <label class="font-semibold text-slate-700">MSB → SSB (kabel masuk) %
+                    <input type="number" id="vdAllocMsbSsb" value="1" step="0.1" min="0.1" max="4" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
+                  <label class="font-semibold text-slate-700">SSB → DB (submain) %
+                    <input type="number" id="vdAllocSsbDb" value="2.5" step="0.1" min="0.1" max="4" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
+                  <label class="font-semibold text-slate-700">DB → titik akhir %
+                    <input type="number" id="vdFinalPct" value="0.5" step="0.1" min="0" max="4" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
                 </div>
                 <div class="col-span-2 p-2 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
                   <div class="font-semibold text-slate-800">Faktor pembetulan kadar arus kabel (PT Ed.4 C7/3–C7/4)</div>
@@ -1386,8 +1398,9 @@ service cloud.firestore {
       lightWattPerCct:     { value: 1000, unit: 'W', label: 'Had beban litar lampu', src: 'PT Ed.4', clause: 'C5/3 Klausa 5.3(1)', page: 'ms 77', status: 'sah' },
       ssoPerRccb30mA:      { value: 10,   unit: 'komputer', label: 'RCCB 30mA hanya menampung ±10 komputer (bocor 1.5–3 mA setiap satu); lebih → 100mA', src: 'PT Ed.4', clause: 'C5/7 item 5(b)', page: 'ms 81', status: 'sah' },
       phaseImbalanceMaxPct:{ value: 15,   unit: '%', label: 'Had ketidakseimbangan fasa (PT C5: "balance it" tanpa had nombor)', src: 'Andaian aplikasi', clause: 'Tiada had nombor dalam folder rujukan', page: '—', status: 'andaian' },
-      vdIncomingAllocPct:  { value: 2.5,  unit: '%', label: 'Agihan panduan VD: MSB/sumber → SSB', src: 'PT Ed.4', clause: 'C7/5 Rajah 7.1; contoh rasmi Hospital Besut', page: 'ms 103', status: 'sah' },
-      vdSubmainAllocPct:   { value: 1.5,  unit: '%', label: 'Agihan panduan VD: SSB → DB', src: 'PT Ed.4', clause: 'C7/5 Rajah 7.1; contoh rasmi Hospital Besut', page: 'ms 103', status: 'sah' },
+      vdIncomingAllocPct:  { value: 1.0,  unit: '%', label: 'Had VD: MSB → SSB baharu (boleh diubah di Tab 5.1)', src: 'Ketetapan pengguna/pakar', clause: 'Jumlah tetap ≤ 4% (PT C7/5 Rajah 7.1)', page: 'ms 103', status: 'sah' },
+      vdSubmainAllocPct:   { value: 2.5,  unit: '%', label: 'Had VD: SSB → DB (boleh diubah di Tab 5.1)', src: 'Ketetapan pengguna/pakar', clause: 'Jumlah tetap ≤ 4% (PT C7/5 Rajah 7.1)', page: 'ms 103', status: 'sah' },
+      vdFinalAllocPct:     { value: 0.5,  unit: '%', label: 'Had VD: DB → titik akhir (boleh diubah di Tab 5.1)', src: 'Ketetapan pengguna/pakar; PT Ed.4', clause: 'C7/6 Rajah 7.2 (0.5%)', page: 'ms 104', status: 'sah' },
       vdMethodDefault:     { value: 'Vd × L × Ib', unit: '', label: 'VD = Vd (mV/A/m) × L × Ib ÷ 1000; % = VD ÷ 400 × 100 — Vd dari BS 7671 Jadual 4D1B/4E1B/4E4B', src: 'Nota pakar (folder "Step Pengiraan voltage drop")', clause: 'Langkah 1–12', page: '—', status: 'sah' },
       cfCaCg:              { value: '4B1 / 4C1', unit: '', label: 'Faktor suhu (Ca) dan kumpulan kabel (Cg) ikut susunan', src: 'BS 7671:2018', clause: 'Jadual 4B1 & 4C1 (folder Table)', page: '—', status: 'sah' },
       vdTotalMaxPct:       { value: 4.0,  unit: '%', label: 'Had susut voltan keseluruhan MSB → DB (litar akhir ≤ 80 m diabaikan)', src: 'PT Ed.4', clause: 'C7/5 Klausa 7.5, Rajah 7.1 / C7/6 Rajah 7.2', page: 'ms 103–104', status: 'sah' },
@@ -2277,6 +2290,14 @@ service cloud.firestore {
     // VD: PT Ed.4 C7/6 (ms 104): VD = Vd(mV/A/m) × L × In / 1000; % atas 400V (seperti contoh rasmi Hospital Besut).
     const VD_METHOD_LABEL = { pt: 'Nota pakar langkah 10 (Vd × L × Ib ÷ 1000)', in: 'Maklumat: kaedah PT C7/6 (Vd × L × In)' };
     function getVdMethod() { return 'pt'; }
+    function vdAlloc() {
+      return {
+        msbSsb: num(document.getElementById('vdAllocMsbSsb')?.value, PV('vdIncomingAllocPct'), 0.1, 4),
+        ssbDb: num(document.getElementById('vdAllocSsbDb')?.value, PV('vdSubmainAllocPct'), 0.1, 4),
+        final: num(document.getElementById('vdFinalPct')?.value, PV('vdFinalAllocPct'), 0, 4)
+      };
+    }
+    function vdBasis() { return document.getElementById('vdCurrentBasis')?.value === 'in' ? 'in' : 'ib'; }
     function vdOf(z, amps, lengthM, runs = 1) { const v = z * amps * lengthM / 1000 / Math.max(1, runs); return { v, pct: v / 4 }; }
     // Pemilihan saiz: PT Ed.4 C7/3–C7/4 (ms 101–102) Iz > In > Ib dengan It ≥ In ÷ (Ca·Cg·Ci); naikkan saiz jika VD melebihi had (contoh PT C7/9 (b), ms 107).
     function sizeCable(method, inA, ib, lengthM, vdLimitPct, fixedSize = null) {
@@ -2288,7 +2309,9 @@ service cloud.firestore {
         const iz = it * cf.total * runs;
         // Nota pakar langkah 10: VD = Vd × L × Ib / 1000 (nilai In dipaparkan sebagai maklumat, kaedah PT C7/6)
         const vdIn = vdOf(z, inA, lengthM, runs), vdIb = vdOf(z, ib, lengthM, runs);
-        return { size: s, runs, itab: it, izCorrected: iz, r, x, z, vdV: vdIb.v, vdPct: vdIb.pct, vdInV: vdIn.v, vdInPct: vdIn.pct, vdIbV: vdIb.v, vdIbPct: vdIb.pct, okIz: iz >= inA && inA >= ib, okVd: vdIb.pct <= vdLimitPct };
+        const vd = vdBasis() === 'in' ? vdIn : vdIb;
+        return { size: s, runs, itab: it, izCorrected: iz, r, x, z, vdV: vd.v, vdPct: vd.pct, vdInV: vdIn.v, vdInPct: vdIn.pct, vdIbV: vdIb.v, vdIbPct: vdIb.pct,
+          okIz: iz >= inA, breakerTooSmall: inA < ib, okVd: vd.pct <= vdLimitPct };
       };
       if (fixedSize && t.data[fixedSize]) {
         // saiz dipilih pengguna: tiada larian selari automatik — semakan Iz/VD menunjukkan lulus atau gagal
@@ -2302,15 +2325,14 @@ service cloud.firestore {
     }
     function calcScheduleD11(ib, lengthM, sizeMm2, inA) {
       const method = document.getElementById('vdInstallMethod')?.value || 'ground';
-      const limit = PV('vdTotalMaxPct') - (parseFloat(document.getElementById('vdFinalPct')?.value) || 0) - PV('vdSubmainAllocPct');
-      const res = sizeCable(method, Number(inA) || ib, ib, lengthM, Math.max(0.5, limit), sizeMm2 === 'auto' ? null : Number(sizeMm2));
+      const res = sizeCable(method, Number(inA) || ib, ib, lengthM, vdAlloc().msbSsb, sizeMm2 === 'auto' ? null : Number(sizeMm2));
       return { ...res, method: 'pt', all: { v: { pt: res.vdV, in: res.vdInV }, pct: { pt: res.vdPct, in: res.vdInPct } }, t1: null };
     }
     function getSubmainCableSpec(breakerText, mdKw, lengthM = 20, vdBudgetPct = null) {
       const rating = parseInt((breakerText || '32A').replace(/[^0-9]/g, ''), 10) || 32;
       const ib = mdKw > 0 ? (mdKw * 1000) / (Math.sqrt(3) * 400 * 0.85) : 0;
       const instMethod = document.getElementById('submainInstallMethod')?.value || 'conduit';
-      const budget = vdBudgetPct !== null ? vdBudgetPct : PV('vdSubmainAllocPct');
+      const budget = vdBudgetPct !== null ? vdBudgetPct : vdAlloc().ssbDb;
       const res = sizeCable(instMethod, rating, ib, lengthM, Math.max(0.1, budget));
       const cpc = cpcTableSize(res.size);
       const spec = cableTypeForMethod(instMethod, res.size, false, res.runs) + ` + 1 x 1C ${cpc}mm² CPC`;
@@ -2867,6 +2889,9 @@ service cloud.firestore {
         vdLength: document.getElementById('vdLength').value,
         vdCableSize: document.getElementById('vdCableSize').value,
         vdFinalPct: document.getElementById('vdFinalPct').value,
+        vdAllocMsbSsb: document.getElementById('vdAllocMsbSsb')?.value || '1',
+        vdAllocSsbDb: document.getElementById('vdAllocSsbDb')?.value || '2.5',
+        vdCurrentBasis: document.getElementById('vdCurrentBasis')?.value || 'ib',
         d11FromBoard: document.getElementById('d11FromBoard').value,
         d11ToBoard: document.getElementById('d11ToBoard').value,
         psccTxKva: document.getElementById('psccTxKva').value,
@@ -2876,6 +2901,7 @@ service cloud.firestore {
         cfCi: document.getElementById('cfCi')?.value || '1.00',
         cfAmbient: document.getElementById('cfAmbient')?.value || '35',
         cfGroup: document.getElementById('cfGroup')?.value || '1',
+        cfArrangement: document.getElementById('cfArrangement')?.value || 'bunched',
         cfInsul: document.getElementById('cfInsul')?.value || '0',
         vdMethod: 'pt',
         vdInstallMethod: document.getElementById('vdInstallMethod')?.value || 'ground',
@@ -3036,7 +3062,7 @@ service cloud.firestore {
       document.getElementById('coastalZone').value = 'gt5';
       if (document.getElementById('psccTxType')) document.getElementById('psccTxType').value = 'oil';
       if (document.getElementById('cfCa')) document.getElementById('cfCa').value = 0.96;
-      [['cfAmbient', '35'], ['cfGroup', '1'], ['cfInsul', '0'], ['vdMethod', 'pt'], ['vdInstallMethod', 'ground'], ['submainInstallMethod', 'conduit'], ['tapMsbMaxPct', '77'], ['tapGensetMaxPct', '83'], ['tapCapMinPct', '90'], ['tnbSupplyAmp', '0']]
+      [['cfAmbient', '35'], ['cfGroup', '1'], ['cfArrangement', 'bunched'], ['cfInsul', '0'], ['vdMethod', 'pt'], ['vdInstallMethod', 'swa4c_duct'], ['submainInstallMethod', 'pvc_conduit'], ['vdAllocMsbSsb', '1'], ['vdAllocSsbDb', '2.5'], ['vdCurrentBasis', 'ib'], ['tapMsbMaxPct', '77'], ['tapGensetMaxPct', '83'], ['tapCapMinPct', '90'], ['tnbSupplyAmp', '0']]
         .forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
       if (document.getElementById('cfCg')) document.getElementById('cfCg').value = 1.00;
       if (document.getElementById('cfCi')) document.getElementById('cfCi').value = 1.00;
@@ -3051,7 +3077,7 @@ service cloud.firestore {
       document.getElementById('vdCurrent').value = 60;
       document.getElementById('vdLength').value = 50;
       document.getElementById('vdCableSize').value = 'auto';
-      document.getElementById('vdFinalPct').value = 0;
+      document.getElementById('vdFinalPct').value = 0.5;
       document.getElementById('d11FromBoard').value = 'EXISTING MSB / EMSB';
       document.getElementById('d11ToBoard').value = 'SSB / DB UTAMA';
       document.getElementById('psccTxKva').value = '500';
@@ -4688,7 +4714,8 @@ service cloud.firestore {
       const d11 = calcScheduleD11(amp, len, sizeSel, incomer);
       const sizeMm2 = d11.size;
       const totalVdPct = d11.vdPct + finalVd;
-      const passVd = totalVdPct <= PV('vdTotalMaxPct');
+      const allocIn = vdAlloc().msbSsb;
+      const passVd = totalVdPct <= PV('vdTotalMaxPct') && d11.vdPct <= allocIn;
       const passIz = d11.izCorrected >= incomer && incomer >= amp;
 
       const vdBox = document.getElementById('vdResultBox');
@@ -4699,13 +4726,14 @@ service cloud.firestore {
       const cableSpecTxt = cableTypeForMethod(instMethod, sizeMm2, true, d11.runs);
       const cfSum = document.getElementById('cfSummary');
       if (cfSum) cfSum.innerHTML = `Ca ${d11.cf.ca.toFixed(2)} (${d11.cf.ambient}°C, ${d11.table.insul === 'pvc' ? 'PVC 70°C' : 'XLPE 90°C'}) × Cg ${d11.cf.cg.toFixed(2)} × Ci ${d11.cf.ci.toFixed(2)} = <strong>${d11.cf.total.toFixed(2)}</strong>.`;
-      const allocWarn = d11.vdPct > PV('vdIncomingAllocPct');
+      const allocWarn = d11.vdPct > allocIn;
       vdBox.innerHTML = `
         <div class="font-bold text-sm">Susut Voltan: ${d11.vdV.toFixed(2)} V (${d11.vdPct.toFixed(2)}%)</div>
         <div>Kabel: <strong>${esc(cableSpecTxt)}</strong>, ${len} m — ${sizeSel === 'auto' ? 'saiz dipilih automatik' : 'saiz dipilih pengguna'} (BS 7671 Jadual ${d11.table.tbl})</div>
-        <div>Langkah 8–11: VD = ${d11.z} mV/A/m × ${len} m × Ib ${amp.toFixed(1)} A ÷ 1000${d11.runs > 1 ? ` ÷ ${d11.runs} larian` : ''} = <strong>${d11.vdV.toFixed(2)} V</strong> → ${d11.vdV.toFixed(2)} ÷ 400 × 100 = <strong>${d11.vdPct.toFixed(2)}%</strong> <span class="text-slate-500">(maklumat: guna In ${incomer} A → ${d11.vdInPct.toFixed(2)}%, kaedah PT C7/6)</span></div>
-        <div>Jumlah: <strong>${totalVdPct.toFixed(2)}%</strong> (${d11.vdPct.toFixed(2)}% kabel masuk${finalVd > 0 ? ` + ${finalVd.toFixed(1)}% lampu luar` : ''}) — <strong>${passVd ? `LULUS (≤ ${PV('vdTotalMaxPct')}%, PT C7/5)` : `GAGAL (> ${PV('vdTotalMaxPct')}%)`}</strong>${allocWarn ? ` <span class="text-amber-700">— melebihi agihan panduan ${PV('vdIncomingAllocPct')}% (PT Rajah 7.1); baki untuk submain menjadi kecil</span>` : ''}</div>
-        ${sizeSel !== 'auto' && !(passVd && passIz) ? (() => { const a = sizeCable(instMethod, incomer, amp, len, Math.max(0.5, PV('vdTotalMaxPct') - finalVd - PV('vdSubmainAllocPct'))); return `<div class="font-bold text-amber-800">💡 Saiz ${sizeMm2}mm² tidak lulus. Saiz terkecil yang lulus: ${a.runs > 1 ? a.runs + ' × ' : ''}${a.size}mm² — pilih "Auto" dalam Saiz Kabel Masuk.</div>`; })() : ''}
+        <div>Langkah 8–11: VD = ${d11.z} mV/A/m × ${len} m × ${vdBasis() === 'in' ? `In ${incomer}` : `Ib ${amp.toFixed(1)}`} A ÷ 1000${d11.runs > 1 ? ` ÷ ${d11.runs} larian` : ''} = <strong>${d11.vdV.toFixed(2)} V</strong> → ${d11.vdV.toFixed(2)} ÷ 400 × 100 = <strong>${d11.vdPct.toFixed(2)}%</strong> <span class="text-slate-500">(maklumat: guna ${vdBasis() === 'in' ? `Ib ${amp.toFixed(1)} A → ${d11.vdIbPct.toFixed(2)}%` : `In ${incomer} A → ${d11.vdInPct.toFixed(2)}%`})</span></div>
+        <div>MSB → SSB: <strong>${d11.vdPct.toFixed(2)}%</strong> ${d11.vdPct <= allocIn ? `≤ ${allocIn}% ✓` : `<span class="text-rose-700 font-bold">&gt; had ${allocIn}% ✗</span>`} | Jumlah dengan titik akhir ${finalVd.toFixed(1)}% = <strong>${totalVdPct.toFixed(2)}%</strong> ${totalVdPct <= PV('vdTotalMaxPct') ? `≤ ${PV('vdTotalMaxPct')}% ✓` : `<span class="text-rose-700 font-bold">&gt; ${PV('vdTotalMaxPct')}% ✗</span>`} — <strong>${passVd ? 'LULUS' : 'GAGAL'}</strong></div>
+        ${d11.breakerTooSmall ? `<div class="font-bold text-rose-700">✗ In ${incomer}A lebih kecil daripada Ib ${amp.toFixed(1)}A — naikkan kadar pemutus dahulu (Iz &gt; In &gt; Ib).</div>` : ''}
+        ${sizeSel !== 'auto' && !(passVd && passIz) ? (() => { const a = sizeCable(instMethod, incomer, amp, len, allocIn); return `<div class="font-bold text-amber-800">💡 Saiz ${sizeMm2}mm² tidak lulus. Saiz terkecil yang lulus: ${a.runs > 1 ? a.runs + ' × ' : ''}${a.size}mm² — pilih "Auto" dalam Saiz Kabel Masuk.</div>`; })() : ''}
         <div>Langkah 5–6: <strong>Ib (${amp.toFixed(1)}A) ≤ In (${incomer}A) ≤ Iz = It·Ca·Cg·Ci (${d11.itab}${d11.runs > 1 ? ` × ${d11.runs}` : ''} × ${d11.cf.total.toFixed(2)} = ${d11.izCorrected.toFixed(0)}A)</strong> — <strong>${passIz ? 'PATUH ✓' : 'TIDAK PATUH'}</strong></div>
       `;
 
@@ -4865,14 +4893,14 @@ service cloud.firestore {
         const lenM = appState.submainLengths[db.code] !== undefined ? Number(appState.submainLengths[db.code]) : 20;
         // PT Ed.4 C7/5 Rajah 7.1 (ms 103): jumlah MSB → DB ≤ 4%; baki selepas kabel masuk & elaun litar akhir menjadi had saiz submain
         // Jika kabel masuk sudah menghabiskan had, saiz submain ikut agihan panduan 1.5% (jumlah tetap GAGAL sehingga kabel masuk dibetulkan)
-        const remaining = PV('vdTotalMaxPct') - d11Data.vdPct - d11Data.finalVd;
-        const budget = remaining >= 0.5 ? remaining : PV('vdSubmainAllocPct');
+        const allocSub = vdAlloc().ssbDb;
+        const budget = allocSub;
         const specObj = getSubmainCableSpec(brk, mdKw, lenM, budget);
         const totalCascadingVd = d11Data.vdPct + specObj.vdPct + d11Data.finalVd;
         const cpcTable = cpcTableSize(specObj.size);
         // PT C7/3 (ms 101): Iz > In > Ib; PT C7/5 (ms 103): jumlah ≤ 4%
-        const pass = totalCascadingVd <= PV('vdTotalMaxPct') && specObj.izCorrected >= specObj.rating && specObj.rating >= specObj.ib && !specObj.unresolved;
-        const cpcNote = `CPC ${specObj.cpc}mm² — L-S1 14.5/14.9, Jadual 54.3 (ms 88–89)${specObj.runs > 1 ? ` | ${specObj.runs} larian selari` : ''}${specObj.vdPct > PV('vdSubmainAllocPct') ? ` | VD ${specObj.vdPct.toFixed(2)}% melebihi agihan panduan ${PV('vdSubmainAllocPct')}% (PT Rajah 7.1) — dibenarkan selagi jumlah ≤ ${PV('vdTotalMaxPct')}%` : ''}`;
+        const pass = totalCascadingVd <= PV('vdTotalMaxPct') && specObj.vdPct <= allocSub && specObj.izCorrected >= specObj.rating && specObj.rating >= specObj.ib && !specObj.unresolved;
+        const cpcNote = `CPC ${specObj.cpc}mm² — L-S1 14.5/14.9, Jadual 54.3 (ms 88–89)${specObj.runs > 1 ? ` | ${specObj.runs} larian selari` : ''}${specObj.vdPct > allocSub ? ` | VD ${specObj.vdPct.toFixed(2)}% melebihi had SSB → DB ${allocSub}%` : ''}`;
         return { code: db.code, desc: db.desc, mdKw, breaker: brk, ...specObj, totalCascadingVd, pass, cpcTable, cpcNote };
       });
 
