@@ -114,7 +114,6 @@ Pusingan 1 mengekstrak semua rujukan dalam `index.html`. Pusingan 2 menyemak set
   - **ST**: Garis Panduan ST, Lampiran VII (mV/A/m × Ib × L).
   - **PT Ed.4 C7/6**: mV/A/m × In × L.
 - Ketiga-tiga keputusan dipaparkan; kaedah yang dipilih menentukan lulus/gagal (item pakar A2).
-- D11 Selayang (95 mm², 220 m, Ib 124A) kini memberi 2.93% pada 35°C. Borang asal memberi 2.91% pada 32°C.
 
 **Faktor pembetulan Ca / Cg / Ci**
 - Kini dipilih dengan senarai:
@@ -405,3 +404,6 @@ Pengguna hanya memilih laluan kabel. Aplikasi memilih jenis kabel dan jadual, ik
 
    Terjemahan dalam kurungan dibuang.
 6. **Teks chip VD kabel masuk** kini membandingkan nilai dengan had peringkat (1%), bukan dengan 4%. Rekod arkib menggunakan "LENGKAP / n PERLU TINDAKAN".
+
+## T. Buang rujukan projek luar (3 Dis 2026)
+- Pilihan "DF soket 0.6" (amalan projek luar) dibuang. Butang kini hanya menetapkan DF soket 0.4 ikut PT Ed.4 Bab 5 Appendix 2.

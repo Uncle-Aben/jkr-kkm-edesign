@@ -725,11 +725,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2 no-print">
               <button type="button" id="btnToggleDfCols" onclick="toggleDfColumns()" class="px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-semibold transition">⚙️ Tunjuk lajur DF</button>
-              <select id="ssoDfAllSelect" onchange="applySsoDfAll(this.value); this.value=''" title="Tetapkan DF soket 13A bagi semua ruang sekaligus (nilai setiap ruang masih boleh diubah)" class="px-2 py-1.5 rounded-lg border border-indigo-300 bg-white text-indigo-900 text-xs font-semibold no-print">
-                <option value="">DF soket semua ruang…</option>
-                <option value="0.4">0.4 — PT Ed.4 Bab 5 App. 2 (lalai)</option>
-                <option value="0.6">0.6 — amalan reka bentuk (cth. Selayang)</option>
-              </select>
+              <button type="button" onclick="applySsoDfAll('0.4')" title="Tetapkan DF soket 13A = 0.4 bagi semua ruang (PT Ed.4 Bab 5 Appendix 2). Nilai setiap ruang masih boleh diubah." class="px-2 py-1.5 rounded-lg border border-indigo-300 bg-white text-indigo-900 text-xs font-semibold no-print">DF soket 0.4 semua ruang</button>
               <button onclick="addRoomRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ Tambah Ruang SOA</button>
             </div>
           </div>
@@ -2313,7 +2309,7 @@ service cloud.firestore {
         ? `<strong class="text-emerald-700">✓ Masih boleh tambah ±${kw.toFixed(1)} kW (≈ ${a.toFixed(0)} A)</strong> sebelum mencapai had.`
         : `<strong class="text-rose-700">✗ Melebihi had sebanyak ${(-kw).toFixed(1)} kW (≈ ${a.toFixed(0)} A)</strong> — naik taraf atau kurangkan beban.`;
     }
-    // VD: PT Ed.4 C7/6 (ms 104): VD = Vd(mV/A/m) × L × In / 1000; % atas 400V (seperti contoh rasmi Hospital Besut).
+    // VD: PT Ed.4 C7/6 (ms 104): VD = Vd(mV/A/m) × L × In / 1000; % atas 400V.
     const VD_METHOD_LABEL = { pt: 'PT C7/6 (Vd × L × In ÷ 1000)' };
     function getVdMethod() { return 'pt'; }
     function vdAlloc() {
