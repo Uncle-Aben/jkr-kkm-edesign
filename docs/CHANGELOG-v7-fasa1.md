@@ -105,3 +105,35 @@ Pusingan 1 mengekstrak semua rujukan dalam `index.html`. Pusingan 2 menyemak set
 - **Busbar 1250A:** 2×(6×60) mm → **2×(10×50) mm**. Saiz lama hanya 720 mm² (1080 A) pada 1.5 A/mm², sedangkan L-S1 2.4.2 (ms 11) menetapkan ketumpatan arus ≤ 1.5 A/mm².
 
 **Diperjelas, nilai tidak diubah:** IDMT. SS B.9 menetapkan ambang ≥ 160A, manakala D&B 5.1.2.1.13 meminta IDMT bagi semua incomer MSB. Ini kekal sebagai item pakar A3.
+
+## H. Kaedah susut voltan, faktor pembetulan & bekalan TNB (2 Dis 2026)
+
+**Susut voltan**
+- Tiga kaedah susut voltan boleh dipilih:
+  - **Schedule D11** (lalai): Ib, suhu konduktor & pf; sama seperti borang D11 JKR.
+  - **ST**: Garis Panduan ST, Lampiran VII (mV/A/m × Ib × L).
+  - **PT Ed.4 C7/6**: mV/A/m × In × L.
+- Ketiga-tiga keputusan dipaparkan; kaedah yang dipilih menentukan lulus/gagal (item pakar A2).
+- D11 Selayang (95 mm², 220 m, Ib 124A) kini memberi 2.93% pada 35°C. Borang asal memberi 2.91% pada 32°C.
+
+**Faktor pembetulan Ca / Cg / Ci**
+- Kini dipilih dengan senarai:
+  - **Ca**: suhu udara sekeliling 30–50°C (BS 7671 Jadual 4B1; PVC 70°C / XLPE 90°C);
+  - **Cg**: bilangan litar berkumpul (Jadual 4C1);
+  - **Ci**: penebat haba (Jadual 52.2).
+- Penerangan ringkas ditambah dalam aplikasi.
+
+**Jenis kabel ikut kaedah pemasangan** (ST Jadual 8.6)
+- **Konduit/trunking**: PVC teras tunggal.
+- **Dulang/diklip**: PVC/PVC atau XLPE/PVC dwi-tebat.
+- **Bawah tanah/duct**: XLPE/SWA/PVC berperisai.
+- Pilihan berasingan untuk kabel masuk dan kabel submain.
+
+**Bekalan TNB**
+- Medan baharu: "Had Bekalan Diluluskan TNB (A)".
+- Semakan baharu: MD berbanding bekalan TNB, termasuk kes incomer lebih besar daripada bekalan (contoh 1600A berbanding 1200A).
+
+**Pembetulan pepijat dan nilai**
+- Lencana "BEKALAN MENCUKUPI ✓" kini dikemas kini mengikut keputusan sebenar. Sebelum ini ia teks tetap.
+- Warna status cap bank dan genset kini ikut lulus/gagal.
+- CPC bagi kabel 150 mm² dibetulkan: 70 → 95 mm² (ST Jadual 8.3: S/2 = 75 mm²).

@@ -865,6 +865,15 @@
               </div>
             </div>
 
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
+              <div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200">
+                <label class="block font-bold text-slate-800 mb-1">Had Bekalan Diluluskan TNB / Pemegang Lesen (A)</label>
+                <input type="number" id="tnbSupplyAmp" value="0" min="0" step="1" oninput="recalculateAll()" class="w-full border border-sky-300 rounded-md px-2.5 py-1.5 font-bold bg-white" />
+                <p class="mt-1 text-[10px] text-slate-600">0 = belum diketahui. Isi jika bekalan TNB lebih kecil daripada incomer papan suis (contoh: incomer 1600A tetapi bekalan TNB 1200A).</p>
+              </div>
+              <div id="tnbCheckBox" class="lg:col-span-2 p-2.5 rounded-lg bg-white border border-slate-200 text-slate-700">Masukkan had bekalan TNB untuk semakan.</div>
+            </div>
+
             <div id="existingTappingAuditPanel" class="hidden p-3.5 rounded-xl bg-amber-50/80 border border-amber-300 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -927,7 +936,7 @@
                   <input type="number" id="vdLength" value="50" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Saiz Kabel 4C XLPE/SWA/PVC (mm²)</label>
+                  <label class="block font-semibold text-slate-700 mb-1">Saiz Kabel Masuk (mm²)</label>
                   <select id="vdCableSize" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
                     <option value="16">16 mm² (Iz=100A | r=2.40, x=0.190)</option>
                     <option value="25">25 mm² (Iz=135A | r=1.50, x=0.180)</option>
@@ -942,23 +951,62 @@
                   </select>
                 </div>
                 <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Kaedah Pemasangan Kabel Masuk</label>
+                  <select id="vdInstallMethod" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
+                    <option value="tray">Atas dulang / diklip (kabel dwi-tebat XLPE/PVC)</option>
+                    <option value="ground" selected>Bawah tanah / dalam duct (berperisai XLPE/SWA/PVC)</option>
+                    <option value="conduit">Dalam konduit / trunking (teras tunggal PVC)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Kaedah Kiraan Susut Voltan</label>
+                  <select id="vdMethod" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
+                    <option value="d11" selected>Schedule D11 — Ib, suhu konduktor &amp; pf (amalan JKR)</option>
+                    <option value="st">ST — mV/A/m × Ib × L (Garis Panduan ST, Lampiran VII)</option>
+                    <option value="pt">PT Ed.4 C7/6 — mV/A/m × In × L (konservatif)</option>
+                  </select>
+                </div>
+                <div>
                   <label class="block font-semibold text-slate-700 mb-1">Elaun Litar Akhir Lampu Luar (% — PT Rajah 7.2: 0.5%, lain-lain 0)</label>
                   <input type="number" id="vdFinalPct" value="0" step="0.1" min="0" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
                 </div>
-                <div class="col-span-2 grid grid-cols-3 gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
-                  <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Ca (suhu ambien)</label>
-                    <input type="number" id="cfCa" value="0.94" step="0.01" min="0.3" max="1.2" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold" />
+                <div class="col-span-2 p-2 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="font-semibold text-slate-800">Faktor pembetulan kadar arus kabel (PT Ed.4 C7/3–C7/4)</div>
+                  <p class="text-[10px] text-slate-600 leading-snug">Jadual kadar arus kabel (It) diuji pada keadaan piawai: udara sekeliling 30°C, satu litar bersendirian, tiada penebat haba. Jika keadaan tapak lebih panas atau kabel berkumpul, kabel lebih cepat panas, jadi kadar arusnya mesti diturunkan: <strong>It × Ca × Cg × Ci ≥ In</strong>.</p>
+                  <div class="grid grid-cols-3 gap-2">
+                    <div>
+                      <label class="block font-semibold text-slate-700 mb-1">Ca — suhu udara sekeliling kabel</label>
+                      <select id="cfAmbient" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white">
+                        <option value="30">30°C (keadaan jadual)</option>
+                        <option value="35" selected>35°C (biasa di Malaysia)</option>
+                        <option value="40">40°C (siling / bilik mesin)</option>
+                        <option value="45">45°C</option>
+                        <option value="50">50°C</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block font-semibold text-slate-700 mb-1">Cg — bilangan litar berkumpul</label>
+                      <select id="cfGroup" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white">
+                        <option value="1" selected>1 litar (bersendirian)</option>
+                        <option value="2">2 litar</option>
+                        <option value="3">3 litar</option>
+                        <option value="4">4 litar</option>
+                        <option value="6">6 litar</option>
+                        <option value="9">9 litar atau lebih</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block font-semibold text-slate-700 mb-1">Ci — penebat haba di sekeliling kabel</label>
+                      <select id="cfInsul" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white">
+                        <option value="0" selected>Tiada</option>
+                        <option value="100">Dikelilingi 100 mm</option>
+                        <option value="200">Dikelilingi 200 mm</option>
+                        <option value="500">Dikelilingi ≥ 500 mm</option>
+                      </select>
+                    </div>
                   </div>
-                  <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Cg (kumpulan)</label>
-                    <input type="number" id="cfCg" value="1.00" step="0.01" min="0.3" max="1" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold" />
-                  </div>
-                  <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Ci (penebat haba)</label>
-                    <input type="number" id="cfCi" value="1.00" step="0.01" min="0.3" max="1" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold" />
-                  </div>
-                  <p class="col-span-3 text-[10px] text-slate-500">Faktor pembetulan PT Ed.4 C7/3–C7/4 (Ca 0.94 ≈ ambien 35°C bagi PVC 70°C; sahkan dengan jadual BS 7671 Lampiran 4).</p>
+                  <div id="cfSummary" class="text-[10px] text-slate-700"></div>
+                  <input type="hidden" id="cfCa" value="0.96" /><input type="hidden" id="cfCg" value="1.00" /><input type="hidden" id="cfCi" value="1.00" />
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-700 mb-1">Daripada (From Switchboard)</label>
@@ -1024,7 +1072,13 @@
                 <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">5.3 Jadual Rantaian Kabel Submain &amp; Susut Voltan Terkumpul</h2><button type="button" onclick="showCitationPopover(event, 'submain_ls1')" class="cite-pill no-print">📖 Ref: RoT B.7 &amp; PT Ed.4 C7/9</button></div>
                 <p class="text-xs text-slate-500">Padanan automatik pemutus dan saiz kabel fasa + CPC: jenis kabel ikut <strong>Rules of Thumb B.7</strong>; kadar arus ikut <strong>BS 7671 Jadual 4D1A / 4E1A</strong> seperti contoh <strong>PT Ed.4 C7/9</strong>.</p>
               </div>
-              <span class="px-2.5 py-1 rounded bg-slate-900 text-amber-300 text-[11px] font-bold">Ref: RoT B.7 &amp; PT Ed.4 C7/9</span>
+              <label class="text-[11px] font-semibold text-slate-700">Kaedah pemasangan submain:
+                <select id="submainInstallMethod" onchange="recalculateAll()" class="ml-1 border border-slate-300 rounded px-2 py-1 font-bold bg-white">
+                  <option value="conduit" selected>Dalam trunking / konduit</option>
+                  <option value="tray">Atas dulang / diklip</option>
+                  <option value="ground">Bawah tanah / duct</option>
+                </select>
+              </label>
             </div>
 
             <div class="overflow-x-auto">
@@ -1299,6 +1353,7 @@ service cloud.firestore {
       ssoPerRccb30mA:      { value: 14,   unit: 'soket', label: 'Maksimum soket bagi setiap RCCB 30mA (panduan makmal komputer)', src: 'Rules of Thumb', clause: 'B.3(ii)', page: 'ms 2', status: 'sah' },
       phaseImbalanceMaxPct:{ value: 15,   unit: '%', label: 'Had ketidakseimbangan fasa', src: 'Senarai Semak LV 2026', clause: 'C.9', page: 'ms 9', status: 'sah' },
       vdPerCableMaxPct:    { value: 3.5,  unit: '%', label: 'Had susut voltan bagi sesuatu kabel', src: 'Senarai Semak LV 2026', clause: 'K.1', page: 'ms 21', status: 'pakar', item: 'A2' },
+      vdMethodDefault:     { value: 'Schedule D11', unit: '', label: 'Kaedah susut voltan lalai (Ib, suhu & pf); ST Lampiran VII juga guna Ib; PT C7/6 guna In', src: 'Borang D11 JKR / ST GP/ST/No.39/2024 / PT Ed.4', clause: 'Lampiran VII (ST) / C7/6 (PT)', page: 'ms 71 (ST) / ms 104 (PT)', status: 'pakar', item: 'A2' },
       vdTotalMaxPct:       { value: 4.0,  unit: '%', label: 'Had susut voltan keseluruhan MSB → DB', src: 'PT Ed.4', clause: 'C7/5 Klausa 7.5, Rajah 7.1 / C7/6 Rajah 7.2', page: 'ms 103–104', status: 'pakar', item: 'A2' },
       gensetSpareMult:     { value: 1.30, unit: '× MD ess.', label: 'Genset = MD essential + 30% spare', src: 'D&B 2025 / KKM EDP', clause: 'Klausa 5.1.2.10.4 / Jadual 9-1', page: 'ms 26 / ms 95', status: 'pakar', item: 'A10' },
       apfcMaxSteps:        { value: 12,   unit: 'step', label: 'Pengawal APFC 6 atau 12 step', src: 'L-S2', clause: 'Klausa 6.1.4', page: 'ms 14', status: 'pakar', item: 'A9' },
@@ -2090,21 +2145,60 @@ service cloud.firestore {
     };
 
     // v7: kaedah PT Ed.4 C7/6 (ms 104): VD = Vd(mV/A/m) × L × In / 1000; In = kadaran peranti pelindung.
-    // Faktor pembetulan PT C7/3–C7/4 (ms 101–102): It ≥ In / (Ca·Cg·Ci). (Formula Ct "400 + t" v6 tiada dalam PT — dibuang.)
-    function getCorrectionFactors() {
-      const ca = num(document.getElementById('cfCa')?.value, 0.94, 0.3, 1.2);
-      const cg = num(document.getElementById('cfCg')?.value, 1.00, 0.3, 1.0);
-      const ci = num(document.getElementById('cfCi')?.value, 1.00, 0.3, 1.0);
-      return { ca, cg, ci, total: ca * cg * ci };
+    // Faktor pembetulan PT C7/3–C7/4 (ms 101–102): It ≥ In / (Ca·Cg·Ci). Kaedah VD boleh dipilih: D11 (Ib, suhu & pf), ST (z × Ib × L) atau PT (z × In × L) — item pakar A2.
+    // Faktor pembetulan (BS 7671 Lampiran 4 / IEC 60364-5-52 Lampiran B):
+    // Ca: Jadual 4B1 (PVC 70°C / XLPE 90°C); Cg: Jadual 4C1 item 1 (berkumpul/dalam sesalur); Ci: Jadual 52.2
+    const CA_TABLE = {
+      pvc:  { 30: 1.00, 35: 0.94, 40: 0.87, 45: 0.79, 50: 0.71 },
+      xlpe: { 30: 1.00, 35: 0.96, 40: 0.91, 45: 0.87, 50: 0.82 }
+    };
+    const CG_TABLE = { 1: 1.00, 2: 0.80, 3: 0.70, 4: 0.65, 6: 0.57, 9: 0.50 };
+    const CI_TABLE = { 0: 1.00, 100: 0.78, 200: 0.63, 500: 0.50 };
+    function getAmbientC() { return num(document.getElementById('cfAmbient')?.value, 35, 25, 60); }
+    function getCorrectionFactors(insul = 'xlpe') {
+      const amb = String(getAmbientC());
+      const ca = (CA_TABLE[insul] || CA_TABLE.pvc)[amb] ?? num(document.getElementById('cfCa')?.value, 0.94, 0.3, 1.2);
+      const cg = CG_TABLE[document.getElementById('cfGroup')?.value] ?? num(document.getElementById('cfCg')?.value, 1, 0.3, 1);
+      const ci = CI_TABLE[document.getElementById('cfInsul')?.value] ?? num(document.getElementById('cfCi')?.value, 1, 0.3, 1);
+      return { ca, cg, ci, total: ca * cg * ci, ambient: Number(amb), insul };
+    }
+    const VD_METHOD_LABEL = {
+      d11: 'Schedule D11 (Ib, suhu konduktor & pf)',
+      st:  'ST Lampiran VII (mV/A/m × Ib × L)',
+      pt:  'PT Ed.4 C7/6 (mV/A/m × In × L)'
+    };
+    function getVdMethod() { return document.getElementById('vdMethod')?.value || 'd11'; }
+    // Kira ketiga-tiga kaedah; kaedah dipilih menentukan lulus/gagal.
+    // D11: t1 = ta + (Ib/It)² × (tmaks − 30); Ct = (400 + t1)/(400 + 70) — seperti borang Schedule D11 yang digunakan JKR.
+    function calcVdAllMethods(ib, inA, lengthM, r, x, z, itab, tmax, pf = 0.85) {
+      const sinPhi = Math.sqrt(Math.max(0, 1 - pf * pf));
+      const ta = getAmbientC();
+      const t1 = ta + Math.pow((ib || 0) / (itab || 1), 2) * (tmax - 30);
+      const ct = (400 + t1) / (400 + 70);
+      const v = {
+        d11: ct * (r * pf + x * sinPhi) * ib * lengthM / 1000,
+        st:  z * ib * lengthM / 1000,
+        pt:  z * (Number(inA) || ib) * lengthM / 1000
+      };
+      const pct = { d11: v.d11 / 4, st: v.st / 4, pt: v.pt / 4 };
+      return { v, pct, t1, ct, ta, pf, sinPhi };
     }
     function calcScheduleD11(ib, lengthM, sizeMm2, inA) {
       const c = CABLE_TABLE_D11[sizeMm2] || CABLE_TABLE_D11[35];
-      const cf = getCorrectionFactors();
+      const cf = getCorrectionFactors('xlpe');
       const itab = c.iz;
       const izCorrected = itab * cf.total;
-      const vdV = c.z * lengthM * (Number(inA) || ib) / 1000;
-      const vdPct = (vdV / 400) * 100;
-      return { size: c.size, itab, izCorrected, cf, r: c.r, x: c.x, z: c.z, vdV, vdPct };
+      const all = calcVdAllMethods(ib, inA, lengthM, c.r, c.x, c.z, itab, 90);
+      const method = getVdMethod();
+      const vdV = all.v[method];
+      const vdPct = all.pct[method];
+      return { size: c.size, itab, izCorrected, cf, r: c.r, x: c.x, z: c.z, vdV, vdPct, method, all, t1: all.t1 };
+    }
+    // Jenis kabel ikut kaedah pemasangan (Garis Panduan ST Jadual 8.6; RoT B.7)
+    function cableTypeForMethod(method, sizeMm2, multicore = false) {
+      if (method === 'ground') return `${multicore ? '1 x 4C' : '4C'} ${sizeMm2}mm² XLPE/SWA/PVC (berperisai)`;
+      if (method === 'tray') return sizeMm2 <= 50 ? `4 x 1C ${sizeMm2}mm² PVC/PVC (dwi-tebat)` : `4 x 1C ${sizeMm2}mm² XLPE/PVC (dwi-tebat)`;
+      return `4 x 1C ${sizeMm2}mm² PVC (teras tunggal, dalam trunking/konduit)`;
     }
 
     const JKR_LS_CABLE_MAP = {
@@ -2118,7 +2212,7 @@ service cloud.firestore {
       160:  { size: 70,  cpc: 35,  spec: '4 x 1C 70mm² XLPE/PVC + 1 x 1C 35mm² CPC', ref: 'RoT B.7; BS 7671 Jadual 4E1A' },
       200:  { size: 95,  cpc: 50,  spec: '4 x 1C 95mm² XLPE/PVC + 1 x 1C 50mm² CPC', ref: 'RoT B.7; BS 7671 Jadual 4E1A' },
       250:  { size: 120, cpc: 70,  spec: '4 x 1C 120mm² XLPE/PVC + 1 x 1C 70mm² CPC', ref: 'RoT B.7; BS 7671 Jadual 4E1A' },
-      300:  { size: 150, cpc: 70,  spec: '4 x 1C 150mm² XLPE/PVC + 1 x 1C 70mm² CPC', ref: 'RoT B.7; BS 7671 Jadual 4E1A' },
+      300:  { size: 150, cpc: 95,  spec: '4 x 1C 150mm² XLPE/PVC + 1 x 1C 95mm² CPC', ref: 'RoT B.7; BS 7671 Jadual 4E1A' },
       400:  { size: 240, cpc: 120, spec: '4 x 1C 240mm² XLPE/PVC + 1 x 1C 120mm² CPC', ref: 'RoT B.7; BS 7671 Jadual 4E1A' },
       630:  { size: 240, cpc: 120, spec: '2 x (4C 240mm² XLPE/SWA/PVC) Parallel', ref: 'RoT B.7; BS 7671 Jadual 4E4A (berperisai)' },
       800:  { size: 240, cpc: 120, spec: '2 x (4C 240mm² XLPE/SWA/PVC) Parallel', ref: 'RoT B.7; BS 7671 Jadual 4E4A (berperisai)' },
@@ -2150,11 +2244,16 @@ service cloud.firestore {
       const imp = SUBMAIN_SMALL_CABLE_IMPEDANCE[entry.size] || SUBMAIN_SMALL_CABLE_IMPEDANCE[16];
       const ib = mdKw > 0 ? (mdKw * 1000) / (Math.sqrt(3) * 400 * 0.85) : 0;
       const z = Math.sqrt(imp.r * imp.r + imp.x * imp.x);
-      // v7: PT C7/6 — VD = Vd × L × In / 1000
-      const vdV = z * lengthM * rating / 1000;
-      const vdPct = (vdV / 400) * 100;
-      const cf = getCorrectionFactors();
-      return { rating, ...entry, itab: imp.iz, izCorrected: imp.iz * cf.total, ib, lengthM, vdV, vdPct };
+      const insul = entry.size <= 50 ? 'pvc' : 'xlpe';
+      const all = calcVdAllMethods(ib, rating, lengthM, imp.r, imp.x, z, imp.iz, insul === 'pvc' ? 70 : 90);
+      const method = getVdMethod();
+      const vdV = all.v[method];
+      const vdPct = all.pct[method];
+      const cf = getCorrectionFactors(insul);
+      const instMethod = document.getElementById('submainInstallMethod')?.value || 'conduit';
+      const cpcTxt = entry.cpc ? ` + 1 x 1C ${entry.cpc}mm² CPC` : '';
+      const spec = entry.size >= 240 && rating >= 630 ? entry.spec : (cableTypeForMethod(instMethod, entry.size) + (instMethod === 'ground' ? '' : cpcTxt));
+      return { rating, ...entry, spec, itab: imp.iz, izCorrected: imp.iz * cf.total, ib, lengthM, vdV, vdPct, method, all, instMethod };
     }
 
     function getMotorStarter(kw) {
@@ -2708,6 +2807,13 @@ service cloud.firestore {
         cfCa: document.getElementById('cfCa')?.value || '0.94',
         cfCg: document.getElementById('cfCg')?.value || '1.00',
         cfCi: document.getElementById('cfCi')?.value || '1.00',
+        cfAmbient: document.getElementById('cfAmbient')?.value || '35',
+        cfGroup: document.getElementById('cfGroup')?.value || '1',
+        cfInsul: document.getElementById('cfInsul')?.value || '0',
+        vdMethod: document.getElementById('vdMethod')?.value || 'd11',
+        vdInstallMethod: document.getElementById('vdInstallMethod')?.value || 'ground',
+        submainInstallMethod: document.getElementById('submainInstallMethod')?.value || 'conduit',
+        tnbSupplyAmp: document.getElementById('tnbSupplyAmp')?.value || '0',
         roofArea: document.getElementById('roofArea').value,
         pfInitial: document.getElementById('pfInitial').value,
         pfTarget: document.getElementById('pfTarget').value,
@@ -2859,7 +2965,9 @@ service cloud.firestore {
       document.getElementById('headerContractSelect').value = 'konv_2026';
       document.getElementById('coastalZone').value = 'gt5';
       if (document.getElementById('psccTxType')) document.getElementById('psccTxType').value = 'oil';
-      if (document.getElementById('cfCa')) document.getElementById('cfCa').value = 0.94;
+      if (document.getElementById('cfCa')) document.getElementById('cfCa').value = 0.96;
+      [['cfAmbient', '35'], ['cfGroup', '1'], ['cfInsul', '0'], ['vdMethod', 'd11'], ['vdInstallMethod', 'ground'], ['submainInstallMethod', 'conduit'], ['tnbSupplyAmp', '0']]
+        .forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
       if (document.getElementById('cfCg')) document.getElementById('cfCg').value = 1.00;
       if (document.getElementById('cfCi')) document.getElementById('cfCi').value = 1.00;
       document.getElementById('numFloors').value = 1;
@@ -3983,9 +4091,9 @@ service cloud.firestore {
           </div>
 
           <div class="border border-slate-800 p-2.5 space-y-2 text-[10px]">
-            <div class="font-bold underline">Calculations (JKR PT Ed.4 C7/6: VD = Vd × L × In / 1000):</div>
+            <div class="font-bold underline">Calculations — ${VD_METHOD_LABEL[d11.method || 'd11']}:</div>
             <div><span class="formula-box font-bold">Design Current, I<sub>b</sub></span> = <strong class="underline text-xs">${d11.amp.toFixed(2)} A</strong> | <span class="formula-box font-bold">Check I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>t</sub>·C</span> = <strong class="underline text-xs">${d11.amp.toFixed(1)} ≤ ${m.incomer} ≤ ${d11.izCorrected.toFixed(0)} → ${d11.passIz ? 'COMPLY' : 'CHECK'}</strong></div>
-            <div><span class="formula-box font-bold">Voltage Drop, V<sub>D</sub></span> = ${d11.z.toFixed(3)} × ${d11.len} × ${m.incomer} / 1000 = <strong class="underline text-xs">${d11.vdV.toFixed(2)} V (${d11.vdPct.toFixed(2)}%)</strong> | <span class="formula-box font-bold">Total VD (+ext. lighting ${d11.finalVd.toFixed(1)}%)</span> = <strong class="underline text-xs">${d11.totalVdPct.toFixed(2)}%</strong></div>
+            <div><span class="formula-box font-bold">Voltage Drop, V<sub>D</sub></span> = ${d11.method === 'pt' ? `${d11.z.toFixed(3)} × ${d11.len} × ${m.incomer} / 1000` : (d11.method === 'st' ? `${d11.z.toFixed(3)} × ${d11.amp.toFixed(1)} × ${d11.len} / 1000` : `[(400 + ${d11.all.t1.toFixed(1)}) / 470] × (${d11.r} × 0.85 + ${d11.x} × 0.527) × ${d11.amp.toFixed(1)} × ${d11.len} / 1000`)} = <strong class="underline text-xs">${d11.vdV.toFixed(2)} V (${d11.vdPct.toFixed(2)}%)</strong> | <span class="formula-box font-bold">Total VD (+ext. lighting ${d11.finalVd.toFixed(1)}%)</span> = <strong class="underline text-xs">${d11.totalVdPct.toFixed(2)}%</strong></div>
           </div>
 
           <table class="eng-table">
@@ -4460,8 +4568,20 @@ service cloud.firestore {
       vdBox.className = (passVd && passIz)
         ? 'p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs space-y-1 text-emerald-950'
         : 'p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs space-y-1 text-rose-950';
+      const instMethod = document.getElementById('vdInstallMethod')?.value || 'ground';
+      const cableSpecTxt = cableTypeForMethod(instMethod, sizeMm2, true);
+      const cfSum = document.getElementById('cfSummary');
+      if (cfSum) cfSum.innerHTML = `Ca ${d11.cf.ca.toFixed(2)} (${d11.cf.ambient}°C, XLPE 90°C) × Cg ${d11.cf.cg.toFixed(2)} × Ci ${d11.cf.ci.toFixed(2)} = <strong>${d11.cf.total.toFixed(2)}</strong>. Bagi kabel PVC (70°C), Ca pada ${d11.cf.ambient}°C = ${(CA_TABLE.pvc[String(d11.cf.ambient)] ?? 1).toFixed(2)}.`;
+      const a = d11.all;
+      const mRow = (k, formula) => `<tr class="${k === d11.method ? 'font-bold' : 'text-slate-600'}"><td class="pr-2">${k === d11.method ? '▶ ' : ''}${VD_METHOD_LABEL[k]}</td><td class="pr-2">${formula}</td><td class="text-right">${a.v[k].toFixed(2)} V</td><td class="text-right pl-2">${a.pct[k].toFixed(2)}%</td></tr>`;
       vdBox.innerHTML = `
-        <div class="font-bold text-sm">Susut Voltan (PT Ed.4 C7/6): ${d11.z.toFixed(3)} mV/A/m × ${len} m × ${incomer} A ÷ 1000 = ${d11.vdV.toFixed(2)} V (${d11.vdPct.toFixed(2)}%)</div>
+        <div class="font-bold text-sm">Susut Voltan — ${VD_METHOD_LABEL[d11.method]}: ${d11.vdV.toFixed(2)} V (${d11.vdPct.toFixed(2)}%)</div>
+        <div>Kabel: <strong>${esc(cableSpecTxt)}</strong>, ${len} m</div>
+        <table class="w-full text-[11px] my-1"><tbody>
+          ${mRow('d11', `[(400 + ${a.t1.toFixed(1)}) ÷ 470] × (${d11.r} × ${a.pf} + ${d11.x} × ${a.sinPhi.toFixed(3)}) × ${amp.toFixed(1)} A × ${len} m`)}
+          ${mRow('st', `${d11.z} × ${amp.toFixed(1)} A × ${len} m`)}
+          ${mRow('pt', `${d11.z} × ${incomer} A × ${len} m`)}
+        </tbody></table>
         <div>Jumlah: <strong>${totalVdPct.toFixed(2)}%</strong> (${d11.vdPct.toFixed(2)}% kabel masuk${finalVd > 0 ? ` + ${finalVd.toFixed(1)}% lampu luar` : ''}) — <strong>${passVd ? `LULUS (kabel ≤ ${PV('vdPerCableMaxPct')}%, jumlah ≤ ${PV('vdTotalMaxPct')}%)` : `GAGAL (had kabel ${PV('vdPerCableMaxPct')}% / jumlah ${PV('vdTotalMaxPct')}%)`}</strong></div>
         <div>Semakan Kabel: <strong>Ib (${amp.toFixed(1)}A) ≤ In (${incomer}A) ≤ It·Ca·Cg·Ci (${d11.itab} × ${d11.cf.total.toFixed(2)} = ${d11.izCorrected.toFixed(0)}A)</strong> — <strong>${passIz ? 'PATUH ✓' : 'TIDAK PATUH'}</strong></div>
       `;
@@ -4501,7 +4621,8 @@ service cloud.firestore {
       const exGensetKva = parseFloat(document.getElementById('exGensetKva')?.value) || 150;
       const exGensetLoadKw = parseFloat(document.getElementById('exGensetLoadKw')?.value) || 55;
 
-      const exMsbRatedKw = (Math.sqrt(3) * 400 * exMsbIncomerAmp * 0.85) / 1000;
+      const tnbAmpForMsb = num(document.getElementById('tnbSupplyAmp')?.value, 0, 0, 10000);
+      const exMsbRatedKw = (Math.sqrt(3) * 400 * (tnbAmpForMsb > 0 ? Math.min(tnbAmpForMsb, exMsbIncomerAmp) : exMsbIncomerAmp) * 0.85) / 1000;
       const combinedMsbMdKw = exMsbCurrentMdKw + totalMdKw;
       const msbUtilPct = exMsbRatedKw > 0 ? (combinedMsbMdKw / exMsbRatedKw) * 100 : 0;
       const passMsbCap = msbUtilPct <= 85.0;
@@ -4512,7 +4633,36 @@ service cloud.firestore {
       const exGensetRatedKw = exGensetKva * 0.80;
       const gensetUtilPct = exGensetRatedKw > 0 ? (combinedEssKw / exGensetRatedKw) * 100 : 0;
       const passExGenset = gensetStatus === 'none' || gensetStatus === 'new' || gensetUtilPct <= 85.0;
-      const tappingOverallOk = passMsbCap && passSpareBrk && (capStatus !== 'covered' || passExCapBank) && passExGenset;
+      // Had bekalan TNB / pemegang lesen: kapasiti berkesan = nilai terkecil antara incomer dan bekalan diluluskan
+      const tnbAmp = num(document.getElementById('tnbSupplyAmp')?.value, 0, 0, 10000);
+      const sourceIncomerAmp = scopeType === 'tapping' || boardStatus === 'tapping' ? exMsbIncomerAmp : incomer;
+      const effectiveSupplyAmp = tnbAmp > 0 ? Math.min(tnbAmp, sourceIncomerAmp) : sourceIncomerAmp;
+      const projectMdAmp = (scopeType === 'tapping' || boardStatus === 'tapping')
+        ? ((exMsbCurrentMdKw + totalMdKw) * 1000) / (Math.sqrt(3) * 400 * 0.85)
+        : amp;
+      const tnbUtilPct = tnbAmp > 0 ? (projectMdAmp / tnbAmp) * 100 : 0;
+      const passTnb = tnbAmp <= 0 || projectMdAmp <= tnbAmp;
+      const tnbBelowIncomer = tnbAmp > 0 && tnbAmp < sourceIncomerAmp;
+      const tnbBox = document.getElementById('tnbCheckBox');
+      if (tnbBox) {
+        if (tnbAmp <= 0) {
+          tnbBox.className = 'lg:col-span-2 p-2.5 rounded-lg bg-white border border-slate-200 text-slate-600';
+          tnbBox.innerHTML = 'Had bekalan TNB belum dimasukkan — semakan bekalan pihak berkuasa tidak dibuat.';
+        } else {
+          tnbBox.className = `lg:col-span-2 p-2.5 rounded-lg border ${passTnb ? (tnbBelowIncomer || tnbUtilPct > 85 ? 'bg-amber-50 border-amber-300 text-amber-950' : 'bg-emerald-50 border-emerald-300 text-emerald-950') : 'bg-rose-50 border-rose-300 text-rose-950'}`;
+          tnbBox.innerHTML = `
+            <div class="font-bold">${passTnb ? (tnbBelowIncomer ? '⚠️ Bekalan TNB lebih kecil daripada incomer' : '✓ Bekalan TNB mencukupi') : '✗ Bekalan TNB TIDAK mencukupi'}</div>
+            <div>Permintaan (MD): <strong>${projectMdAmp.toFixed(0)} A</strong> berbanding bekalan TNB <strong>${tnbAmp} A</strong> (${tnbUtilPct.toFixed(0)}%).</div>
+            ${tnbBelowIncomer ? `<div>Incomer ${sourceIncomerAmp}A lebih besar daripada bekalan TNB ${tnbAmp}A. Kapasiti berkesan dihadkan kepada <strong>${effectiveSupplyAmp} A</strong>; tetapkan Ir pemutus ≤ ${tnbAmp}A atau mohon tambahan bekalan sebelum beban dinaikkan.</div>` : ''}
+            ${!passTnb ? `<div>Mohon tambahan bekalan daripada TNB, atau kurangkan beban, sebelum pemasangan ditenaga.</div>` : ''}`;
+        }
+      }
+      const tappingOverallOk = passMsbCap && passSpareBrk && (capStatus !== 'covered' || passExCapBank) && passExGenset && passTnb;
+      const overallBadge = document.getElementById('tappingOverallBadge');
+      if (overallBadge) {
+        overallBadge.textContent = tappingOverallOk ? 'BEKALAN MENCUKUPI ✓' : 'BEKALAN TIDAK MENCUKUPI ✗';
+        overallBadge.className = `px-2.5 py-1 rounded-lg text-xs font-extrabold ${tappingOverallOk ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`;
+      }
 
       const tappingSummaryBox = document.getElementById('tappingAdequacySummaryBox');
       if (tappingSummaryBox) {
@@ -4525,12 +4675,12 @@ service cloud.firestore {
           <div class="p-2.5 rounded-lg bg-white border ${capStatus !== 'covered' || passExCapBank ? 'border-emerald-300' : 'border-rose-300'}">
             <div class="font-bold text-slate-900">2. Perlindungan Power Factor (Cap Bank)</div>
             <div class="mt-0.5 text-slate-700">Keperluan Sistem: <strong>${totalSystemNcKvar.toFixed(1)} kVAR</strong> vs Sedia Ada: <strong>${exCapBankKvar} kVAR</strong></div>
-            <div class="text-slate-700">Status: <strong class="text-emerald-700">${capStatus === 'none' ? 'Tidak Berkaitan' : (capStatus === 'new' ? 'Bekal Cap Bank Baharu' : (passExCapBank ? 'Dilindungi Cap Bank MSB ✓' : 'Cap Bank Sedia Ada Kurang'))}</strong></div>
+            <div class="text-slate-700">Status: <strong class="${capStatus !== 'covered' || passExCapBank ? 'text-emerald-700' : 'text-rose-700'}">${capStatus === 'none' ? 'Tidak Berkaitan' : (capStatus === 'new' ? 'Bekal Cap Bank Baharu' : (passExCapBank ? 'Dilindungi Cap Bank MSB ✓' : 'Cap Bank Sedia Ada Kurang'))}</strong></div>
           </div>
           <div class="p-2.5 rounded-lg bg-white border ${passExGenset ? 'border-emerald-300' : 'border-rose-300'}">
             <div class="font-bold text-slate-900">3. Kapasiti Genset Sedia Ada</div>
             <div class="mt-0.5 text-slate-700">Beban Ess.: <strong>${combinedEssKw.toFixed(1)} kW</strong> / ${exGensetRatedKw.toFixed(1)} kW (<strong>${gensetUtilPct.toFixed(1)}%</strong>)</div>
-            <div class="text-slate-700">Status: <strong class="text-emerald-700">${gensetStatus === 'none' ? 'Tiada Beban Genset' : (gensetStatus === 'new' ? 'Genset Baharu ' + chosenGenset + ' kVA' : (passExGenset ? 'Genset Sedia Ada Cukup ✓' : 'Genset Sedia Ada Penuh'))}</strong></div>
+            <div class="text-slate-700">Status: <strong class="${passExGenset ? 'text-emerald-700' : 'text-rose-700'}">${gensetStatus === 'none' ? 'Tiada Beban Genset' : (gensetStatus === 'new' ? 'Genset Baharu ' + chosenGenset + ' kVA' : (passExGenset ? 'Genset Sedia Ada Cukup ✓' : 'Genset Sedia Ada Penuh'))}</strong></div>
           </div>
         `;
       }
@@ -4557,7 +4707,8 @@ service cloud.firestore {
         psccKa, zPct, txType, solarKwp, scopeType, cableStatus, capStatus, gensetStatus, boardStatus,
         exMsbIncomerAmp, exMsbCurrentMdKw, exMsbSpareBreakerAmp, exCapBankKvar, exGensetKva, exGensetLoadKw,
         exMsbRatedKw, combinedMsbMdKw, msbUtilPct, passMsbCap, passSpareBrk, totalSystemNcKvar, passExCapBank,
-        combinedEssKw, exGensetRatedKw, gensetUtilPct, passExGenset, tappingOverallOk
+        combinedEssKw, exGensetRatedKw, gensetUtilPct, passExGenset, tappingOverallOk,
+        tnbAmp, passTnb, tnbBelowIncomer, effectiveSupplyAmp, cableSpecTxt: cableTypeForMethod(document.getElementById('vdInstallMethod')?.value || 'ground', sizeMm2, true)
       };
     }
 
