@@ -125,7 +125,7 @@ Pusingan 1 mengekstrak semua rujukan dalam `index.html`. Pusingan 2 menyemak set
 
 **Jenis kabel ikut kaedah pemasangan** (ST Jadual 8.6)
 - **Konduit/trunking**: PVC teras tunggal.
-- **Dulang/diklip**: PVC/PVC atau XLPE/PVC dwi-tebat.
+- **Tray/diklip**: PVC/PVC atau XLPE/PVC dwi-tebat.
 - **Bawah tanah/duct**: XLPE/SWA/PVC berperisai.
 - Pilihan berasingan untuk kabel masuk dan kabel submain.
 
@@ -199,7 +199,7 @@ Rujukan berikut dibuang:
 **Kabel**
 - Jadual kabel diganti dengan nilai sebenar BS 7671 dalam folder:
   - Jadual 4D1A/4D1B: PVC dalam konduit.
-  - Jadual 4E4A/4E4B: XLPE/SWA atas dulang (Kaedah E) atau dalam duct (Kaedah D1).
+  - Jadual 4E4A/4E4B: XLPE/SWA atas tray (Kaedah E) atau dalam duct (Kaedah D1).
 - Nilai lama yang salah dibetulkan, contohnya 70mm² 268A untuk konduit dan 240mm² 607A untuk duct.
 - Saiz kabel kini dikira ikut PT Bab 7:
   - pilih saiz terkecil dengan It·Ca·Cg·Ci ≥ In (Iz > In > Ib);
@@ -306,14 +306,14 @@ Sumber: folder Drive "Step Pengiraan volatge drop" (Nota_Saiz_Kabel_dan_Voltage_
 |---|---|
 | PVC dalam konduit | 4D1A/B Kaedah B |
 | PVC/PVC dalam trunking | 4D1A/B Kaedah B |
-| PVC/PVC atas dulang/ladder | 4D1A/B Kaedah C |
-| XLPE/PVC atas dulang | 4E1A/B Kaedah C |
-| XLPE/SWA/PVC 4C atas dulang | 4E4A/B Kaedah E |
+| PVC/PVC atas tray/ladder | 4D1A/B Kaedah C |
+| XLPE/PVC atas tray | 4E1A/B Kaedah C |
+| XLPE/SWA/PVC 4C atas tray | 4E4A/B Kaedah E |
 | XLPE/SWA/PVC 4C dalam duct | 4E4A/B Kaedah D1 |
 | XLPE/SWA/PVC 4C ditanam terus | 4E4A/B Kaedah D2 |
 
 - XLPE/PVC/AWA/PVC 1C dipaparkan tetapi dilumpuhkan, kerana Jadual 4E3A belum ada dalam folder.
-- Nilai projek lama (konduit / dulang / tanah) masih diterima.
+- Nilai projek lama (konduit / tray / tanah) masih diterima.
 
 **Pengiraan:**
 - Langkah 5–7: Iz = It × Ca × Cg × Ci > In > Ib, dengan saiz dinaikkan satu demi satu.
@@ -325,7 +325,7 @@ Sumber: folder Drive "Step Pengiraan volatge drop" (Nota_Saiz_Kabel_dan_Voltage_
 - Cg: Jadual 4C1, ikut susunan kabel:
   - berkumpul;
   - satu lapisan pada dinding;
-  - atas dulang berlubang;
+  - atas tray berlubang;
   - atas ladder;
   - berjarak > 2 × diameter (tiada faktor, Nota 2).
 - Bilangan litar Cg: 1–20.
@@ -353,7 +353,7 @@ Sumber: folder Drive "Step Pengiraan volatge drop" (Nota_Saiz_Kabel_dan_Voltage_
 
 - Arus lalai untuk kiraan VD kini In (kadar MCCB), ikut nota pakar langkah 10, PT C7/6 dan spreadsheet rasmi. Ib masih boleh dipilih sebagai semakan.
 - Tab 5.3: setiap baris submain kini ada pilihan saiz kabel, iaitu Auto (kiraan) atau saiz reka bentuk. Saiz yang dipilih disimpan bersama projek (submainSizes).
-- Ujian Wad 1 (Besut): 4C 25mm² XLPE/SWA/PVC atas dulang, 90 m, In 80A.
+- Ujian Wad 1 (Besut): 4C 25mm² XLPE/SWA/PVC atas tray, 90 m, In 80A.
   - VD = 1.65 × 90 × 80 ÷ 1000 = 11.88 V = 2.97%, sama dengan spreadsheet.
   - Saiz Auto (had 2.5%): 35mm², VD 2.07%.
 
@@ -365,11 +365,11 @@ Pengguna hanya memilih laluan kabel. Aplikasi memilih jenis kabel dan jadual, ik
 |---|---|---|
 | Dalam konduit GS/uPVC | PVC 1C | 4D1A/B Kaedah B |
 | Dalam bangunan — trunking | PVC/PVC 1C | 4D1A/B Kaedah B |
-| Dalam bangunan — dulang/ladder | PVC/PVC 1C | 4D1A/B Kaedah C |
+| Dalam bangunan — tray/ladder | PVC/PVC 1C | 4D1A/B Kaedah C |
 | Overhead / luar bangunan | XLPE/PVC 1C | 4E1A/B Kaedah C |
 | Bawah tanah — duct | XLPE/SWA/PVC 4C | 4E4A/B D1 |
 | Bawah tanah — ditanam terus | XLPE/SWA/PVC 4C | 4E4A/B D2 |
 
 - Pilihan "Manual" membuka semula pilihan jenis kabel penuh.
-- Bagi kabel masuk, susunan Cg (Jadual 4C1) turut diset secara automatik: dulang → "atas dulang berlubang"; lain-lain → "berkumpul".
+- Bagi kabel masuk, susunan Cg (Jadual 4C1) turut diset secara automatik: tray → "atas tray berlubang"; lain-lain → "berkumpul".
 - Projek lama yang tidak menyimpan laluan dibuka dalam mod Manual, supaya jenis kabel asalnya kekal.

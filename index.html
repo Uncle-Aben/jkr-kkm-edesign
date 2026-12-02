@@ -929,18 +929,18 @@
                 </div>
                 <div>
                   <label class="block font-semibold text-slate-700 mb-1">Laluan Kabel Masuk (aplikasi pilih jenis kabel — nota pakar langkah 3–4)</label>
-                  <select id="vdRoute" onchange="applyCableRoute('vdRoute')" class="w-full border border-blue-300 rounded-lg px-3 py-2 font-bold bg-blue-50 mb-1"><option value="conduit">Dalam konduit GS / uPVC (permukaan atau tersorok)</option><option value="trunking">Dalam bangunan — dalam trunking</option><option value="tray">Dalam bangunan — atas dulang / ladder</option><option value="overhead">Overhead / luar bangunan — trunking, dulang atau ladder</option><option value="ug_duct" selected>Bawah tanah — dalam duct / paip</option><option value="ug_direct">Bawah tanah — ditanam terus</option><option value="manual">Manual — saya pilih jenis kabel sendiri</option></select>
+                  <select id="vdRoute" onchange="applyCableRoute('vdRoute')" class="w-full border border-blue-300 rounded-lg px-3 py-2 font-bold bg-blue-50 mb-1"><option value="conduit">Dalam konduit GS / uPVC (surface / concealed)</option><option value="trunking">Dalam bangunan — dalam trunking</option><option value="tray">Dalam bangunan — atas tray / ladder</option><option value="overhead">Overhead / luar bangunan — trunking, tray atau ladder</option><option value="ug_duct" selected>Bawah tanah — dalam duct / paip</option><option value="ug_direct">Bawah tanah — ditanam terus</option><option value="manual">Manual — saya pilih jenis kabel sendiri</option></select>
                   <select id="vdInstallMethod" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white disabled:bg-slate-100 disabled:text-slate-600">
-                    <option value="pvc_conduit">PVC 1C dalam konduit GS / uPVC (permukaan / tersorok) — 4D1A/4D1B Kaedah B</option>
+                    <option value="pvc_conduit">PVC 1C dalam konduit GS / uPVC (surface / concealed) — 4D1A/4D1B Kaedah B</option>
                     <option value="pvcpvc_trunking">PVC/PVC 1C dalam trunking — 4D1A/4D1B Kaedah B</option>
-                    <option value="pvcpvc_tray">PVC/PVC 1C atas dulang / ladder — 4D1A/4D1B Kaedah C</option>
-                    <option value="xlpepvc_tray">XLPE/PVC 1C atas trunking / dulang / ladder — 4E1A/4E1B Kaedah C</option>
-                    <option value="swa4c_tray">XLPE/SWA/PVC 4C atas dulang / ladder (overhead) — 4E4A/4E4B Kaedah E</option>
+                    <option value="pvcpvc_tray">PVC/PVC 1C atas tray / ladder — 4D1A/4D1B Kaedah C</option>
+                    <option value="xlpepvc_tray">XLPE/PVC 1C atas trunking / tray / ladder — 4E1A/4E1B Kaedah C</option>
+                    <option value="swa4c_tray">XLPE/SWA/PVC 4C atas tray / ladder (overhead) — 4E4A/4E4B Kaedah E</option>
                     <option value="swa4c_duct" selected>XLPE/SWA/PVC 4C bawah tanah dalam duct — 4E4A/4E4B Kaedah D1</option>
                     <option value="swa4c_direct">XLPE/SWA/PVC 4C bawah tanah ditanam terus — 4E4A/4E4B Kaedah D2</option>
                     <option value="awa1c_ground" disabled>XLPE/PVC/AWA/PVC 1C bawah tanah — Jadual 4E3A belum ada dalam folder</option>
                     <option value="ground" hidden>(lama) bawah tanah</option>
-                    <option value="tray" hidden>(lama) atas dulang</option>
+                    <option value="tray" hidden>(lama) atas tray</option>
                     <option value="conduit" hidden>(lama) konduit</option>
                   </select>
                 </div>
@@ -983,9 +983,9 @@
                     <div>
                       <label class="block font-semibold text-slate-700 mb-1">Cg — susunan &amp; bilangan litar (Jadual 4C1)</label>
                       <select id="cfArrangement" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white mb-1">
-                        <option value="bunched" selected>Berkumpul dalam udara / permukaan / konduit / trunking (item 1)</option>
+                        <option value="bunched" selected>Berkumpul dalam udara / surface / konduit / trunking (item 1)</option>
                         <option value="wall">Satu lapisan pada dinding / lantai (item 2)</option>
-                        <option value="tray">Satu lapisan atas dulang berlubang (item 3)</option>
+                        <option value="tray">Satu lapisan atas tray berlubang (item 3)</option>
                         <option value="ladder">Satu lapisan atas ladder / cleat (item 4)</option>
                         <option value="spaced">Jarak antara kabel &gt; 2 × diameter — tiada faktor (Nota 2)</option>
                       </select>
@@ -1074,20 +1074,20 @@
                 <p class="text-xs text-slate-500">Pemutus DB ikut TCL (PT C5/2 D.1(a), ms 76); saiz kabel dikira ikut PT Ed.4 Bab 7 dengan jadual BS 7671; CPC ikut L-S1 Jadual 54.3.</p>
               </div>
               <label class="text-[11px] font-semibold text-slate-700 block">Laluan kabel submain (aplikasi pilih jenis kabel):
-                <select id="subRoute" onchange="applyCableRoute('subRoute')" class="ml-1 border border-blue-300 rounded px-2 py-1 font-bold bg-blue-50 max-w-full"><option value="conduit" selected>Dalam konduit GS / uPVC (permukaan atau tersorok)</option><option value="trunking">Dalam bangunan — dalam trunking</option><option value="tray">Dalam bangunan — atas dulang / ladder</option><option value="overhead">Overhead / luar bangunan — trunking, dulang atau ladder</option><option value="ug_duct">Bawah tanah — dalam duct / paip</option><option value="ug_direct">Bawah tanah — ditanam terus</option><option value="manual">Manual — saya pilih jenis kabel sendiri</option></select>
+                <select id="subRoute" onchange="applyCableRoute('subRoute')" class="ml-1 border border-blue-300 rounded px-2 py-1 font-bold bg-blue-50 max-w-full"><option value="conduit" selected>Dalam konduit GS / uPVC (surface / concealed)</option><option value="trunking">Dalam bangunan — dalam trunking</option><option value="tray">Dalam bangunan — atas tray / ladder</option><option value="overhead">Overhead / luar bangunan — trunking, tray atau ladder</option><option value="ug_duct">Bawah tanah — dalam duct / paip</option><option value="ug_direct">Bawah tanah — ditanam terus</option><option value="manual">Manual — saya pilih jenis kabel sendiri</option></select>
               </label>
               <label class="text-[11px] font-semibold text-slate-700 block mt-1">Jenis kabel:
                 <select id="submainInstallMethod" onchange="recalculateAll()" class="ml-1 border border-slate-300 rounded px-2 py-1 font-bold bg-white max-w-full disabled:bg-slate-100 disabled:text-slate-600">
-                  <option value="pvc_conduit" selected>PVC 1C dalam konduit GS / uPVC (permukaan / tersorok) — 4D1A/4D1B Kaedah B</option>
+                  <option value="pvc_conduit" selected>PVC 1C dalam konduit GS / uPVC (surface / concealed) — 4D1A/4D1B Kaedah B</option>
                   <option value="pvcpvc_trunking">PVC/PVC 1C dalam trunking — 4D1A/4D1B Kaedah B</option>
-                  <option value="pvcpvc_tray">PVC/PVC 1C atas dulang / ladder — 4D1A/4D1B Kaedah C</option>
-                  <option value="xlpepvc_tray">XLPE/PVC 1C atas trunking / dulang / ladder — 4E1A/4E1B Kaedah C</option>
-                  <option value="swa4c_tray">XLPE/SWA/PVC 4C atas dulang / ladder (overhead) — 4E4A/4E4B Kaedah E</option>
+                  <option value="pvcpvc_tray">PVC/PVC 1C atas tray / ladder — 4D1A/4D1B Kaedah C</option>
+                  <option value="xlpepvc_tray">XLPE/PVC 1C atas trunking / tray / ladder — 4E1A/4E1B Kaedah C</option>
+                  <option value="swa4c_tray">XLPE/SWA/PVC 4C atas tray / ladder (overhead) — 4E4A/4E4B Kaedah E</option>
                   <option value="swa4c_duct">XLPE/SWA/PVC 4C bawah tanah dalam duct — 4E4A/4E4B Kaedah D1</option>
                   <option value="swa4c_direct">XLPE/SWA/PVC 4C bawah tanah ditanam terus — 4E4A/4E4B Kaedah D2</option>
                   <option value="awa1c_ground" disabled>XLPE/PVC/AWA/PVC 1C bawah tanah — Jadual 4E3A belum ada dalam folder</option>
                   <option value="ground" hidden>(lama) bawah tanah</option>
-                  <option value="tray" hidden>(lama) atas dulang</option>
+                  <option value="tray" hidden>(lama) atas tray</option>
                   <option value="conduit" hidden>(lama) konduit</option>
                 </select>
               </label>
@@ -2127,7 +2127,7 @@ service cloud.firestore {
       submain_ls1: {
         badge: 'Ref: PT Ed.4 Bab 7, BS 7671 & L-S1 Jadual 54.3',
         doc: 'JKR Panduan Teknik Edisi 4; BS 7671:2018; JKR Spec. L-S1',
-        clause: 'PT C7/3–C7/9 (ms 101–107); BS 7671 Jadual 4D1A/4D1B (konduit), 4E4A/4E4B (dulang/duct); L-S1 Klausa 14.5 & 14.9 Jadual 54.3 CPC (ms 88–89)',
+        clause: 'PT C7/3–C7/9 (ms 101–107); BS 7671 Jadual 4D1A/4D1B (konduit), 4E4A/4E4B (tray/duct); L-S1 Klausa 14.5 & 14.9 Jadual 54.3 CPC (ms 88–89)',
         quote: 'Saiz kabel terkecil dengan It·Ca·Cg·Ci ≥ In dan jumlah VD ≤ 4%; CPC: S ≤ 16 → S; 16–35 → 16; > 35 → S/2.',
         formula: 'Ib ≤ In ≤ It·Ca·Cg·Ci | jumlah VD ≤ 4% | CPC ikut Jadual 54.3'
       },
@@ -2224,11 +2224,11 @@ service cloud.firestore {
         data: { 4: [37, 10, 0, 10], 6: [48, 6.8, 0, 6.8], 10: [66, 4.0, 0, 4.0], 16: [88, 2.5, 0, 2.5],
           25: [117, 1.60, 0.27, 1.65], 35: [144, 1.15, 0.25, 1.15], 50: [175, 0.87, 0.25, 0.90], 70: [222, 0.60, 0.24, 0.65], 95: [269, 0.44, 0.23, 0.50],
           120: [312, 0.35, 0.23, 0.42], 150: [342, 0.29, 0.23, 0.37], 185: [384, 0.23, 0.23, 0.32], 240: [450, 0.185, 0.22, 0.29], 300: [514, 0.150, 0.22, 0.27] } },
-      pvc1c_C: { tbl: '4D1A lajur 7 (Kaedah C) / 4D1B trefoil', insul: 'pvc', tmax: 70, label: 'PVC/PVC teras tunggal atas dulang/ladder (Kaedah C)',
+      pvc1c_C: { tbl: '4D1A lajur 7 (Kaedah C) / 4D1B trefoil', insul: 'pvc', tmax: 70, label: 'PVC/PVC teras tunggal atas tray/ladder (Kaedah C)',
         data: { 1.5: [18, 25, 0, 25], 2.5: [25, 15, 0, 15], 4: [33, 9.5, 0, 9.5], 6: [43, 6.4, 0, 6.4], 10: [59, 3.8, 0, 3.8], 16: [79, 2.4, 0, 2.4],
           25: [104, 1.50, 0.175, 1.50], 35: [129, 1.10, 0.170, 1.10], 50: [167, 0.80, 0.165, 0.82], 70: [214, 0.55, 0.160, 0.57], 95: [261, 0.41, 0.155, 0.43],
           120: [303, 0.32, 0.150, 0.36], 150: [349, 0.26, 0.150, 0.30], 185: [400, 0.21, 0.145, 0.26], 240: [472, 0.160, 0.145, 0.22], 300: [545, 0.130, 0.140, 0.190] } },
-      xlpe1c_C: { tbl: '4E1A lajur 7 (Kaedah C) / 4E1B trefoil', insul: 'xlpe', tmax: 90, label: 'XLPE/PVC teras tunggal atas dulang/ladder (Kaedah C)',
+      xlpe1c_C: { tbl: '4E1A lajur 7 (Kaedah C) / 4E1B trefoil', insul: 'xlpe', tmax: 90, label: 'XLPE/PVC teras tunggal atas tray/ladder (Kaedah C)',
         data: { 4: [41, 10, 0, 10], 6: [54, 6.8, 0, 6.8], 10: [74, 4.0, 0, 4.0], 16: [99, 2.5, 0, 2.5],
           25: [130, 1.60, 0.165, 1.60], 35: [161, 1.15, 0.155, 1.15], 50: [209, 0.86, 0.155, 0.87], 70: [268, 0.59, 0.150, 0.61], 95: [326, 0.43, 0.145, 0.45],
           120: [379, 0.34, 0.140, 0.37], 150: [436, 0.28, 0.140, 0.31], 185: [500, 0.22, 0.140, 0.26], 240: [590, 0.170, 0.140, 0.22], 300: [681, 0.140, 0.140, 0.195] } },
@@ -2236,7 +2236,7 @@ service cloud.firestore {
         data: { 1.5: [23, 27, 0, 27], 2.5: [30, 16, 0, 16], 4: [39, 10, 0, 10], 6: [49, 6.8, 0, 6.8], 10: [65, 4.0, 0, 4.0], 16: [84, 2.5, 0, 2.5],
           25: [107, 1.60, 0.140, 1.65], 35: [129, 1.15, 0.135, 1.15], 50: [153, 0.86, 0.135, 0.87], 70: [188, 0.59, 0.130, 0.60], 95: [226, 0.43, 0.130, 0.45],
           120: [257, 0.34, 0.130, 0.37], 150: [287, 0.28, 0.125, 0.30], 185: [324, 0.22, 0.125, 0.26], 240: [375, 0.175, 0.125, 0.21], 300: [419, 0.140, 0.120, 0.185] } },
-      swa4c_E: { tbl: '4E4A lajur 5 / 4E4B lajur 4', insul: 'xlpe', tmax: 90, label: 'XLPE/SWA/PVC berbilang teras atas dulang (Kaedah E)',
+      swa4c_E: { tbl: '4E4A lajur 5 / 4E4B lajur 4', insul: 'xlpe', tmax: 90, label: 'XLPE/SWA/PVC berbilang teras atas tray (Kaedah E)',
         data: { 1.5: [25, 27, 0, 27], 2.5: [33, 16, 0, 16], 4: [44, 10, 0, 10], 6: [56, 6.8, 0, 6.8], 10: [78, 4.0, 0, 4.0], 16: [99, 2.5, 0, 2.5],
           25: [131, 1.60, 0.140, 1.65], 35: [162, 1.15, 0.135, 1.15], 50: [197, 0.86, 0.135, 0.87], 70: [251, 0.59, 0.130, 0.60], 95: [304, 0.43, 0.130, 0.45],
           120: [353, 0.34, 0.130, 0.37], 150: [406, 0.28, 0.125, 0.30], 185: [463, 0.22, 0.125, 0.26], 240: [546, 0.175, 0.125, 0.21], 300: [628, 0.140, 0.120, 0.185], 400: [728, 0.115, 0.120, 0.165] } },
@@ -2246,7 +2246,7 @@ service cloud.firestore {
           120: [223, 0.34, 0.130, 0.37], 150: [251, 0.28, 0.125, 0.30], 185: [281, 0.22, 0.125, 0.26], 240: [324, 0.175, 0.125, 0.21], 300: [365, 0.140, 0.120, 0.185] } }
     };
     // Kaedah pemasangan → jadual. PT Ed.4 7.6 (C7/6–C7/7, ms 104–105): pendawaian dalam konduit guna kabel PVC;
-    // kabel bawah tanah XLPE/SWA/PVC (biasanya ≥ 35mm²). Atas dulang: XLPE/SWA/PVC (Jadual 4E4A Kaedah E).
+    // kabel bawah tanah XLPE/SWA/PVC (biasanya ≥ 35mm²). Atas tray: XLPE/SWA/PVC (Jadual 4E4A Kaedah E).
     // Nota pakar langkah 3–4 (folder "Step Pengiraan voltage drop"): jenis kabel → jadual BS 7671
     const INSTALL_TO_TABLE = {
       pvc_conduit: 'pvc1c_B', pvcpvc_trunking: 'pvc1c_B', pvcpvc_tray: 'pvc1c_C', xlpepvc_tray: 'xlpe1c_C',
@@ -2255,14 +2255,14 @@ service cloud.firestore {
     };
     const CABLE_TYPE_TEXT = {
       pvc_conduit: (s) => `4 x 1C ${s}mm² PVC dalam konduit`, pvcpvc_trunking: (s) => `4 x 1C ${s}mm² PVC/PVC dalam trunking`,
-      pvcpvc_tray: (s) => `4 x 1C ${s}mm² PVC/PVC atas dulang`, xlpepvc_tray: (s) => `4 x 1C ${s}mm² XLPE/PVC atas dulang`,
-      swa4c_tray: (s) => `1 x 4C ${s}mm² XLPE/SWA/PVC atas dulang`, swa4c_duct: (s) => `1 x 4C ${s}mm² XLPE/SWA/PVC dalam duct bawah tanah`,
+      pvcpvc_tray: (s) => `4 x 1C ${s}mm² PVC/PVC atas tray`, xlpepvc_tray: (s) => `4 x 1C ${s}mm² XLPE/PVC atas tray`,
+      swa4c_tray: (s) => `1 x 4C ${s}mm² XLPE/SWA/PVC atas tray`, swa4c_duct: (s) => `1 x 4C ${s}mm² XLPE/SWA/PVC dalam duct bawah tanah`,
       swa4c_direct: (s) => `1 x 4C ${s}mm² XLPE/SWA/PVC ditanam terus`,
-      conduit: (s) => `4 x 1C ${s}mm² PVC dalam konduit/trunking`, tray: (s) => `1 x 4C ${s}mm² XLPE/SWA/PVC atas dulang`, ground: (s) => `1 x 4C ${s}mm² XLPE/SWA/PVC dalam duct bawah tanah`
+      conduit: (s) => `4 x 1C ${s}mm² PVC dalam konduit/trunking`, tray: (s) => `1 x 4C ${s}mm² XLPE/SWA/PVC atas tray`, ground: (s) => `1 x 4C ${s}mm² XLPE/SWA/PVC dalam duct bawah tanah`
     };
     function cableTableFor(method) { return BS_CABLE[INSTALL_TO_TABLE[method] || 'pvc1c_B']; }
     // Pemilihan jenis kabel automatik ikut laluan — nota pakar langkah 3:
-    // konduit → PVC; trunking/dulang/ladder dalam bangunan → PVC/PVC; overhead → XLPE/PVC; bawah tanah → XLPE/SWA/PVC 4C
+    // konduit → PVC; trunking/tray/ladder dalam bangunan → PVC/PVC; overhead → XLPE/PVC; bawah tanah → XLPE/SWA/PVC 4C
     const ROUTE_TO_CABLE = {
       conduit: 'pvc_conduit', trunking: 'pvcpvc_trunking', tray: 'pvcpvc_tray', overhead: 'xlpepvc_tray',
       ug_duct: 'swa4c_duct', ug_direct: 'swa4c_direct'
