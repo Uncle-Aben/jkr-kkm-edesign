@@ -177,3 +177,76 @@ Pusingan 1 mengekstrak semua rujukan dalam `index.html`. Pusingan 2 menyemak set
 
 **Senarai semak**
 - Item a9 (pemanas air / A/C) dan a10 (CPC adiabatik) ditambah.
+
+## J. Rujukan dihadkan kepada folder Drive "Rujukan" sahaja (2 Dis 2026)
+
+Dokumen yang dibenarkan:
+- PT Ed.4 (2011)
+- Hospital Planning Norms & Guidelines (KKM 2023)
+- Spesifikasi L-S (L-S1, L-S2, L-S10, L-S17, L-S27, L-S29, L-S38, L-S39)
+- BS 7671:2018 Jadual 4D1A/B, 4E1A/B, 4E4A/B
+
+Rujukan berikut dibuang:
+- Senarai Semak LV 2026
+- Rules of Thumb
+- D&B 2025
+- KKM EDP
+- Garis Panduan ST
+- PPE 1994
+- MS 1525
+- CIBSE, HTM, UBBL
+
+**Kabel**
+- Jadual kabel diganti dengan nilai sebenar BS 7671 dalam folder:
+  - Jadual 4D1A/4D1B: PVC dalam konduit.
+  - Jadual 4E4A/4E4B: XLPE/SWA atas dulang (Kaedah E) atau dalam duct (Kaedah D1).
+- Nilai lama yang salah dibetulkan, contohnya 70mm² 268A untuk konduit dan 240mm² 607A untuk duct.
+- Saiz kabel kini dikira ikut PT Bab 7:
+  - pilih saiz terkecil dengan It·Ca·Cg·Ci ≥ In (Iz > In > Ib);
+  - naikkan saiz jika jumlah VD melebihi 4%;
+  - jadual padanan RoT B.7 tidak digunakan lagi.
+- VD hanya ikut kaedah PT C7/6: Vd × L × In / 1000. Kaedah D11 dan ST dibuang. Nilai berdasarkan Ib dipaparkan sebagai maklumat sahaja.
+- Had VD:
+  - jumlah ≤ 4% (PT C7/5);
+  - agihan panduan 2.5% (MSB/sumber → SSB) dan 1.5% (SSB → DB), ikut Rajah 7.1 dan contoh rasmi Hospital Besut;
+  - had 3.5% sekabel (Senarai Semak) dibuang.
+- Ci ikut PT 7.2(c): 0.75 atau 0.5. Ca dan Cg ditanda andaian kerana Jadual 4B1/4C1 belum ada dalam folder.
+- CPC ikut L-S1 Klausa 14.5/14.9, Jadual 54.3. Semakan adiabatik dibuang kerana nilai k tiada dalam folder.
+
+**Papan suis**
+- ELR + ZCT bagi 20–250A; OC/EF (IDMT) bagi > 250A (PT C6/4). Ambang lama 160A dibuang.
+- Busbar dikira dengan ketumpatan ≤ 1.5 A/mm² (L-S1 2.4.2). Syarat "minimum 6×25" (Senarai Semak) dibuang.
+- Impedans transformer ikut saiz:
+  - jenis minyak: 4.75%, 5.5% atau 6% (L-S10 5.4);
+  - jenis kering: 4% atau 6% (L-S17 Jadual 2).
+- Genset = beban + 20% (PT C9/3), sebelum ini +30% (D&B).
+
+**Beban (PT Bab 5 Appendix 1)**
+- Soket 13A: 250W.
+- Soket 15A: 500W (sebelum ini 1.5 kW).
+- Kipas ekzos: 40W (sebelum ini 61W).
+- Kipas siling: 80W.
+- A/C 2hp: 1492W.
+- Pemanas air: 3kW, dengan MCB 32A dan RCBO 10mA (PT C5/9–C5/10).
+- DF mekanikal: 1.0 (PT C5/9).
+
+**Lux (Norms KKM Jadual 30)**
+- ICU: 500.
+- Klinik/pejabat dan M&E: 300.
+- Tandas/stor: 150.
+
+**RCCB**
+- 30mA hanya menampung ±10 komputer; lebih daripada itu guna 100mA (PT C5/7). Peraturan "14 soket" (RoT) dibuang.
+
+**Andaian aplikasi (tiada sumber dalam folder, ditanda dengan jelas)**
+- W/m² dan nisbah genset awal (Tab 1).
+- Ambang ACB 1000A.
+- Had fasa 15%.
+- LPD D&B 10 W/m².
+- Had kW starter motor.
+- Faktor 0.93 cap bank.
+- Solar 0.20 kWp/m² dan syarat 30%.
+- Had tapping 85%/90%.
+- Ketumpatan soket/m².
+- Bilangan ELV.
+- EIS.
