@@ -78,3 +78,30 @@ Untuk fasa 2, hanya nilai dalam `STD_PARAMS` yang perlu ditukar.
 - **MD sedikit lebih rendah** kerana DF soket 0.4 (dahulu 0.5). Draf/projek lama mengekalkan DF yang telah disimpan.
 - **VD lebih tinggi** kerana menggunakan In, bukan Ib (kaedah PT). Contoh lalai: 0.60% → 1.39%.
 - **Imbangan fasa kini bukan sifar**, contohnya 7.96% dalam senario lalai.
+
+## G. Semakan silang rujukan (3 pusingan, 2 Dis 2026)
+Pusingan 1 mengekstrak semua rujukan dalam `index.html`. Pusingan 2 menyemak setiap rujukan dengan teks dokumen SKE_RUJUKAN. Pusingan 3 menjalankan semakan automatik: 53 klausa disemak pada halaman PDF masing-masing, dan semuanya sepadan. Dalam aplikasi, "ms" bermaksud nombor halaman PDF.
+
+| Perkara | Sebelum | Selepas (sumber) |
+|---|---|---|
+| EIS di tangga bomba | Rules of Thumb B.5 (B.5 sebenarnya ialah had 80 m dari DB ke beban) | SS LV 2026 K.2 (ms 21) |
+| Titik lampu ≤ 10 / ≤ 1000 W | PT C5/4 (ms 78) | PT C5/3 Klausa 5.3(1) (ms 77) |
+| Step 1 kapasitor ≤ 5% | PT C8/13 item 4 | PT C8/13 item 5 (ms 123) |
+| Rajah 7.2 (lampu luar 0.5%) | C7/5 | C7/6 (ms 104) |
+| Faktor pembetulan Ca/Cg/Ci | C7/2–C7/4 | C7/3–C7/4 (ms 101–102) |
+| Jadual 7A SPD | L-S1 Klausa 7.0 | L-S1 Klausa 7.8 (ms 31); fius pada Klausa 7.4 (ms 30) |
+| Elektrod bumi | L-S1 14.14 (ms 90) | L-S1 14.14 (ms 91); Jadual 14A pada 14.11 (ms 90) |
+| Solar PV K.32 | ms 26 | ms 24 |
+| RoT B.7 | ms 2 | ms 3 |
+| RoT B.3 (≤ 14 soket / RCCB 30mA) | Dikenakan secara umum | Dilabel sebagai panduan makmal komputer (B.3(ii)) |
+| LPD D&B | FEERE 3(ii) sahaja | FEERE 3(ii) (ms 60) dan Appendix EERE 4.1 (ms 178) |
+| Incomer MSB +30% | RoT B.6, PT C5/2 | Ditambah KKM EDP Jadual 9-1 (ms 95) |
+| Label butang rujukan | "L-S3", "D&B NS 5.1.2.5" (ialah Power Points), "L-S1 (Starter)" | PT C7/5–C7/6 & SS K.1; RoT B.7 & PT C7/9; "Amalan rekabentuk (Starter)" |
+| Rujukan kabel submain | "JKR Standard Spec. L-S (Table 4E1A)", "ST Guidelines" | RoT B.7 + BS 7671 Jadual 4D1A (PVC ≤ 50mm²), 4E1A (XLPE), 4E4A (berperisai) |
+| Form 2b/4b | MS IEC 61439-2 sahaja | Ditambah L-S1 2.3.1.6 / 2.3.1.8 (ms 9) |
+
+**Perubahan nilai (ikut dokumen):**
+- **DF isolator / soket 15A:** 0.6 → **1.0**, ikut PT Ed.4 Appendix 2, ruang Kesihatan (ms 88). Akibatnya MD naik sedikit. Contoh lalai: 28.01 → 28.61 kW.
+- **Busbar 1250A:** 2×(6×60) mm → **2×(10×50) mm**. Saiz lama hanya 720 mm² (1080 A) pada 1.5 A/mm², sedangkan L-S1 2.4.2 (ms 11) menetapkan ketumpatan arus ≤ 1.5 A/mm².
+
+**Diperjelas, nilai tidak diubah:** IDMT. SS B.9 menetapkan ambang ≥ 160A, manakala D&B 5.1.2.1.13 meminta IDMT bagi semua incomer MSB. Ini kekal sebagai item pakar A3.
