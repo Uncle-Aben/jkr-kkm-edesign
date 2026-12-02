@@ -251,9 +251,9 @@
 
         <!-- 8 Ikon Modul Kejuruteraan -->
         <nav class="flex flex-col space-y-2.5 text-xs pt-2.5 border-t border-slate-200/80" id="tabNav">
-          <button onclick="switchTab(1)" id="tabBtn1" title="1. Profil & Anggaran PDA" class="nav-item active rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+          <button onclick="switchTab(1)" id="tabBtn1" title="1. Profil Projek" class="nav-item active rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-            <span class="sb-label truncate">1. Profil &amp; Anggaran PDA</span>
+            <span class="sb-label truncate">1. Profil Projek</span>
           </button>
           <button onclick="switchTab(2)" id="tabBtn2" title="2. Jadual SOA, Lux & Ekzos" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
@@ -359,7 +359,7 @@
         <div class="flex items-center gap-2 min-w-0">
           <span id="topBarProjTitle" class="text-xs sm:text-sm font-bold text-slate-800 truncate">Cadangan Kerja-Kerja Pemasangan Elektrik (LV)</span>
           <span class="text-slate-300 hidden sm:inline">•</span>
-          <span id="topBarModuleBadge" class="hidden sm:inline-block text-[11px] font-semibold text-slate-500 truncate">1. Profil Projek &amp; Anggaran PDA</span>
+          <span id="topBarModuleBadge" class="hidden sm:inline-block text-[11px] font-semibold text-slate-500 truncate">1. Profil Projek</span>
         </div>
         <div class="relative" id="exportDropdownWrapper">
           <button onclick="toggleExportMenu(event)" title="Simpan Projek, Eksport Excel, SVG & PDF" class="w-9 h-9 rounded-full hover:bg-slate-200/80 flex items-center justify-center text-slate-700 transition focus:outline-none">
@@ -441,7 +441,7 @@
           <p id="modeDescriptionText" class="text-xs font-medium text-sky-950">
             <strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS:</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan, Kipas &amp; pecahan soket automatik (Normal / Genset / UPS) mengikut kategori ruang.
           </p>
-          <span id="modeContractPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-600 text-white">Konvensional (Pindaan 2026)</span>
+          <span id="modeContractPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-600 text-white">In-house Konvensional (PT Ed.4)</span>
         </div>
 
         <!-- 7 KPI SUMMARY CARDS -->
@@ -469,7 +469,7 @@
           <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
             <div class="text-[10px] font-bold uppercase text-slate-500">SAIZ GENSET</div>
             <div id="kpiGenset" class="text-lg font-extrabold text-amber-600 mt-0.5">50 kVA</div>
-            <div id="kpiGensetSub" class="text-[11px] text-slate-500 mt-0.5">Essential: 0.00 kW +30%</div>
+            <div id="kpiGensetSub" class="text-[11px] text-slate-500 mt-0.5">Essential: 0.00 kW +20%</div>
           </div>
           <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
             <div class="text-[10px] font-bold uppercase text-slate-500">LPD &amp; JUMLAH CAHAYA</div>
@@ -486,7 +486,15 @@
           </div>
         </section>
 
-        <!-- ==================== TAB 1: PROFIL & ANGGARAN PDA ==================== -->
+        <!-- KEPUTUSAN PROJEK: ringkasan semua semakan, klik untuk ke tab berkenaan -->
+        <section id="resultBar" class="bg-white rounded-xl border border-slate-200 shadow-sm px-3 py-2.5 no-print">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div id="resultBarTitle" class="text-xs font-extrabold text-slate-900 shrink-0">Keputusan Projek</div>
+            <div id="resultBarChips" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 1: PROFIL PROJEK ==================== -->
         <div id="tabPanel1" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
             <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -3108,7 +3116,7 @@ service cloud.firestore {
     // ==================== TAB & MODE NAVIGATION ====================
     let currentActiveTab = 1;
     const TAB_NAMES = {
-      1: '1. Profil Projek & Anggaran PDA',
+      1: '1. Profil Projek',
       2: '2. Jadual SOA, Lux & Exhaust Fan',
       3: '3. Beban Mekanikal & Khas',
       4: '4. DB, Phase Balance & SLD',
@@ -3477,6 +3485,8 @@ service cloud.firestore {
         kpiAuditEl.className = 'text-base font-extrabold text-rose-600 mt-0.5';
       }
 
+      renderResultBar({ lpdPass, avgLpd, lpdLimit, hasFluorescent, isAuditMode, imbalancePct, d11Data, submainSchedules });
+
       saveDraftToLocal();
 
       return {
@@ -3489,6 +3499,49 @@ service cloud.firestore {
         dbSummary,
         submainSchedules
       };
+    }
+
+    // Bar "Keputusan Projek": setiap semakan = satu butang (hijau lulus / merah perlu tindakan / kelabu maklumat); klik → tab berkenaan
+    function renderResultBar(r) {
+      const chipsEl = document.getElementById('resultBarChips');
+      const titleEl = document.getElementById('resultBarTitle');
+      if (!chipsEl || !titleEl) return;
+      const d = r.d11Data || {};
+      const checks = [];
+      const add = (tab, ok, okText, badText) => checks.push({ tab, ok, text: ok === null ? okText : (ok ? okText : badText) });
+      add(2, r.lpdPass, `LPD ${r.avgLpd.toFixed(1)} ≤ ${r.lpdLimit} W/m²`, `LPD ${r.avgLpd.toFixed(1)} > ${r.lpdLimit} W/m²`);
+      if (r.hasFluorescent && !r.isAuditMode) add(2, false, '', 'Lampu pendarfluor — tukar LED');
+      add(4, r.imbalancePct <= PV('phaseImbalanceMaxPct'), `Fasa seimbang (${r.imbalancePct.toFixed(0)}%)`, `Fasa tidak seimbang (${r.imbalancePct.toFixed(0)}%)`);
+      add(5, !!d.passIz, `Kabel masuk ${d.size || ''}mm² cukup`, `Kabel masuk ${d.size || ''}mm² tidak cukup (Iz < In)`);
+      add(5, !!d.passVd, `VD masuk ${Number(d.totalVdPct || 0).toFixed(2)}% ≤ ${PV('vdTotalMaxPct')}%`, `VD masuk ${Number(d.totalVdPct || 0).toFixed(2)}% > ${PV('vdTotalMaxPct')}%`);
+      const subs = r.submainSchedules || [];
+      if (subs.length) {
+        const bad = subs.filter(x => !x.pass).length;
+        add(5, bad === 0, `${subs.length} submain lulus`, `${bad} daripada ${subs.length} submain gagal`);
+      }
+      if (d.capStatus === 'new' && d.capStepInfo) {
+        if (d.capMandatory) add(5, d.capStepInfo.passStep1 && d.capStepInfo.passMax14, `Cap bank ${d.chosenCapBank} kVAR`, `Langkah cap bank perlu semak`);
+        else add(5, true, 'Cap bank tidak wajib (≤ 200A)', '');
+      }
+      if (d.tnbAmp > 0) add(5, d.passTnb && !d.tnbBelowIncomer, `Bekalan TNB ${d.tnbAmp}A cukup`, d.passTnb ? `TNB ${d.tnbAmp}A < incomer` : `Bekalan TNB ${d.tnbAmp}A tidak cukup`);
+      const tapping = d.scopeType && d.scopeType !== 'new' || d.boardStatus === 'tapping';
+      if (tapping) {
+        add(5, d.passMsbCap && d.passSpareBrk, `MSB sedia ada ${Number(d.msbUtilPct || 0).toFixed(0)}% — ada ruang`, `MSB sedia ada ${Number(d.msbUtilPct || 0).toFixed(0)}% — penuh`);
+        if (d.gensetStatus === 'existing') add(5, d.passExGenset, `Genset sedia ada ${Number(d.gensetUtilPct || 0).toFixed(0)}% — ada ruang`, `Genset sedia ada ${Number(d.gensetUtilPct || 0).toFixed(0)}% — penuh`);
+        if (d.capStatus === 'covered') add(5, d.passExCapBank, 'Cap bank sedia ada cukup', 'Cap bank sedia ada kurang');
+      }
+      const items = appState.auditItems || [];
+      const ticked = items.filter(a => a.checked).length;
+      add(7, ticked === items.length, `Senarai semak ${ticked}/${items.length}`, `Senarai semak ${ticked}/${items.length} ditanda`);
+
+      const fails = checks.filter(c => c.ok === false).length;
+      titleEl.innerHTML = fails === 0
+        ? '<span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900">✓ Keputusan Projek: semua semakan lulus</span>'
+        : `<span class="px-2 py-1 rounded-lg bg-rose-100 text-rose-900">✗ Keputusan Projek: ${fails} perlu tindakan</span>`;
+      const sorted = checks.slice().sort((a, b) => (a.ok === false ? 0 : 1) - (b.ok === false ? 0 : 1) || a.tab - b.tab);
+      chipsEl.innerHTML = sorted.map(c => `<button type="button" onclick="switchTab(${c.tab})" title="Buka Tab ${c.tab}"
+          class="px-2 py-1 rounded-full border font-semibold transition ${c.ok === false ? 'bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100' : 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'}">
+          ${c.ok === false ? '✗' : '✓'} ${esc(c.text)} <span class="opacity-60">· T${c.tab}</span></button>`).join('');
     }
 
     function onProjectScopeChange(scope) {
@@ -4695,7 +4748,7 @@ service cloud.firestore {
         exMsbIncomerAmp, exMsbCurrentMdKw, exMsbSpareBreakerAmp, exCapBankKvar, exGensetKva, exGensetLoadKw,
         exMsbRatedKw, combinedMsbMdKw, msbUtilPct, passMsbCap, passSpareBrk, totalSystemNcKvar, passExCapBank,
         combinedEssKw, exGensetRatedKw, gensetUtilPct, passExGenset, tappingOverallOk,
-        tnbAmp, passTnb, tnbBelowIncomer, effectiveSupplyAmp, cableSpecTxt
+        tnbAmp, passTnb, tnbBelowIncomer, effectiveSupplyAmp, cableSpecTxt, capMandatory
       };
     }
 

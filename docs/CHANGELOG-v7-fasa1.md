@@ -273,3 +273,25 @@ Rujukan berikut dibuang:
 - Mesej mudah: "Masih boleh tambah ±X kW (≈ Y A)" atau "Melebihi had sebanyak X kW".
 
 **Tab 7:** dua parameter baharu (tapMsbMaxPct, tapGensetMaxPct) dengan sumber PT.
+
+## M. Bar "Keputusan Projek" (2 Dis 2026)
+
+**Bar baharu di bawah kad KPI, kelihatan pada semua tab:**
+- Setiap semakan dipaparkan sebagai butang: hijau ✓ lulus, merah ✗ perlu tindakan. Klik butang untuk terus ke tab berkenaan.
+- Item yang perlu tindakan disusun paling atas.
+- Tajuk bar menyatakan bilangan item yang perlu tindakan.
+
+**Semakan yang dipaparkan:**
+- LPD dan lampu pendarfluor.
+- Imbangan fasa.
+- Kabel masuk (Iz) dan VD.
+- Submain (bilangan yang gagal).
+- Cap bank (hanya bila wajib, iaitu > 200A).
+- Bekalan TNB.
+- MSB, genset dan cap bank sedia ada (skop tapping).
+- Senarai semak Tab 7.
+
+**Label dikemas kini:**
+- "1. Profil & Anggaran PDA" → "1. Profil Projek".
+- Pil mod: "In-house Konvensional (PT Ed.4)".
+- KPI genset: "+20%".
