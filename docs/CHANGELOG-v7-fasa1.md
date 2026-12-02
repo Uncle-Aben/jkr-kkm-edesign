@@ -250,3 +250,13 @@ Rujukan berikut dibuang:
 - Ketumpatan soket/m².
 - Bilangan ELV.
 - EIS.
+
+## K. Skop: in-house konvensional sahaja (2 Dis 2026)
+
+- Tab 1.2 "Anggaran PDA" (W/m², nisbah genset awal; asalnya Rules of Thumb) dibuang. Beban kini hanya dikira ikut ruang dalam Tab 2–3.
+- Tab 1.2 kini menerangkan skop aplikasi dan panduan bekalan masuk TNB (PT C2/1).
+- Laluan "Design & Build (D&B 2025)" dan had LPD 10 W/m² dibuang. Laluan kontrak kini "In-house Konvensional (PT Ed.4)" sahaja.
+- Tab 5.0 (tapping): had semakan kini input yang boleh ditetapkan jurutera, dan disimpan bersama projek:
+  - guna MSB maksimum (lalai 85%);
+  - guna genset maksimum (lalai 85%);
+  - cap bank sedia ada minimum (lalai 90% keperluan).
