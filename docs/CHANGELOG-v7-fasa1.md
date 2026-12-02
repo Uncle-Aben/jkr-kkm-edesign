@@ -385,3 +385,23 @@ Pengguna hanya memilih laluan kabel. Aplikasi memilih jenis kabel dan jadual, ik
 - Kad KPI "Status Pematuhan" ditukar kepada "Senarai Semak x/10 ditanda", supaya selaras dengan bar Keputusan Projek.
 - Senarai semak VD dikemas kini kepada agihan 1% + 2.5% + 0.5%.
 - Label butang DF serta arahan Tab 6 dibetulkan.
+
+## S. Penambahbaikan menyeluruh sistem (2 Dis 2026)
+1. **Skop & Status Sistem dipindah ke Tab 1 (1.2).** Termasuk:
+   - jenis skop;
+   - status kabel masuk, cap bank, genset dan papan suis;
+   - had bekalan TNB;
+   - panduan bekalan.
+
+   Panel semakan kapasiti sedia ada menjadi 1.3. Ia dipaparkan apabila skop ialah tapping atau penggantian.
+2. **Senarai semak separa automatik.** Item a1, a3, a4, a5, a6, a9 dan a10 disemak terus daripada pengiraan, dengan keputusan LULUS / GAGAL / T/B. Item a2 (EIS), a7 (RCCB/SPD) dan a8 (pembumian) kekal sebagai semakan manual. Jadual parameter dilipat.
+3. **Satu jalur ringkasan.** Tujuh KPI dan keputusan projek digabung dalam satu kad. Hanya item yang gagal dipaparkan; item lulus disembunyikan di bawah butang "✓ n lulus".
+4. **Paparan telefon.**
+   - Menu sisi menjadi laci dengan butang ☰.
+   - Limpahan mendatar dihapuskan: diuji 0 elemen terkeluar di 390 px pada semua tab.
+5. **Nama tab dan label dalam satu bahasa.** Contohnya:
+   - "Ruang, Lampu & Soket";
+   - "Kabel, Susut Voltan & Cap Bank".
+
+   Terjemahan dalam kurungan dibuang.
+6. **Teks chip VD kabel masuk** kini membandingkan nilai dengan had peringkat (1%), bukan dengan 4%. Rekod arkib menggunakan "LENGKAP / n PERLU TINDAKAN".

@@ -77,6 +77,14 @@
       margin-right: 0;
     }
 
+    @media (max-width: 767px) {
+      #leftSidebar { transform: translateX(-100%); transition: transform 0.22s ease, width 0.22s ease; width: 268px; }
+      body.sidebar-open #leftSidebar { transform: translateX(0); }
+      #mainContainer { margin-left: 0 !important; }
+      body.sidebar-open::after { content: ''; position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 35; }
+    }
+    html, body { max-width: 100%; overflow-x: hidden; }
+
     /* Mod Projektor */
     html.projector-mode { font-size: 108%; }
     html.projector-mode body { background-color: #e2e8f0; }
@@ -135,7 +143,10 @@
       body.print-mode-screen #tabPanel8 { display: none !important; }
       body.print-mode-screen input, body.print-mode-screen select { border: none !important; background: transparent !important; padding: 0 !important; }
     }
-  </style>
+      .kpi-row { scrollbar-width: thin; }
+    .kpi-cell { flex: 1 0 128px; padding: 8px 12px; min-width: 128px; }
+    @media (max-width: 640px) { .kpi-cell { flex: 0 0 132px; } }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -255,33 +266,33 @@
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
             <span class="sb-label truncate">1. Profil Projek</span>
           </button>
-          <button onclick="switchTab(2)" id="tabBtn2" title="2. Jadual SOA, Lux & Ekzos" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+          <button onclick="switchTab(2)" id="tabBtn2" title="2. Ruang, Lampu &amp; Soket" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
-            <span class="sb-label truncate">2. Jadual SOA, Lux &amp; Ekzos</span>
+            <span class="sb-label truncate">2. Ruang, Lampu &amp; Soket</span>
           </button>
-          <button onclick="switchTab(3)" id="tabBtn3" title="3. Beban Mekanikal & Khas" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+          <button onclick="switchTab(3)" id="tabBtn3" title="3. Beban Mekanikal" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"/></svg>
-            <span class="sb-label truncate">3. Beban Mekanikal &amp; Khas</span>
+            <span class="sb-label truncate">3. Beban Mekanikal</span>
           </button>
-          <button onclick="switchTab(4)" id="tabBtn4" title="4. DB, Phase Balance & SLD" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+          <button onclick="switchTab(4)" id="tabBtn4" title="4. DB, Imbangan Fasa &amp; SLD" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-            <span class="sb-label truncate">4. DB, Phase Balance &amp; SLD</span>
+            <span class="sb-label truncate">4. DB, Imbangan Fasa &amp; SLD</span>
           </button>
-          <button onclick="switchTab(5)" id="tabBtn5" title="5. Schedule D11, PSCC & Cap" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+          <button onclick="switchTab(5)" id="tabBtn5" title="5. Kabel, Susut Voltan &amp; Cap Bank" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-            <span class="sb-label truncate">5. Schedule D11, PSCC &amp; Cap</span>
+            <span class="sb-label truncate">5. Kabel, Susut Voltan &amp; Cap Bank</span>
           </button>
-          <button onclick="switchTab(6)" id="tabBtn6" title="6. Sistem ELV, ICT & Data" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+          <button onclick="switchTab(6)" id="tabBtn6" title="6. Sistem ELV &amp; ICT" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/></svg>
-            <span class="sb-label truncate">6. Sistem ELV, ICT &amp; Data</span>
+            <span class="sb-label truncate">6. Sistem ELV &amp; ICT</span>
           </button>
-          <button onclick="switchTab(7)" id="tabBtn7" title="7. Senarai Semak Pematuhan" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+          <button onclick="switchTab(7)" id="tabBtn7" title="7. Senarai Semak" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span class="sb-label truncate">7. Senarai Semak Pematuhan</span>
+            <span class="sb-label truncate">7. Senarai Semak</span>
           </button>
-          <button onclick="switchTab(8)" id="tabBtn8" title="8. Arkib Projek Saya (Sejarah)" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
+          <button onclick="switchTab(8)" id="tabBtn8" title="8. Arkib Projek" class="nav-item rail-btn flex items-center gap-2.5 rounded-full text-slate-700 hover:bg-slate-200/70">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span class="sb-label truncate">8. Arkib Projek Saya</span>
+            <span class="sb-label truncate">8. Arkib Projek</span>
           </button>
         </nav>
       </div>
@@ -357,6 +368,9 @@
       <!-- GEMINI-STYLE CLEAN TOP BAR: TAJUK PROJEK & MODUL AKTIF DI KIRI + TITIK TIGA (⋮) DI KANAN -->
       <header class="sticky top-0 z-30 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3 bg-[#f8fafc]/90 backdrop-blur-md border-b border-slate-200/60 no-print">
         <div class="flex items-center gap-2 min-w-0">
+          <button type="button" onclick="toggleSidebar()" title="Menu" class="md:hidden w-9 h-9 -ml-1 rounded-full hover:bg-slate-200/80 flex items-center justify-center text-slate-700 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
           <span id="topBarProjTitle" class="text-xs sm:text-sm font-bold text-slate-800 truncate">Cadangan Kerja-Kerja Pemasangan Elektrik (LV)</span>
           <span class="text-slate-300 hidden sm:inline">•</span>
           <span id="topBarModuleBadge" class="hidden sm:inline-block text-[11px] font-semibold text-slate-500 truncate">1. Profil Projek</span>
@@ -445,52 +459,52 @@
         </div>
 
         <!-- 7 KPI SUMMARY CARDS -->
-        <section class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2.5">
-          <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
+        <section id="summaryStrip" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="flex overflow-x-auto divide-x divide-slate-100 kpi-row">
+          <div class="kpi-cell">
             <div class="text-[10px] font-bold uppercase text-slate-500">JUMLAH TCL</div>
-            <div id="kpiTcl" class="text-lg font-extrabold text-slate-900 mt-0.5">0.00 kW</div>
-            <div id="kpiTclSub" class="text-[11px] text-slate-500 mt-0.5">Ruang 0.00 + Mek 0.00 kW</div>
+            <div id="kpiTcl" class="text-base font-extrabold text-slate-900 mt-0.5">0.00 kW</div>
+            <div id="kpiTclSub" class="text-[10px] text-slate-500 mt-0.5 leading-tight">Ruang 0.00 + Mek 0.00 kW</div>
           </div>
-          <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
+          <div class="kpi-cell">
             <div class="text-[10px] font-bold uppercase text-slate-500">MAXIMUM DEMAND</div>
-            <div id="kpiMd" class="text-lg font-extrabold text-blue-700 mt-0.5">0.00 kW</div>
-            <div id="kpiMdSub" class="text-[11px] text-slate-500 mt-0.5">0.00 kVA (@ PF 0.85)</div>
+            <div id="kpiMd" class="text-base font-extrabold text-blue-700 mt-0.5">0.00 kW</div>
+            <div id="kpiMdSub" class="text-[10px] text-slate-500 mt-0.5 leading-tight">0.00 kVA (@ PF 0.85)</div>
           </div>
-          <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
+          <div class="kpi-cell">
             <div class="text-[10px] font-bold uppercase text-slate-500">ARUS REKABENTUK (IB)</div>
-            <div id="kpiIb" class="text-lg font-extrabold text-slate-900 mt-0.5">0.0 A</div>
-            <div id="kpiIbSub" class="text-[11px] text-slate-500 mt-0.5">+30% Spare: 0.0 A</div>
+            <div id="kpiIb" class="text-base font-extrabold text-slate-900 mt-0.5">0.0 A</div>
+            <div id="kpiIbSub" class="text-[10px] text-slate-500 mt-0.5 leading-tight">+30% Spare: 0.0 A</div>
           </div>
-          <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
+          <div class="kpi-cell">
             <div class="text-[10px] font-bold uppercase text-slate-500">INCOMER &amp; BUSBAR</div>
-            <div id="kpiIncomer" class="text-lg font-extrabold text-slate-900 mt-0.5">100A 4P MCCB</div>
-            <div id="kpiBusbar" class="text-[11px] text-slate-500 mt-0.5">3mm x 20mm (130A)</div>
+            <div id="kpiIncomer" class="text-base font-extrabold text-slate-900 mt-0.5">100A 4P MCCB</div>
+            <div id="kpiBusbar" class="text-[10px] text-slate-500 mt-0.5 leading-tight">3mm x 20mm (130A)</div>
           </div>
-          <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
+          <div class="kpi-cell">
             <div class="text-[10px] font-bold uppercase text-slate-500">SAIZ GENSET</div>
-            <div id="kpiGenset" class="text-lg font-extrabold text-amber-600 mt-0.5">50 kVA</div>
-            <div id="kpiGensetSub" class="text-[11px] text-slate-500 mt-0.5">Essential: 0.00 kW +20%</div>
+            <div id="kpiGenset" class="text-base font-extrabold text-amber-600 mt-0.5">50 kVA</div>
+            <div id="kpiGensetSub" class="text-[10px] text-slate-500 mt-0.5 leading-tight">Essential: 0.00 kW +20%</div>
           </div>
-          <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
+          <div class="kpi-cell">
             <div class="text-[10px] font-bold uppercase text-slate-500">LPD &amp; JUMLAH CAHAYA</div>
             <div class="flex items-center gap-1.5 mt-0.5">
-              <span id="kpiLpd" class="text-lg font-extrabold text-slate-900">0.00 W/m²</span>
+              <span id="kpiLpd" class="text-base font-extrabold text-slate-900">0.00 W/m²</span>
               <span id="kpiLpdBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">LULUS</span>
             </div>
-            <div id="kpiLpdSub" class="text-[11px] text-slate-600 font-medium mt-0.5">Cahaya: 0 W (0 unit)</div>
+            <div id="kpiLpdSub" class="text-[10px] text-slate-600 mt-0.5 leading-tight">Cahaya: 0 W (0 unit)</div>
           </div>
-          <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
+          <div class="kpi-cell">
             <div class="text-[10px] font-bold uppercase text-slate-500">SENARAI SEMAK</div>
-            <div id="kpiAudit" class="text-base font-extrabold text-rose-600 mt-0.5">1 PERLU SEMAK</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">Item ditanda · Tab 7</div>
+            <div id="kpiAudit" class="text-base font-extrabold text-rose-600 mt-0.5">—</div>
+            <div class="text-[10px] text-slate-500 mt-0.5 leading-tight">Auto + manual · Tab 7</div>
           </div>
-        </section>
-
-        <!-- KEPUTUSAN PROJEK: ringkasan semua semakan, klik untuk ke tab berkenaan -->
-        <section id="resultBar" class="bg-white rounded-xl border border-slate-200 shadow-sm px-3 py-2.5 no-print">
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          </div>
+          <div id="resultBar" class="border-t border-slate-100 px-3 py-2 no-print">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <div id="resultBarTitle" class="text-xs font-extrabold text-slate-900 shrink-0">Keputusan Projek</div>
             <div id="resultBarChips" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+          </div>
           </div>
         </section>
 
@@ -499,19 +513,18 @@
           <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
             <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
-                <h2 class="text-base font-bold text-slate-900">1.1 Maklumat Projek, Pihak Berkepentingan &amp; Title Block</h2>
+                <h2 class="text-base font-bold text-slate-900">1.1 Maklumat Projek &amp; Title Block</h2>
                 <p class="text-xs text-slate-500">Maklumat ini dimasukkan secara dinamik ke dalam borang pengiraan PDF dan Title Block lukisan skematik SLD.</p>
               </div>
-              <span class="px-2.5 py-1 rounded bg-slate-900 text-white text-xs font-bold shrink-0">MS IEC 60364</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div class="sm:col-span-2">
-                <label class="block font-semibold text-slate-700 mb-1">Tajuk Projek (Project Title)</label>
+                <label class="block font-semibold text-slate-700 mb-1">Tajuk Projek</label>
                 <input type="text" id="projName" value="Cadangan Kerja-Kerja Pemasangan Elektrik (LV)" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">Pemilik Projek / Klien (Client)</label>
+                <label class="block font-semibold text-slate-700 mb-1">Pemilik Projek / Klien</label>
                 <input type="text" id="clientName" value="Pemilik Projek / Klien" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
               <div>
@@ -519,11 +532,11 @@
                 <input type="text" id="projRef" value="ENG/LV/2026/001" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">Perunding M&amp;E (M&amp;E Consultant)</label>
+                <label class="block font-semibold text-slate-700 mb-1">Perunding M&amp;E</label>
                 <input type="text" id="consultantName" value="Perunding Kejuruteraan M&E" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">Kontraktor Utama (Main Contractor)</label>
+                <label class="block font-semibold text-slate-700 mb-1">Kontraktor Utama</label>
                 <input type="text" id="contractorName" value="Kontraktor Utama M&E" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
               <div>
@@ -565,15 +578,6 @@
                 <label class="block font-semibold text-slate-700 mb-1">Luas Lantai Maksimum / Blok (m²)</label>
                 <input type="number" id="maxFloorArea" value="250" min="10" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium" />
               </div>
-              <div class="sm:col-span-2 bg-amber-50/70 border border-amber-200 rounded-lg p-2.5">
-                <label class="block font-bold text-amber-950 mb-1">Jenis Skop Kerja Elektrik (Project Scope Type)</label>
-                <select id="projectScopeType" onchange="onProjectScopeChange(this.value)" class="w-full border border-amber-300 rounded-lg px-3 py-2 font-bold bg-white text-slate-900">
-                  <option value="new">1. Pemasangan Baharu (New Standalone Installation — Kira Penuh MSB, Cap Bank &amp; Genset)</option>
-                  <option value="replacement">2. Kerja Penggantian / Naik Taraf (Replacement / Upgrading — Kawalan Item Baharu vs Sedia Ada)</option>
-                  <option value="tapping">3. Penambahan &amp; Tapping Bekalan Sedia Ada (Extension / Tapping dari Existing MSB/EMSB)</option>
-                </select>
-                <p class="text-[11px] text-amber-800 mt-1">Pilihan ini menyelaras pengiraan <strong>Capacitor Bank, Genset, Kabel Masuk (Tab 5)</strong>, <strong>Laporan PDF</strong>, dan <strong>Simbol CAD SLD (New vs Existing)</strong> secara automatik.</p>
-              </div>
             </div>
 
             <label class="flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer">
@@ -583,15 +587,15 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">Disediakan Oleh (Designed By)</label>
+                <label class="block font-semibold text-slate-700 mb-1">Disediakan Oleh</label>
                 <input type="text" id="preparedBy" value="Jurutera Elektrik" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">Disemak Oleh (Checked By)</label>
+                <label class="block font-semibold text-slate-700 mb-1">Disemak Oleh</label>
                 <input type="text" id="checkedBy" value="Jurutera Elektrik Kanan" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">Disahkan Oleh (Approved By)</label>
+                <label class="block font-semibold text-slate-700 mb-1">Disahkan Oleh</label>
                 <input type="text" id="approvedBy" value="Jurutera Profesional (PEPC)" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
               </div>
             </div>
@@ -599,27 +603,127 @@
             <div id="tab1Alerts" class="space-y-2 text-xs"></div>
           </div>
 
-          <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
-            <div class="border-b border-slate-100 pb-3">
-              <h2 class="text-base font-bold text-slate-900">1.2 Skop Aplikasi &amp; Bekalan Masuk</h2>
-              <p class="text-xs text-slate-500">Aplikasi ini khusus untuk projek <strong>in-house konvensional</strong> JKR/KKM. Beban dikira terus ikut ruang (Tab 2–3) berdasarkan PT Ed.4 — tiada anggaran W/m².</p>
+          <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">1.2 Skop Kerja &amp; Status Sistem</h2>
+                <p class="text-xs text-slate-500">Menentukan apa yang dikira baharu dan apa yang disemak sebagai sedia ada.</p>
+              </div>
+              <span id="scopeBadgeTab5" class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-900">Baharu</span>
             </div>
+              <div class="bg-amber-50/70 border border-amber-200 rounded-lg p-2.5 text-xs">
+                <label class="block font-bold text-amber-950 mb-1">Jenis Skop Kerja</label>
+                <select id="projectScopeType" onchange="onProjectScopeChange(this.value)" class="w-full border border-amber-300 rounded-lg px-3 py-2 font-bold bg-white text-slate-900">
+                  <option value="new">Pemasangan baharu — MSB, cap bank &amp; genset dikira penuh</option>
+                  <option value="replacement">Penggantian / naik taraf — campuran baharu &amp; sedia ada</option>
+                  <option value="tapping">Penambahan / tapping dari MSB atau EMSB sedia ada</option>
+                </select>
+                <p class="text-[11px] text-amber-800 mt-1">Status sistem di bawah diset mengikut skop, dan boleh diubah satu per satu.</p>
+              </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <label class="block font-bold text-slate-800 mb-1">Kabel masuk</label>
+                <select id="incomingCableStatus" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 font-semibold bg-white">
+                  <option value="new">Baharu</option>
+                  <option value="existing">Sedia ada — semak kapasiti</option>
+                </select>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <label class="block font-bold text-slate-800 mb-1">Cap bank</label>
+                <select id="capBankStatus" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 font-semibold bg-white">
+                  <option value="new">Baharu</option>
+                  <option value="existing">Sedia ada / kekal</option>
+                  <option value="covered">Dilindungi cap bank MSB sedia ada</option>
+                  <option value="none">Tidak berkaitan</option>
+                </select>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <label class="block font-bold text-slate-800 mb-1">Genset &amp; ATS</label>
+                <select id="gensetStatus" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 font-semibold bg-white">
+                  <option value="new">Baharu (genset + ATS)</option>
+                  <option value="existing">Sedia ada — tap dari EMSB</option>
+                  <option value="none">Tiada genset (bekalan normal sahaja)</option>
+                </select>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <label class="block font-bold text-slate-800 mb-1">Papan suis utama</label>
+                <select id="boardStatus" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 font-semibold bg-white">
+                  <option value="new">Baharu</option>
+                  <option value="replacement">Penggantian</option>
+                  <option value="tapping">Sub-board baharu — tapping MSB sedia ada</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200">
+                <label class="block font-bold text-slate-800 mb-1">Had bekalan diluluskan TNB (A)</label>
+                <input type="number" id="tnbSupplyAmp" value="0" min="0" step="1" oninput="recalculateAll()" class="w-full border border-sky-300 rounded-md px-2.5 py-1.5 font-bold bg-white" />
+                <p class="mt-1 text-[10px] text-slate-600">0 = belum diketahui. Isi jika bekalan TNB lebih kecil daripada incomer papan suis (contoh: incomer 1600A tetapi bekalan TNB 1200A).</p>
+              </div>
+              <div id="tnbCheckBox" class="p-2.5 rounded-lg bg-white border border-slate-200 text-slate-700">Masukkan had bekalan TNB untuk semakan.</div>
+            </div>
+
             <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs space-y-1.5">
               <div class="font-bold text-slate-800">Panduan Bekalan Masuk TNB (PT Ed.4 C2/1 Klausa 2.1, ms 29):</div>
               <div class="flex justify-between text-slate-600"><span>• MD ≤ 1,000 kVA:</span><span class="font-semibold text-slate-900">Bekalan LV — pencawang satu / dua kebuk (ditentukan TNB)</span></div>
               <div class="flex justify-between text-slate-600"><span>• MD &gt; 1,000 kVA:</span><span class="font-semibold text-slate-900">Rancang bekalan masuk 11 kV di pihak pengguna</span></div>
             </div>
           </div>
-        </div>
+        <div id="existingTappingAuditPanel" class="hidden lg:col-span-12 p-4 rounded-xl bg-amber-50/80 border border-amber-300 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-extrabold uppercase tracking-wide text-amber-950">1.3 Semakan Kapasiti Sistem Sedia Ada</h3>
+                  <p class="text-[11px] text-amber-800">Mengesahkan sama ada MSB, Cap Bank induk dan Genset sedia ada mencukupi untuk menampung beban baharu / tambahan.</p>
+                </div>
+                <span id="tappingOverallBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-900">BEKALAN MENCUKUPI ✓</span>
+              </div>
 
+              <div class="flex flex-wrap items-center gap-3 p-2 rounded-lg bg-white border border-amber-200 text-[11px]">
+                <span class="font-bold text-amber-900 w-full">Had kapasiti untuk tambahan beban (boleh diubah jika ada justifikasi):</span>
+                <label class="font-semibold" title="PT Ed.4 C5/2 D.1(b)(i), ms 76: incomer = MD + 30% → beban maksimum = 100 ÷ 130 = 77% incomer">MSB: beban ≤ <input type="number" id="tapMsbMaxPct" value="77" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % incomer <span class="text-slate-500 font-normal">(PT C5/2: simpan ruang 30%)</span></label>
+                <label class="font-semibold" title="PT Ed.4 C9/3, ms 127: genset = beban + 20% → beban maksimum = 100 ÷ 120 = 83% kadar genset">Genset: beban ≤ <input type="number" id="tapGensetMaxPct" value="83" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % kadar <span class="text-slate-500 font-normal">(PT C9/3: simpan ruang 20%)</span></label>
+                <label class="font-semibold" title="Ditetapkan oleh jurutera">Cap bank sedia ada ≥ <input type="number" id="tapCapMinPct" value="90" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % keperluan <span class="text-slate-500 font-normal">(keputusan jurutera)</span></label>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Incomer MSB Sedia Ada (A)</label>
+                  <input type="number" id="exMsbIncomerAmp" value="400" min="32" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">MD Sedia Ada MSB (kW)</label>
+                  <input type="number" id="exMsbCurrentMdKw" value="120" min="0" step="0.5" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Spare MCCB di MSB (A)</label>
+                  <input type="number" id="exMsbSpareBreakerAmp" value="160" min="16" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Cap Bank Sedia Ada (kVAR)</label>
+                  <input type="number" id="exCapBankKvar" value="75" min="0" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Genset Sedia Ada (kVA)</label>
+                  <input type="number" id="exGensetKva" value="150" min="0" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Beban Ess. Sedia Ada (kW)</label>
+                  <input type="number" id="exGensetLoadKw" value="55" min="0" step="0.5" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
+                </div>
+              </div>
+
+              <div id="tappingAdequacySummaryBox" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs"></div>
+            </div>
+        </div>
         <!-- ==================== TAB 2: JADUAL SOA, LUX, EXHAUST FAN & SOKET ==================== -->
         <div id="tabPanel2" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">2. Jadual Keperluan Ruang (SOA), Pencahayaan (Room Index &amp; CoU), Exhaust Fan &amp; Soket Bekalan</h2><button type="button" onclick="showCitationPopover(event, 'lumen_method')" class="cite-pill no-print">📖 Ref: PT Ed.4 Bab 3 &amp; Norms KKM Jadual 30</button><button type="button" onclick="showCitationPopover(event, 'lpd_limit')" class="cite-pill no-print">📖 Ref: PT Ed.4 Lampiran (LPD ≤ 12 W/m²)</button></div>
+              <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">2. Jadual Ruang — Lampu, Kipas, Ekzos &amp; Soket</h2><button type="button" onclick="showCitationPopover(event, 'lumen_method')" class="cite-pill no-print">📖 Ref: PT Ed.4 Bab 3 &amp; Norms KKM Jadual 30</button><button type="button" onclick="showCitationPopover(event, 'lpd_limit')" class="cite-pill no-print">📖 Ref: PT Ed.4 Lampiran (LPD ≤ 12 W/m²)</button></div>
               <p id="soaSubtitleHint" class="text-xs text-slate-500">Pilih <strong>Kategori Piawai</strong> dan masukkan dimensi <strong>(L × W × H)</strong> — sistem menentukan bekalan pencahayaan ruang dan mengisi kotak <strong>SSO Normal</strong>, <strong>SSO Genset</strong> &amp; <strong>SSO UPS</strong> secara automatik (boleh sunting terus).</p>
             </div>
-            <div class="flex items-center gap-2 no-print">
+            <div class="flex flex-wrap items-center gap-2 no-print">
               <button type="button" id="btnToggleDfCols" onclick="toggleDfColumns()" class="px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-semibold transition">⚙️ Tunjuk lajur DF</button>
               <select id="ssoDfAllSelect" onchange="applySsoDfAll(this.value); this.value=''" title="Tetapkan DF soket 13A bagi semua ruang sekaligus (nilai setiap ruang masih boleh diubah)" class="px-2 py-1.5 rounded-lg border border-indigo-300 bg-white text-indigo-900 text-xs font-semibold no-print">
                 <option value="">DF soket semua ruang…</option>
@@ -680,8 +784,8 @@
         <div id="tabPanel3" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">3. Jadual Beban Mekanikal (HVAC / Lif / Pam / Ekzos Pusat) &amp; Peralatan Perubatan / Khas</h2><button type="button" onclick="showCitationPopover(event, 'diversity_factor')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 Bab 5 App.1 &amp; App.2</button><button type="button" onclick="showCitationPopover(event, 'motor_starter')" class="cite-pill no-print">📖 Amalan rekabentuk</button></div>
-              <p class="text-xs text-slate-500">Penentuan faktor kepelbagaian (Diversity Factor), kategori bekalan (Normal / Genset / UPS), serta jenis <em>starter</em> motor (DOL / SD / AT / SS / VSD).</p>
+              <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">3. Beban Mekanikal &amp; Peralatan Khas</h2><button type="button" onclick="showCitationPopover(event, 'diversity_factor')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 Bab 5 App.1 &amp; App.2</button><button type="button" onclick="showCitationPopover(event, 'motor_starter')" class="cite-pill no-print">📖 Amalan rekabentuk</button></div>
+              <p class="text-xs text-slate-500">Faktor kepelbagaian (DF), kategori bekalan (Normal / Genset / UPS), serta jenis <em>starter</em> motor (DOL / SD / AT / SS / VSD).</p>
             </div>
             <div class="flex flex-wrap gap-2 no-print">
               <button onclick="addMechRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ Tambah Beban Mekanikal / Khas</button>
@@ -722,7 +826,7 @@
           <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
-                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">4.1 Agihan Papan Agihan (DB) &amp; Imbangan Fasa (Phase Balancing)</h2><button type="button" onclick="showCitationPopover(event, 'incomer_busbar')" class="cite-pill no-print">📖 Ref: PT Ed.4 C5/2, C6/4 &amp; L-S1 2.4.2</button></div>
+                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">4.1 Agihan DB &amp; Imbangan Fasa</h2><button type="button" onclick="showCitationPopover(event, 'incomer_busbar')" class="cite-pill no-print">📖 Ref: PT Ed.4 C5/2, C6/4 &amp; L-S1 2.4.2</button></div>
                 <p class="text-xs text-slate-500">Menghimpunkan beban MD (kW) daripada Tab 2 &amp; Tab 3 ke setiap Papan Agihan (DB) dan menyemak imbangan fasa L1, L2, L3 pada MSB / EMSB.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -789,111 +893,11 @@
 
         <!-- ==================== TAB 5: SCHEDULE D11 (SUSUT VOLTAN), PSCC, CAP BANK & EXISTING TAPPING ==================== -->
         <div id="tabPanel5" class="tab-panel hidden space-y-4">
-          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-              <div>
-                <h2 class="text-base font-bold text-slate-900">5.0 Kawalan Status Sistem &amp; Sempadan Kerja (New Design vs Existing / Replacement / Tapping)</h2>
-                <p class="text-xs text-slate-500">Tetapkan status setiap sistem utama supaya pengiraan, laporan PDF dan simbol lukisan SLD tepat mengikut skop projek.</p>
-              </div>
-              <span id="scopeBadgeTab5" class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-900">Skop: Pemasangan Baharu</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <label class="block font-bold text-slate-800 mb-1">Status Kabel Masuk (Incoming Cable)</label>
-                <select id="incomingCableStatus" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 font-semibold bg-white">
-                  <option value="new">Baharu (New Cable Supply &amp; Lay)</option>
-                  <option value="existing">Sedia Ada (Existing Cable — Semak Kapasiti)</option>
-                </select>
-              </div>
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <label class="block font-bold text-slate-800 mb-1">Status Capacitor Bank</label>
-                <select id="capBankStatus" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 font-semibold bg-white">
-                  <option value="new">Kira &amp; Bekal Baharu (New Cap Bank)</option>
-                  <option value="existing">Sedia Ada / Kekal (Existing Retained)</option>
-                  <option value="covered">Dilindungi Cap Bank Induk (Existing MSB)</option>
-                  <option value="none">Tiada / Tidak Berkaitan (N/A)</option>
-                </select>
-              </div>
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <label class="block font-bold text-slate-800 mb-1">Status Standby Genset &amp; ATS</label>
-                <select id="gensetStatus" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 font-semibold bg-white">
-                  <option value="new">Kira &amp; Bekal Baharu (New Genset + ATS)</option>
-                  <option value="existing">Sedia Ada (Tap dari Existing EMSB / Genset)</option>
-                  <option value="none">Tiada Bekalan Genset (Normal Supply Only)</option>
-                </select>
-              </div>
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <label class="block font-bold text-slate-800 mb-1">Status Papan Suis (Main Board)</label>
-                <select id="boardStatus" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 font-semibold bg-white">
-                  <option value="new">Papan Suis / DB Baharu (New Board)</option>
-                  <option value="replacement">Penggantian Papan Suis (Replacement)</option>
-                  <option value="tapping">Sub-Board Tambahan (Tapping MSB Sedia Ada)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
-              <div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200">
-                <label class="block font-bold text-slate-800 mb-1">Had Bekalan Diluluskan TNB / Pemegang Lesen (A)</label>
-                <input type="number" id="tnbSupplyAmp" value="0" min="0" step="1" oninput="recalculateAll()" class="w-full border border-sky-300 rounded-md px-2.5 py-1.5 font-bold bg-white" />
-                <p class="mt-1 text-[10px] text-slate-600">0 = belum diketahui. Isi jika bekalan TNB lebih kecil daripada incomer papan suis (contoh: incomer 1600A tetapi bekalan TNB 1200A).</p>
-              </div>
-              <div id="tnbCheckBox" class="lg:col-span-2 p-2.5 rounded-lg bg-white border border-slate-200 text-slate-700">Masukkan had bekalan TNB untuk semakan.</div>
-            </div>
-
-            <div id="existingTappingAuditPanel" class="hidden p-3.5 rounded-xl bg-amber-50/80 border border-amber-300 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 class="text-xs font-extrabold uppercase tracking-wide text-amber-950">🔍 Semakan Kecukupan Kapasiti Bekalan &amp; Sistem Sedia Ada (Existing MSB / EMSB Adequacy Check)</h3>
-                  <p class="text-[11px] text-amber-800">Mengesahkan sama ada MSB, Cap Bank induk dan Genset sedia ada mencukupi untuk menampung beban baharu / tambahan.</p>
-                </div>
-                <span id="tappingOverallBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-900">BEKALAN MENCUKUPI ✓</span>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-3 p-2 rounded-lg bg-white border border-amber-200 text-[11px]">
-                <span class="font-bold text-amber-900 w-full">Had kapasiti untuk tambahan beban (boleh diubah jika ada justifikasi):</span>
-                <label class="font-semibold" title="PT Ed.4 C5/2 D.1(b)(i), ms 76: incomer = MD + 30% → beban maksimum = 100 ÷ 130 = 77% incomer">MSB: beban ≤ <input type="number" id="tapMsbMaxPct" value="77" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % incomer <span class="text-slate-500 font-normal">(PT C5/2: simpan ruang 30%)</span></label>
-                <label class="font-semibold" title="PT Ed.4 C9/3, ms 127: genset = beban + 20% → beban maksimum = 100 ÷ 120 = 83% kadar genset">Genset: beban ≤ <input type="number" id="tapGensetMaxPct" value="83" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % kadar <span class="text-slate-500 font-normal">(PT C9/3: simpan ruang 20%)</span></label>
-                <label class="font-semibold" title="Ditetapkan oleh jurutera">Cap bank sedia ada ≥ <input type="number" id="tapCapMinPct" value="90" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % keperluan <span class="text-slate-500 font-normal">(keputusan jurutera)</span></label>
-              </div>
-
-              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
-                <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Incomer MSB Sedia Ada (A)</label>
-                  <input type="number" id="exMsbIncomerAmp" value="400" min="32" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
-                </div>
-                <div>
-                  <label class="block font-semibold text-slate-700 mb-1">MD Sedia Ada MSB (kW)</label>
-                  <input type="number" id="exMsbCurrentMdKw" value="120" min="0" step="0.5" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
-                </div>
-                <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Spare MCCB di MSB (A)</label>
-                  <input type="number" id="exMsbSpareBreakerAmp" value="160" min="16" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
-                </div>
-                <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Cap Bank Sedia Ada (kVAR)</label>
-                  <input type="number" id="exCapBankKvar" value="75" min="0" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
-                </div>
-                <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Genset Sedia Ada (kVA)</label>
-                  <input type="number" id="exGensetKva" value="150" min="0" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
-                </div>
-                <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Beban Ess. Sedia Ada (kW)</label>
-                  <input type="number" id="exGensetLoadKw" value="55" min="0" step="0.5" oninput="recalculateAll()" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold bg-white" />
-                </div>
-              </div>
-
-              <div id="tappingAdequacySummaryBox" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs"></div>
-            </div>
-          </div>
-
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                 <div>
-                  <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">5.1 Pengiraan Susut Voltan &amp; Saiz Kabel Masuk (PT Ed.4 Bab 7)</h2><button type="button" onclick="showCitationPopover(event, 'voltage_drop_d11')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 C7/3–C7/6 &amp; BS 7671</button></div>
+                  <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">5.1 Kabel Masuk &amp; Susut Voltan</h2><button type="button" onclick="showCitationPopover(event, 'voltage_drop_d11')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 C7/3–C7/6 &amp; BS 7671</button></div>
                   <p class="text-[11px] text-slate-500">Saiz kabel: Iz = It × Ca × Cg × Ci ≥ In ≥ Ib. Susut voltan: VD = Vd × L × In ÷ 1000 (PT Ed.4 C7/3–C7/6).</p>
                 </div>
                 <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded border border-blue-200 cursor-pointer no-print">
@@ -1008,11 +1012,11 @@
                   </div>
                 </details>
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Daripada (From Switchboard)</label>
+                  <label class="block font-semibold text-slate-700 mb-1">Daripada</label>
                   <input type="text" id="d11FromBoard" value="EXISTING MSB / EMSB" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 font-medium" />
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Ke (To Sub-Board)</label>
+                  <label class="block font-semibold text-slate-700 mb-1">Ke</label>
                   <input type="text" id="d11ToBoard" value="SSB / DB UTAMA" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 font-medium" />
                 </div>
               </div>
@@ -1020,7 +1024,7 @@
             </div>
 
             <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2"><h2 class="text-base font-bold text-slate-900">5.2 PSCC, Capacitor Bank (525V Detuned) &amp; Solar PV</h2><button type="button" onclick="showCitationPopover(event, 'cap_bank')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 Bab 8 &amp; L-S2 Klausa 6.1.4</button></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2"><h2 class="text-base font-bold text-slate-900">5.2 PSCC, Cap Bank &amp; Solar PV</h2><button type="button" onclick="showCitationPopover(event, 'cap_bank')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 Bab 8 &amp; L-S2 Klausa 6.1.4</button></div>
               <div class="grid grid-cols-2 gap-3 text-xs">
                 <div>
                   <label class="block font-semibold text-slate-700 mb-1">Kadar Pengubah TNB / Utiliti (kVA)</label>
@@ -1069,14 +1073,14 @@
           <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
               <div>
-                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">5.3 Jadual Rantaian Kabel Submain &amp; Susut Voltan Terkumpul</h2><button type="button" onclick="showCitationPopover(event, 'submain_ls1')" class="cite-pill no-print">📖 Ref: PT Ed.4 Bab 7, BS 7671 &amp; L-S1 Jadual 54.3</button></div>
+                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">5.3 Kabel Submain &amp; Susut Voltan Terkumpul</h2><button type="button" onclick="showCitationPopover(event, 'submain_ls1')" class="cite-pill no-print">📖 Ref: PT Ed.4 Bab 7, BS 7671 &amp; L-S1 Jadual 54.3</button></div>
                 <p class="text-xs text-slate-500">Saiz kabel terkecil yang lulus Iz dan had susut voltan. Faktor Ca · Cg · Ci ikut tetapan di 5.1; CPC ikut L-S1 Jadual 54.3.</p>
               </div>
-              <label class="text-[11px] font-semibold text-slate-700 block">Laluan kabel:
-                <select id="subRoute" onchange="applyCableRoute('subRoute')" class="ml-1 border border-blue-300 rounded px-2 py-1 font-bold bg-blue-50 max-w-full"><option value="conduit" selected>Dalam konduit GS / uPVC (surface / concealed)</option><option value="trunking">Dalam bangunan — dalam trunking</option><option value="tray">Dalam bangunan — atas tray / ladder</option><option value="overhead">Overhead / luar bangunan — trunking, tray atau ladder</option><option value="ug_duct">Bawah tanah — dalam duct / paip</option><option value="ug_direct">Bawah tanah — ditanam terus</option><option value="manual">Lain-lain — pilih jenis kabel sendiri</option></select>
+              <label class="text-[11px] font-semibold text-slate-700 flex flex-wrap items-center gap-1 max-w-full">Laluan kabel:
+                <select id="subRoute" onchange="applyCableRoute('subRoute')" class="min-w-0 w-full sm:w-auto border border-blue-300 rounded px-2 py-1 font-bold bg-blue-50 max-w-full"><option value="conduit" selected>Dalam konduit GS / uPVC (surface / concealed)</option><option value="trunking">Dalam bangunan — dalam trunking</option><option value="tray">Dalam bangunan — atas tray / ladder</option><option value="overhead">Overhead / luar bangunan — trunking, tray atau ladder</option><option value="ug_duct">Bawah tanah — dalam duct / paip</option><option value="ug_direct">Bawah tanah — ditanam terus</option><option value="manual">Lain-lain — pilih jenis kabel sendiri</option></select>
               </label>
-              <label class="text-[11px] font-semibold text-slate-700 block mt-1">Jenis kabel:
-                <select id="submainInstallMethod" onchange="recalculateAll()" class="ml-1 border border-slate-300 rounded px-2 py-1 font-bold bg-white max-w-full disabled:bg-slate-100 disabled:text-slate-600">
+              <label class="text-[11px] font-semibold text-slate-700 flex flex-wrap items-center gap-1 mt-1 max-w-full">Jenis kabel:
+                <select id="submainInstallMethod" onchange="recalculateAll()" class="min-w-0 w-full sm:w-auto border border-slate-300 rounded px-2 py-1 font-bold bg-white max-w-full disabled:bg-slate-100 disabled:text-slate-600">
                   <option value="pvc_conduit" selected>PVC 1C dalam konduit GS / uPVC (surface / concealed) — 4D1A/4D1B Kaedah B</option>
                   <option value="pvcpvc_trunking">PVC/PVC 1C dalam trunking — 4D1A/4D1B Kaedah B</option>
                   <option value="pvcpvc_tray">PVC/PVC 1C atas tray / ladder — 4D1A/4D1B Kaedah C</option>
@@ -1117,7 +1121,7 @@
         <div id="tabPanel6" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="text-base font-bold text-slate-900">6. Sistem ELV, Rangkaian ICT &amp; Komunikasi</h2>
+              <h2 class="text-base font-bold text-slate-900">6. Sistem ELV &amp; ICT</h2>
               <p class="text-xs text-slate-500">Tandakan kotak di bawah jika skop projek melibatkan kerja ELV/ICT — sistem akan menjana skematik ELV pada lukisan SLD.</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
@@ -1141,17 +1145,17 @@
         <div id="tabPanel7" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="text-base font-bold text-slate-900">7. Senarai Semak Pematuhan Piawaian &amp; Semakan Lukisan Kejuruteraan</h2>
-              <p class="text-xs text-slate-500">Tandakan setiap item pematuhan teknikal MS IEC 60364, Peraturan Elektrik ST dan piawaian pemasangan LV.</p>
+              <h2 class="text-base font-bold text-slate-900">7. Senarai Semak Pematuhan</h2>
+              <p class="text-xs text-slate-500">Item yang dikira oleh sistem disemak secara automatik. Item <span class="font-semibold text-amber-800">TANDA</span> perlu disahkan oleh jurutera.</p>
             </div>
             <span id="auditTabSummary" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900">0 / 8 Item Disahkan</span>
           </div>
           <div id="auditChecklistContainer" class="space-y-2 text-xs"></div>
-          <div class="pt-3 border-t border-slate-200">
-            <h3 class="text-sm font-bold text-slate-900">Jadual Parameter Piawaian Yang Digunakan</h3>
-            <p class="text-[11px] text-slate-500 mb-2">"ms" = muka surat dokumen rujukan. <strong>Rujukan</strong> = nilai daripada PT Ed.4, Norms KKM, spesifikasi L-S atau BS 7671. <strong>Amalan rekabentuk</strong> = nilai lazim yang boleh dilaraskan oleh jurutera.</p>
+          <details class="pt-3 border-t border-slate-200">
+            <summary class="cursor-pointer select-none text-sm font-bold text-slate-900">Jadual parameter piawaian yang digunakan ▾</summary>
+            <p class="text-[11px] text-slate-500 my-2">"ms" = muka surat dokumen rujukan. <strong>Rujukan</strong> = nilai daripada PT Ed.4, Norms KKM, spesifikasi L-S atau BS 7671. <strong>Amalan rekabentuk</strong> = nilai lazim yang boleh dilaraskan oleh jurutera.</p>
             <div id="stdParamsTable" class="overflow-x-auto text-xs"></div>
-          </div>
+          </details>
         </div>
 
         <!-- ==================== TAB 8: LOG PROJEK & SIMPANAN AWAN (TERASING MENGIKUT USER_ID) ==================== -->
@@ -1160,7 +1164,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="text-base font-bold text-slate-900">8.1 Arkib Projek Awan Peribadi (Multi-User Isolated)</h2>
+                  <h2 class="text-base font-bold text-slate-900">8.1 Arkib Projek</h2>
                   <span id="tab8StatusPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">● Menyemak Sambungan...</span>
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">Rekod diasingkan mengikut ID pengguna (<strong id="tab8OwnerEmail">-</strong>). Pengguna lain tidak dapat melihat projek anda.</p>
@@ -1253,7 +1257,7 @@ service cloud.firestore {
           <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-base font-bold text-slate-900">8.2 Senarai Projek Tersimpan (Akaun Saya Sahaja)</h2>
+                <h2 class="text-base font-bold text-slate-900">8.2 Projek Tersimpan</h2>
                 <p class="text-xs text-slate-500">Klik <strong>Buka Semula Projek</strong> untuk memulihkan data ke ruang kerja aktif, atau <strong>Padam</strong> untuk membuang rekod anda.</p>
               </div>
               <input type="text" id="logSearchInput" oninput="renderLogsTable()" placeholder="Cari nama projek, no. rujukan..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs w-full sm:w-64" />
@@ -3274,13 +3278,13 @@ service cloud.firestore {
     let currentActiveTab = 1;
     const TAB_NAMES = {
       1: '1. Profil Projek',
-      2: '2. Jadual SOA, Lux & Exhaust Fan',
-      3: '3. Beban Mekanikal & Khas',
-      4: '4. DB, Phase Balance & SLD',
-      5: '5. Schedule D11, PSCC & Cap Bank',
-      6: '6. Sistem ELV, ICT & Data',
-      7: '7. Senarai Semak Pematuhan',
-      8: '8. Arkib Projek Saya'
+      2: '2. Ruang, Lampu & Soket',
+      3: '3. Beban Mekanikal',
+      4: '4. DB, Imbangan Fasa & SLD',
+      5: '5. Kabel, Susut Voltan & Cap Bank',
+      6: '6. Sistem ELV & ICT',
+      7: '7. Senarai Semak',
+      8: '8. Arkib Projek'
     };
 
     function switchTab(tabNum, scrollPos = 'top') {
@@ -3623,27 +3627,10 @@ service cloud.firestore {
       const imbalancePct = renderDbAndSld(incomer, chosenGenset, dbSummary, d11Data);
       const submainSchedules = renderSubmainCableSchedule(d11Data);
       renderElvGrid(totalRoomArea, totalSsoNormal + totalSsoGenset + totalSsoUps);
-      renderAuditChecklist();
+      const audit = renderAuditChecklist({ lpdPass, hasFluorescent, isAuditMode, d11Data, submainSchedules, imbalancePct });
+      const uncheckedCount = audit.pending;
 
-      let techIssues = 0;
-      if (!lpdPass) techIssues++;
-      if (hasFluorescent && !isAuditMode) techIssues++;
-      if (!d11Data.passVd || !d11Data.passIz) techIssues++;
-      if (imbalancePct > PV('phaseImbalanceMaxPct')) techIssues++;
-      const uncheckedCount = appState.auditItems.filter(a => !a.checked).length + techIssues;
-
-      const kpiAuditEl = document.getElementById('kpiAudit');
-      if (uncheckedCount === 0) {
-        const nItems = appState.auditItems.length;
-        kpiAuditEl.textContent = `${nItems}/${nItems} LENGKAP`;
-        kpiAuditEl.className = 'text-base font-extrabold text-emerald-600 mt-0.5';
-      } else {
-        const nAll = appState.auditItems.length;
-        kpiAuditEl.textContent = `${nAll - uncheckedCount}/${nAll} DITANDA`;
-        kpiAuditEl.className = 'text-base font-extrabold text-amber-600 mt-0.5';
-      }
-
-      renderResultBar({ lpdPass, avgLpd, lpdLimit, hasFluorescent, isAuditMode, imbalancePct, d11Data, submainSchedules });
+      renderResultBar({ lpdPass, avgLpd, lpdLimit, hasFluorescent, isAuditMode, imbalancePct, d11Data, submainSchedules, audit });
 
       saveDraftToLocal();
 
@@ -3671,7 +3658,7 @@ service cloud.firestore {
       if (r.hasFluorescent && !r.isAuditMode) add(2, false, '', 'Lampu pendarfluor — tukar LED');
       add(4, r.imbalancePct <= PV('phaseImbalanceMaxPct'), `Fasa seimbang (${r.imbalancePct.toFixed(0)}%)`, `Fasa tidak seimbang (${r.imbalancePct.toFixed(0)}%)`);
       add(5, !!d.passIz, `Kabel masuk ${d.size || ''}mm² cukup`, `Kabel masuk ${d.size || ''}mm² tidak cukup (Iz < In)`);
-      add(5, !!d.passVd, `VD masuk ${Number(d.totalVdPct || 0).toFixed(2)}% ≤ ${PV('vdTotalMaxPct')}%`, `VD masuk ${Number(d.totalVdPct || 0).toFixed(2)}% > ${PV('vdTotalMaxPct')}%`);
+      add(5, !!d.passVd, `VD kabel masuk ${Number(d.vdPct || 0).toFixed(2)}% ≤ ${vdAlloc().msbSsb}%`, `VD kabel masuk ${Number(d.vdPct || 0).toFixed(2)}% > had ${vdAlloc().msbSsb}%`);
       const subs = r.submainSchedules || [];
       if (subs.length) {
         const bad = subs.filter(x => !x.pass).length;
@@ -3688,18 +3675,21 @@ service cloud.firestore {
         if (d.gensetStatus === 'existing') add(5, d.passExGenset, `Genset sedia ada ${Number(d.gensetUtilPct || 0).toFixed(0)}% — ada ruang`, `Genset sedia ada ${Number(d.gensetUtilPct || 0).toFixed(0)}% — penuh`);
         if (d.capStatus === 'covered') add(5, d.passExCapBank, 'Cap bank sedia ada cukup', 'Cap bank sedia ada kurang');
       }
-      const items = appState.auditItems || [];
-      const ticked = items.filter(a => a.checked).length;
-      add(7, ticked === items.length, `Senarai semak ${ticked}/${items.length}`, `Senarai semak ${ticked}/${items.length} ditanda`);
+      const au = r.audit || { autoFail: 0, manualLeft: 0 };
+      if (au.autoFail) add(7, false, '', `${au.autoFail} item senarai semak gagal`);
+      add(7, au.manualLeft === 0, 'Semakan manual lengkap', `${au.manualLeft} semakan manual belum ditanda`);
 
       const fails = checks.filter(c => c.ok === false).length;
       titleEl.innerHTML = fails === 0
-        ? '<span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900">✓ Keputusan Projek: semua semakan lulus</span>'
-        : `<span class="px-2 py-1 rounded-lg bg-rose-100 text-rose-900">✗ Keputusan Projek: ${fails} perlu tindakan</span>`;
-      const sorted = checks.slice().sort((a, b) => (a.ok === false ? 0 : 1) - (b.ok === false ? 0 : 1) || a.tab - b.tab);
-      chipsEl.innerHTML = sorted.map(c => `<button type="button" onclick="switchTab(${c.tab})" title="Buka Tab ${c.tab}"
+        ? '<span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900">✓ Semua semakan lulus</span>'
+        : `<span class="px-2 py-1 rounded-lg bg-rose-100 text-rose-900">✗ ${fails} perlu tindakan</span>`;
+      const failing = checks.filter(c => c.ok === false).sort((a, b) => a.tab - b.tab);
+      const passing = checks.filter(c => c.ok !== false).sort((a, b) => a.tab - b.tab);
+      const sorted = window._showPassChips ? failing.concat(passing) : failing;
+      const toggle = passing.length ? `<button type="button" onclick="window._showPassChips=!window._showPassChips; recalculateAll()" class="px-2 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-600 font-semibold hover:bg-slate-100">${window._showPassChips ? 'Sembunyi yang lulus ▴' : `✓ ${passing.length} lulus ▾`}</button>` : '';
+      chipsEl.innerHTML = toggle + sorted.map(c => `<button type="button" onclick="switchTab(${c.tab})" title="Buka Tab ${c.tab}"
           class="px-2 py-1 rounded-full border font-semibold transition ${c.ok === false ? 'bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100' : 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'}">
-          ${c.ok === false ? '✗' : '✓'} ${esc(c.text)} <span class="opacity-60">· T${c.tab}</span></button>`).join('');
+          ${c.ok === false ? '✗' : '✓'} ${esc(c.text)} <span class="opacity-60">· Tab ${c.tab}</span></button>`).join('');
     }
 
     function onProjectScopeChange(scope) {
@@ -4718,9 +4708,9 @@ service cloud.firestore {
       const boardStatus = document.getElementById('boardStatus')?.value || 'new';
 
       const scopeLabels = {
-        new: 'Skop: Pemasangan Baharu (New)',
-        replacement: 'Skop: Penggantian / Naik Taraf (Replacement)',
-        tapping: 'Skop: Penambahan & Tapping Sedia Ada'
+        new: 'Baharu',
+        replacement: 'Penggantian',
+        tapping: 'Tapping'
       };
       const scopeBadge = document.getElementById('scopeBadgeTab5');
       if (scopeBadge) scopeBadge.textContent = scopeLabels[scopeType] || scopeLabels.new;
@@ -5003,9 +4993,36 @@ service cloud.firestore {
     }
 
     // ==================== RENDER TAB 7: AUDIT CHECKLIST ====================
-    function renderAuditChecklist() {
-      const checkedCount = appState.auditItems.filter(a => a.checked).length;
-      document.getElementById('auditTabSummary').textContent = `${checkedCount} / ${appState.auditItems.length} Item Disahkan`;
+    // Semakan automatik bagi item yang dikira oleh sistem; item lain ditanda sendiri oleh jurutera
+    function auditAutoResult(id, c) {
+      const d = c.d11Data || {};
+      const subs = c.submainSchedules || [];
+      switch (id) {
+        case 'a1': return c.lpdPass && !(c.hasFluorescent && !c.isAuditMode)
+          ? { ok: true, note: 'LPD dalam had dan semua luminair LED' }
+          : { ok: false, note: !c.lpdPass ? 'LPD melebihi had — semak Tab 2' : 'Ada lampu pendarfluor — tukar kepada LED (Tab 2)' };
+        case 'a3': {
+          const badSub = subs.filter(x => !x.pass).length;
+          const ok = !!d.passVd && !!d.passIz && badSub === 0;
+          return { ok, note: ok ? `Kabel masuk ${Number(d.totalVdPct || 0).toFixed(2)}% dan ${subs.length} submain lulus` : `${!d.passIz ? 'Kabel masuk Iz tidak cukup; ' : ''}${!d.passVd ? 'VD kabel masuk melebihi had; ' : ''}${badSub ? badSub + ' submain gagal' : ''}`.replace(/; $/, '') };
+        }
+        case 'a4': return { ok: true, note: 'Saiz busbar & perlindungan ditentukan oleh sistem' };
+        case 'a5':
+          if (d.gensetStatus === 'none') return { ok: null, note: 'Tiada genset dalam skop' };
+          if (d.gensetStatus === 'existing') return { ok: !!d.passExGenset, note: d.passExGenset ? 'Genset sedia ada ada ruang' : 'Genset sedia ada tidak cukup' };
+          return { ok: true, note: 'Genset dipilih = beban essential + 20%' };
+        case 'a6':
+          if (d.capStatus === 'none' || d.capStatus === 'existing') return { ok: null, note: 'Tiada cap bank baharu dalam skop' };
+          if (d.capStatus === 'covered') return { ok: !!d.passExCapBank, note: d.passExCapBank ? 'Cap bank sedia ada cukup' : 'Cap bank sedia ada kurang' };
+          if (!d.capMandatory) return { ok: true, note: 'Tidak wajib (incomer ≤ 200A)' };
+          { const ci = d.capStepInfo || {}; const ok = !!(ci.passStep1 && ci.passMax14); return { ok, note: ok ? `Cap bank ${d.chosenCapBank} kVAR — step lulus` : 'Step 1 / bilangan step melebihi had — Tab 5.2' }; }
+        case 'a9': return { ok: true, note: 'DF mekanikal = 1 dan pemanas air guna RCBO 10 mA dalam pengiraan' };
+        case 'a10': return { ok: true, note: 'Saiz CPC dikira ikut Jadual 54.3' };
+        default: return null; // semakan manual
+      }
+    }
+
+    function renderAuditChecklist(ctx = {}) {
       const pt = document.getElementById('stdParamsTable');
       if (pt && !pt.dataset.rendered) {
         pt.dataset.rendered = '1';
@@ -5023,18 +5040,46 @@ service cloud.firestore {
               : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">Amalan rekabentuk</span>'}</td>
           </tr>`).join('')}</tbody></table>`;
       }
-      document.getElementById('auditChecklistContainer').innerHTML = appState.auditItems.map((item, idx) => `
-        <label class="flex items-start justify-between gap-3 p-3 rounded-lg border ${item.checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'} cursor-pointer">
+      let autoFail = 0, manualLeft = 0, autoOk = 0, manualDone = 0;
+      const rows = appState.auditItems.map((item, idx) => {
+        const auto = ctx.d11Data ? auditAutoResult(item.id, ctx) : null;
+        if (auto) {
+          if (auto.ok === false) autoFail++; else autoOk++;
+          const tone = auto.ok === false ? 'bg-rose-50/60 border-rose-200' : (auto.ok === null ? 'bg-slate-50 border-slate-200' : 'bg-emerald-50/60 border-emerald-200');
+          const tag = auto.ok === false ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0 bg-rose-100 text-rose-800">GAGAL</span>'
+            : (auto.ok === null ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0 bg-slate-200 text-slate-700">T/B</span>'
+            : '<span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0 bg-emerald-100 text-emerald-800">LULUS</span>');
+          return `<div class="flex items-start justify-between gap-3 p-3 rounded-lg border ${tone}">
+            <div class="flex items-start gap-2.5"><span class="mt-0.5 w-4 text-center font-bold ${auto.ok === false ? 'text-rose-700' : 'text-emerald-700'}">${auto.ok === false ? '✗' : (auto.ok === null ? '–' : '✓')}</span>
+              <div><div class="font-semibold text-slate-900">${esc(item.title)}</div>
+                <div class="text-[11px] ${auto.ok === false ? 'text-rose-700 font-semibold' : 'text-slate-600'}">Auto: ${esc(auto.note)}</div>
+                <div class="text-[11px] text-slate-500">Rujukan: ${esc(item.ref)}</div></div></div>${tag}</div>`;
+        }
+        if (item.checked) manualDone++; else manualLeft++;
+        return `<label class="flex items-start justify-between gap-3 p-3 rounded-lg border ${item.checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-amber-50/60 border-amber-200'} cursor-pointer">
           <div class="flex items-start gap-2.5">
             <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="appState.auditItems[${idx}].checked=this.checked; recalculateAll()" class="mt-0.5 rounded text-emerald-600" />
             <div>
               <div class="font-semibold text-slate-900">${esc(item.title)}</div>
-              <div class="text-[11px] text-slate-500">Rujukan Piawaian: ${esc(item.ref)}</div>
+              <div class="text-[11px] text-slate-500">Semakan manual · Rujukan: ${esc(item.ref)}</div>
             </div>
           </div>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${item.checked ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${item.checked ? 'PATUH' : 'SEMAK'}</span>
-        </label>
-      `).join('');
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${item.checked ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${item.checked ? 'DISAHKAN' : 'TANDA'}</span>
+        </label>`;
+      });
+      document.getElementById('auditChecklistContainer').innerHTML = rows.join('');
+      const total = appState.auditItems.length;
+      const sum = document.getElementById('auditTabSummary');
+      if (sum) {
+        sum.textContent = autoFail ? `${autoFail} gagal · ${manualLeft} perlu ditanda` : (manualLeft ? `${manualLeft} semakan manual perlu ditanda` : `${total}/${total} lengkap`);
+        sum.className = 'px-2.5 py-1 rounded-lg text-xs font-bold ' + (autoFail ? 'bg-rose-100 text-rose-900' : (manualLeft ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'));
+      }
+      const kpi = document.getElementById('kpiAudit');
+      if (kpi) {
+        kpi.textContent = autoFail ? `${autoFail} GAGAL` : (manualLeft ? `${manualLeft} PERLU TANDA` : 'LENGKAP');
+        kpi.className = 'text-base font-extrabold mt-0.5 ' + (autoFail ? 'text-rose-600' : (manualLeft ? 'text-amber-600' : 'text-emerald-600'));
+      }
+      return { autoFail, manualLeft, autoOk, manualDone, pending: autoFail + manualLeft };
     }
 
     // ==================== OFFICIAL EXCEL EXPORT & 2-WAY IMPORT ====================
@@ -5277,7 +5322,7 @@ service cloud.firestore {
         total_md_kva: Number(metrics.totalMdKva.toFixed(2)),
         voltage_drop_pct: Number(metrics.totalVdPct.toFixed(2)),
         phase_imbalance_pct: Number(metrics.imbalancePct.toFixed(2)),
-        compliance_status: metrics.uncheckedCount === 0 ? 'PATUH PENUH' : `${metrics.uncheckedCount} PERLU SEMAK`,
+        compliance_status: metrics.uncheckedCount === 0 ? 'LENGKAP' : `${metrics.uncheckedCount} PERLU TINDAKAN`,
         excel_file_name: pendingExcelFile ? String(pendingExcelFile.name).slice(0, 120) : null,
         payload,
         app_version: 'v8',
