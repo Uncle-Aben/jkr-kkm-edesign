@@ -373,3 +373,15 @@ Pengguna hanya memilih laluan kabel. Aplikasi memilih jenis kabel dan jadual, ik
 - Pilihan "Manual" membuka semula pilihan jenis kabel penuh.
 - Bagi kabel masuk, susunan Cg (Jadual 4C1) turut diset secara automatik: tray → "atas tray berlubang"; lain-lain → "berkumpul".
 - Projek lama yang tidak menyimpan laluan dibuka dalam mod Manual, supaya jenis kabel asalnya kekal.
+
+## R. Kemas antara muka (2 Dis 2026)
+- Teks dalaman dibuang daripada paparan: "nota pakar / langkah", "folder rujukan", "andaian", "spreadsheet". Penggantinya ialah "Rujukan" dan "Amalan rekabentuk".
+- Tab 5.1:
+  - susunan input: Laluan Kabel → Saiz → Arus VD;
+  - faktor Ca·Cg·Ci kini dalam panel yang boleh dibuka, dengan jumlah faktornya dipaparkan di tajuk panel;
+  - keputusan dipaparkan sebagai jadual 3 semakan (kadar arus, VD peringkat, jumlah VD) dengan ✓/✗ serta LULUS/GAGAL.
+- Tab 5.3: kotak kaedah panjang dibuang; tajuk lajur dipendekkan.
+- Banner mod dipendekkan kepada satu baris.
+- Kad KPI "Status Pematuhan" ditukar kepada "Senarai Semak x/10 ditanda", supaya selaras dengan bar Keputusan Projek.
+- Senarai semak VD dikemas kini kepada agihan 1% + 2.5% + 0.5%.
+- Label butang DF serta arahan Tab 6 dibetulkan.

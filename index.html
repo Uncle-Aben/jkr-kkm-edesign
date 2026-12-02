@@ -437,9 +437,9 @@
       <main class="max-w-[1560px] w-full mx-auto flex-1 min-w-0 px-3 sm:px-5 pb-6 space-y-4">
 
         <!-- MODE BANNER -->
-        <div id="modeBannerBox" class="bg-sky-50 border border-sky-200 rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-2 no-print">
+        <div id="modeBannerBox" class="bg-sky-50 border border-sky-200 rounded-xl px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 no-print">
           <p id="modeDescriptionText" class="text-xs font-medium text-sky-950">
-            <strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS:</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan, Kipas &amp; pecahan soket automatik (Normal / Genset / UPS) mengikut kategori ruang.
+            <strong class="text-sky-800">Mod 1 — Cadangan Rekabentuk Asas</strong>
           </p>
           <span id="modeContractPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-600 text-white">In-house Konvensional (PT Ed.4)</span>
         </div>
@@ -480,9 +480,9 @@
             <div id="kpiLpdSub" class="text-[11px] text-slate-600 font-medium mt-0.5">Cahaya: 0 W (0 unit)</div>
           </div>
           <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
-            <div class="text-[10px] font-bold uppercase text-slate-500">STATUS PEMATUHAN</div>
+            <div class="text-[10px] font-bold uppercase text-slate-500">SENARAI SEMAK</div>
             <div id="kpiAudit" class="text-base font-extrabold text-rose-600 mt-0.5">1 PERLU SEMAK</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">Rujuk Modul 7 Semakan</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Item ditanda · Tab 7</div>
           </div>
         </section>
 
@@ -578,7 +578,7 @@
 
             <label class="flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer">
               <input type="checkbox" id="solarMandatoryCheck" onchange="recalculateAll()" class="rounded text-blue-600" />
-              <span>Bangunan baharu kerajaan di WP Kuala Lumpur, keluasan &gt; 1,000 m² (Solar PV ≥ 30% luas bumbung — andaian, tiada dalam folder rujukan)</span>
+              <span>Bangunan baharu kerajaan di WP Kuala Lumpur, keluasan &gt; 1,000 m² — Solar PV ≥ 30% luas bumbung</span>
             </label>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
@@ -620,7 +620,7 @@
               <p id="soaSubtitleHint" class="text-xs text-slate-500">Pilih <strong>Kategori Piawai</strong> dan masukkan dimensi <strong>(L × W × H)</strong> — sistem menentukan bekalan pencahayaan ruang dan mengisi kotak <strong>SSO Normal</strong>, <strong>SSO Genset</strong> &amp; <strong>SSO UPS</strong> secara automatik (boleh sunting terus).</p>
             </div>
             <div class="flex items-center gap-2 no-print">
-              <button type="button" id="btnToggleDfCols" onclick="toggleDfColumns()" class="px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-semibold transition">⚙️ Pelarasan DF: Tersembunyi</button>
+              <button type="button" id="btnToggleDfCols" onclick="toggleDfColumns()" class="px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-semibold transition">⚙️ Tunjuk lajur DF</button>
               <select id="ssoDfAllSelect" onchange="applySsoDfAll(this.value); this.value=''" title="Tetapkan DF soket 13A bagi semua ruang sekaligus (nilai setiap ruang masih boleh diubah)" class="px-2 py-1.5 rounded-lg border border-indigo-300 bg-white text-indigo-900 text-xs font-semibold no-print">
                 <option value="">DF soket semua ruang…</option>
                 <option value="0.4">0.4 — PT Ed.4 Bab 5 App. 2 (lalai)</option>
@@ -680,7 +680,7 @@
         <div id="tabPanel3" class="tab-panel hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">3. Jadual Beban Mekanikal (HVAC / Lif / Pam / Ekzos Pusat) &amp; Peralatan Perubatan / Khas</h2><button type="button" onclick="showCitationPopover(event, 'diversity_factor')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 Bab 5 App.1 &amp; App.2</button><button type="button" onclick="showCitationPopover(event, 'motor_starter')" class="cite-pill no-print">📖 Andaian (tiada dalam folder rujukan)</button></div>
+              <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">3. Jadual Beban Mekanikal (HVAC / Lif / Pam / Ekzos Pusat) &amp; Peralatan Perubatan / Khas</h2><button type="button" onclick="showCitationPopover(event, 'diversity_factor')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 Bab 5 App.1 &amp; App.2</button><button type="button" onclick="showCitationPopover(event, 'motor_starter')" class="cite-pill no-print">📖 Amalan rekabentuk</button></div>
               <p class="text-xs text-slate-500">Penentuan faktor kepelbagaian (Diversity Factor), kategori bekalan (Normal / Genset / UPS), serta jenis <em>starter</em> motor (DOL / SD / AT / SS / VSD).</p>
             </div>
             <div class="flex flex-wrap gap-2 no-print">
@@ -712,7 +712,7 @@
           </div>
 
           <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] text-slate-600 flex flex-wrap justify-between gap-2">
-            <div><strong>Panduan Starter Motor:</strong> <em>(amalan rekabentuk — tiada klausa PT)</em> <code>DOL ≤ 3.7 kW</code> • <code>Star-Delta (SD): 3.7–7.5 kW</code> • <code>Autotrans (AT): 7.5–22 kW</code> • <code>Soft Starter (SS): 22–50 kW</code> • <code>VSD: &gt; 50 kW</code></div>
+            <div><strong>Panduan Starter Motor:</strong> <em>(amalan rekabentuk)</em> <code>DOL ≤ 3.7 kW</code> • <code>Star-Delta (SD): 3.7–7.5 kW</code> • <code>Autotrans (AT): 7.5–22 kW</code> • <code>Soft Starter (SS): 22–50 kW</code> • <code>VSD: &gt; 50 kW</code></div>
             <div><strong>Sempadan M&amp;E:</strong> Kipas ekzos bilik kecil (61W) dikira di Tab 2; unit HEPA Exhaust berpusat &amp; AHU dimasukkan di sini.</div>
           </div>
         </div>
@@ -722,7 +722,7 @@
           <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
-                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">4.1 Agihan Papan Agihan (DB) &amp; Imbangan Fasa (Phase Balancing ≤ 15% — andaian)</h2><button type="button" onclick="showCitationPopover(event, 'incomer_busbar')" class="cite-pill no-print">📖 Ref: PT Ed.4 C5/2, C6/4 &amp; L-S1 2.4.2</button></div>
+                <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">4.1 Agihan Papan Agihan (DB) &amp; Imbangan Fasa (Phase Balancing)</h2><button type="button" onclick="showCitationPopover(event, 'incomer_busbar')" class="cite-pill no-print">📖 Ref: PT Ed.4 C5/2, C6/4 &amp; L-S1 2.4.2</button></div>
                 <p class="text-xs text-slate-500">Menghimpunkan beban MD (kW) daripada Tab 2 &amp; Tab 3 ke setiap Papan Agihan (DB) dan menyemak imbangan fasa L1, L2, L3 pada MSB / EMSB.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -855,7 +855,7 @@
                 <span class="font-bold text-amber-900 w-full">Had kapasiti untuk tambahan beban (boleh diubah jika ada justifikasi):</span>
                 <label class="font-semibold" title="PT Ed.4 C5/2 D.1(b)(i), ms 76: incomer = MD + 30% → beban maksimum = 100 ÷ 130 = 77% incomer">MSB: beban ≤ <input type="number" id="tapMsbMaxPct" value="77" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % incomer <span class="text-slate-500 font-normal">(PT C5/2: simpan ruang 30%)</span></label>
                 <label class="font-semibold" title="PT Ed.4 C9/3, ms 127: genset = beban + 20% → beban maksimum = 100 ÷ 120 = 83% kadar genset">Genset: beban ≤ <input type="number" id="tapGensetMaxPct" value="83" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % kadar <span class="text-slate-500 font-normal">(PT C9/3: simpan ruang 20%)</span></label>
-                <label class="font-semibold" title="Tiada nilai dalam folder rujukan — keputusan jurutera">Cap bank sedia ada ≥ <input type="number" id="tapCapMinPct" value="90" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % keperluan <span class="text-slate-500 font-normal">(keputusan jurutera)</span></label>
+                <label class="font-semibold" title="Ditetapkan oleh jurutera">Cap bank sedia ada ≥ <input type="number" id="tapCapMinPct" value="90" min="50" max="100" step="1" oninput="recalculateAll()" class="w-14 border border-slate-300 rounded px-1 py-0.5 font-bold" /> % keperluan <span class="text-slate-500 font-normal">(keputusan jurutera)</span></label>
               </div>
 
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
@@ -894,7 +894,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                 <div>
                   <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">5.1 Pengiraan Susut Voltan &amp; Saiz Kabel Masuk (PT Ed.4 Bab 7)</h2><button type="button" onclick="showCitationPopover(event, 'voltage_drop_d11')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 C7/3–C7/6 &amp; BS 7671</button></div>
-                  <p class="text-[11px] text-slate-500">Kaedah PT Ed.4 C7/6: VD = Vd (mV/A/m) × L × In ÷ 1000; semakan It·Ca·Cg·Ci ≥ In ≥ Ib (C7/3–C7/4).</p>
+                  <p class="text-[11px] text-slate-500">Saiz kabel: Iz = It × Ca × Cg × Ci ≥ In ≥ Ib. Susut voltan: VD = Vd × L × In ÷ 1000 (PT Ed.4 C7/3–C7/6).</p>
                 </div>
                 <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded border border-blue-200 cursor-pointer no-print">
                   <input type="checkbox" id="vdAutoCurrentCheck" checked onchange="recalculateAll()" class="rounded text-blue-600" />
@@ -911,7 +911,25 @@
                   <input type="number" id="vdLength" value="50" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold" />
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Saiz Kabel Masuk (mm²) — BS 7671 Jadual 4D1A / 4E4A</label>
+                  <label class="block font-semibold text-slate-700 mb-1">Laluan Kabel</label>
+                  <select id="vdRoute" onchange="applyCableRoute('vdRoute')" class="w-full border border-blue-300 rounded-lg px-3 py-2 font-bold bg-blue-50 mb-1"><option value="conduit">Dalam konduit GS / uPVC (surface / concealed)</option><option value="trunking">Dalam bangunan — dalam trunking</option><option value="tray">Dalam bangunan — atas tray / ladder</option><option value="overhead">Overhead / luar bangunan — trunking, tray atau ladder</option><option value="ug_duct" selected>Bawah tanah — dalam duct / paip</option><option value="ug_direct">Bawah tanah — ditanam terus</option><option value="manual">Lain-lain — pilih jenis kabel sendiri</option></select>
+                  <div class="text-[10px] text-slate-500 mb-0.5">Jenis kabel (ikut laluan)</div>
+                  <select id="vdInstallMethod" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white disabled:bg-slate-100 disabled:text-slate-600">
+                    <option value="pvc_conduit">PVC 1C dalam konduit GS / uPVC (surface / concealed) — 4D1A/4D1B Kaedah B</option>
+                    <option value="pvcpvc_trunking">PVC/PVC 1C dalam trunking — 4D1A/4D1B Kaedah B</option>
+                    <option value="pvcpvc_tray">PVC/PVC 1C atas tray / ladder — 4D1A/4D1B Kaedah C</option>
+                    <option value="xlpepvc_tray">XLPE/PVC 1C atas trunking / tray / ladder — 4E1A/4E1B Kaedah C</option>
+                    <option value="swa4c_tray">XLPE/SWA/PVC 4C atas tray / ladder (overhead) — 4E4A/4E4B Kaedah E</option>
+                    <option value="swa4c_duct" selected>XLPE/SWA/PVC 4C bawah tanah dalam duct — 4E4A/4E4B Kaedah D1</option>
+                    <option value="swa4c_direct">XLPE/SWA/PVC 4C bawah tanah ditanam terus — 4E4A/4E4B Kaedah D2</option>
+                    <option value="awa1c_ground" hidden disabled>XLPE/PVC/AWA/PVC 1C bawah tanah</option>
+                    <option value="ground" hidden>XLPE/SWA/PVC 4C bawah tanah</option>
+                    <option value="tray" hidden>XLPE/SWA/PVC 4C atas tray</option>
+                    <option value="conduit" hidden>PVC 1C dalam konduit</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Saiz Kabel (mm²)</label>
                   <select id="vdCableSize" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
                     <option value="auto" selected>Auto — saiz terkecil yang lulus Iz &amp; VD</option>
                     <option value="16">16 mm²</option>
@@ -927,37 +945,16 @@
                     <option value="300">300 mm²</option>
                   </select>
                 </div>
-                <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Laluan Kabel Masuk (aplikasi pilih jenis kabel — nota pakar langkah 3–4)</label>
-                  <select id="vdRoute" onchange="applyCableRoute('vdRoute')" class="w-full border border-blue-300 rounded-lg px-3 py-2 font-bold bg-blue-50 mb-1"><option value="conduit">Dalam konduit GS / uPVC (surface / concealed)</option><option value="trunking">Dalam bangunan — dalam trunking</option><option value="tray">Dalam bangunan — atas tray / ladder</option><option value="overhead">Overhead / luar bangunan — trunking, tray atau ladder</option><option value="ug_duct" selected>Bawah tanah — dalam duct / paip</option><option value="ug_direct">Bawah tanah — ditanam terus</option><option value="manual">Manual — saya pilih jenis kabel sendiri</option></select>
-                  <select id="vdInstallMethod" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white disabled:bg-slate-100 disabled:text-slate-600">
-                    <option value="pvc_conduit">PVC 1C dalam konduit GS / uPVC (surface / concealed) — 4D1A/4D1B Kaedah B</option>
-                    <option value="pvcpvc_trunking">PVC/PVC 1C dalam trunking — 4D1A/4D1B Kaedah B</option>
-                    <option value="pvcpvc_tray">PVC/PVC 1C atas tray / ladder — 4D1A/4D1B Kaedah C</option>
-                    <option value="xlpepvc_tray">XLPE/PVC 1C atas trunking / tray / ladder — 4E1A/4E1B Kaedah C</option>
-                    <option value="swa4c_tray">XLPE/SWA/PVC 4C atas tray / ladder (overhead) — 4E4A/4E4B Kaedah E</option>
-                    <option value="swa4c_duct" selected>XLPE/SWA/PVC 4C bawah tanah dalam duct — 4E4A/4E4B Kaedah D1</option>
-                    <option value="swa4c_direct">XLPE/SWA/PVC 4C bawah tanah ditanam terus — 4E4A/4E4B Kaedah D2</option>
-                    <option value="awa1c_ground" disabled>XLPE/PVC/AWA/PVC 1C bawah tanah — Jadual 4E3A belum ada dalam folder</option>
-                    <option value="ground" hidden>(lama) bawah tanah</option>
-                    <option value="tray" hidden>(lama) atas tray</option>
-                    <option value="conduit" hidden>(lama) konduit</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Kaedah Kiraan Susut Voltan</label>
-                  <div class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-slate-50 font-bold">VD = Vd (mV/A/m) × L × In ÷ 1000; % = VD ÷ 400 × 100 (nota pakar langkah 10–11)</div>
-                  <input type="hidden" id="vdMethod" value="pt" />
-                </div>
+                <input type="hidden" id="vdMethod" value="pt" />
                 <div>
                   <label class="block font-semibold text-slate-700 mb-1">Arus untuk kiraan VD</label>
                   <select id="vdCurrentBasis" onchange="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold bg-white">
-                    <option value="in" selected>In — kadar MCCB (nota pakar langkah 10; PT C7/6; spreadsheet rasmi Besut)</option>
-                    <option value="ib">Ib — arus reka bentuk (maklumat / semakan)</option>
+                    <option value="in" selected>In — kadar pemutus (PT C7/6)</option>
+                    <option value="ib">Ib — arus rekabentuk</option>
                   </select>
                 </div>
                 <div class="col-span-2 grid grid-cols-3 gap-2 p-2 rounded-lg bg-blue-50 border border-blue-200">
-                  <div class="col-span-3 font-semibold text-blue-900">Agihan had susut voltan (jumlah ≤ 4% — PT C7/5)</div>
+                  <div class="col-span-3 font-semibold text-blue-900">Had susut voltan setiap peringkat (jumlah ≤ 4%, PT C7/5)</div>
                   <label class="font-semibold text-slate-700">MSB → SSB (kabel masuk) %
                     <input type="number" id="vdAllocMsbSsb" value="1" step="0.1" min="0.1" max="4" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
                   <label class="font-semibold text-slate-700">SSB → DB (submain) %
@@ -965,9 +962,10 @@
                   <label class="font-semibold text-slate-700">DB → titik akhir %
                     <input type="number" id="vdFinalPct" value="0.5" step="0.1" min="0" max="4" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></label>
                 </div>
-                <div class="col-span-2 p-2 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
-                  <div class="font-semibold text-slate-800">Faktor pembetulan kadar arus kabel (PT Ed.4 C7/3–C7/4)</div>
-                  <p class="text-[10px] text-slate-600 leading-snug">Jadual kadar arus kabel (It) diuji pada keadaan piawai: udara sekeliling 30°C, satu litar bersendirian, tiada penebat haba. Jika keadaan tapak lebih panas atau kabel berkumpul, kabel lebih cepat panas, jadi kadar arusnya mesti diturunkan: <strong>It × Ca × Cg × Ci ≥ In</strong> (PT 7.2–7.4, ms 99–102). Ca: BS 7671 Jadual 4B1; Cg: Jadual 4C1 (ikut susunan kabel); Ci: PT 7.2(c).</p>
+                <details class="col-span-2 rounded-lg bg-slate-50 border border-slate-200 group">
+                  <summary class="cursor-pointer select-none px-2 py-1.5 font-semibold text-slate-800 flex items-center justify-between gap-2"><span>Faktor pembetulan kadar arus (Ca · Cg · Ci)</span><span id="cfSummaryShort" class="font-bold text-slate-600"></span></summary>
+                  <div class="p-2 pt-0 space-y-2">
+                  <p class="text-[10px] text-slate-500 leading-snug">Ca: BS 7671 Jadual 4B1 · Cg: Jadual 4C1 · Ci: PT Ed.4 7.2(c)</p>
                   <div class="grid grid-cols-3 gap-2">
                     <div>
                       <label class="block font-semibold text-slate-700 mb-1">Ca — suhu udara sekeliling kabel</label>
@@ -1007,7 +1005,8 @@
                   </div>
                   <div id="cfSummary" class="text-[10px] text-slate-700"></div>
                   <input type="hidden" id="cfCa" value="0.96" /><input type="hidden" id="cfCg" value="1.00" /><input type="hidden" id="cfCi" value="1.00" />
-                </div>
+                  </div>
+                </details>
                 <div>
                   <label class="block font-semibold text-slate-700 mb-1">Daripada (From Switchboard)</label>
                   <input type="text" id="d11FromBoard" value="EXISTING MSB / EMSB" oninput="recalculateAll()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 font-medium" />
@@ -1071,10 +1070,10 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
               <div>
                 <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">5.3 Jadual Rantaian Kabel Submain &amp; Susut Voltan Terkumpul</h2><button type="button" onclick="showCitationPopover(event, 'submain_ls1')" class="cite-pill no-print">📖 Ref: PT Ed.4 Bab 7, BS 7671 &amp; L-S1 Jadual 54.3</button></div>
-                <p class="text-xs text-slate-500">Pemutus DB ikut TCL (PT C5/2 D.1(a), ms 76); saiz kabel dikira ikut PT Ed.4 Bab 7 dengan jadual BS 7671; CPC ikut L-S1 Jadual 54.3.</p>
+                <p class="text-xs text-slate-500">Saiz kabel terkecil yang lulus Iz dan had susut voltan. Faktor Ca · Cg · Ci ikut tetapan di 5.1; CPC ikut L-S1 Jadual 54.3.</p>
               </div>
-              <label class="text-[11px] font-semibold text-slate-700 block">Laluan kabel submain (aplikasi pilih jenis kabel):
-                <select id="subRoute" onchange="applyCableRoute('subRoute')" class="ml-1 border border-blue-300 rounded px-2 py-1 font-bold bg-blue-50 max-w-full"><option value="conduit" selected>Dalam konduit GS / uPVC (surface / concealed)</option><option value="trunking">Dalam bangunan — dalam trunking</option><option value="tray">Dalam bangunan — atas tray / ladder</option><option value="overhead">Overhead / luar bangunan — trunking, tray atau ladder</option><option value="ug_duct">Bawah tanah — dalam duct / paip</option><option value="ug_direct">Bawah tanah — ditanam terus</option><option value="manual">Manual — saya pilih jenis kabel sendiri</option></select>
+              <label class="text-[11px] font-semibold text-slate-700 block">Laluan kabel:
+                <select id="subRoute" onchange="applyCableRoute('subRoute')" class="ml-1 border border-blue-300 rounded px-2 py-1 font-bold bg-blue-50 max-w-full"><option value="conduit" selected>Dalam konduit GS / uPVC (surface / concealed)</option><option value="trunking">Dalam bangunan — dalam trunking</option><option value="tray">Dalam bangunan — atas tray / ladder</option><option value="overhead">Overhead / luar bangunan — trunking, tray atau ladder</option><option value="ug_duct">Bawah tanah — dalam duct / paip</option><option value="ug_direct">Bawah tanah — ditanam terus</option><option value="manual">Lain-lain — pilih jenis kabel sendiri</option></select>
               </label>
               <label class="text-[11px] font-semibold text-slate-700 block mt-1">Jenis kabel:
                 <select id="submainInstallMethod" onchange="recalculateAll()" class="ml-1 border border-slate-300 rounded px-2 py-1 font-bold bg-white max-w-full disabled:bg-slate-100 disabled:text-slate-600">
@@ -1085,15 +1084,12 @@
                   <option value="swa4c_tray">XLPE/SWA/PVC 4C atas tray / ladder (overhead) — 4E4A/4E4B Kaedah E</option>
                   <option value="swa4c_duct">XLPE/SWA/PVC 4C bawah tanah dalam duct — 4E4A/4E4B Kaedah D1</option>
                   <option value="swa4c_direct">XLPE/SWA/PVC 4C bawah tanah ditanam terus — 4E4A/4E4B Kaedah D2</option>
-                  <option value="awa1c_ground" disabled>XLPE/PVC/AWA/PVC 1C bawah tanah — Jadual 4E3A belum ada dalam folder</option>
-                  <option value="ground" hidden>(lama) bawah tanah</option>
-                  <option value="tray" hidden>(lama) atas tray</option>
-                  <option value="conduit" hidden>(lama) konduit</option>
+                  <option value="awa1c_ground" hidden disabled>XLPE/PVC/AWA/PVC 1C bawah tanah</option>
+                  <option value="ground" hidden>XLPE/SWA/PVC 4C bawah tanah</option>
+                  <option value="tray" hidden>XLPE/SWA/PVC 4C atas tray</option>
+                  <option value="conduit" hidden>PVC 1C dalam konduit</option>
                 </select>
               </label>
-            </div>
-            <div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-slate-700">
-              <span class="font-bold text-amber-900">Kaedah (nota pakar, 12 langkah):</span> pilih jenis kabel → jadual BS 7671 (4D1A/B, 4E1A/B, 4E4A/B) → saiz terkecil dengan Iz = It × Ca × Cg × Ci &gt; In &gt; Ib (naik satu saiz demi satu saiz) → VD = Vd × L × Ib ÷ 1000 → % = VD ÷ 400 × 100 → jumlah MSB → DB ≤ 4% (PT C7/5, ms 103). CPC ikut L-S1 Jadual 54.3 (ms 89). Faktor Ca/Cg/Ci ikut tetapan di Tab 5.1.
             </div>
 
             <div class="overflow-x-auto">
@@ -1104,11 +1100,11 @@
                     <th class="p-2 text-right">MD (kW)</th>
                     <th class="p-2 text-right">Ib (A)</th>
                     <th class="p-2 text-center">Pemutus (In)</th>
-                    <th class="p-2">Spesifikasi Kabel Submain &amp; CPC (PT Bab 7, BS 7671, L-S1 J54.3)</th>
+                    <th class="p-2">Kabel Submain &amp; CPC</th>
                     <th class="p-2 text-right">Panjang L (m)</th>
                     <th class="p-2 text-right">VD Submain (%)</th>
                     <th class="p-2 text-right">VD Terkumpul (%)</th>
-                    <th class="p-2 text-center rounded-tr-lg">Status (≤ 3.5%)</th>
+                    <th class="p-2 text-center rounded-tr-lg">Status</th>
                   </tr>
                 </thead>
                 <tbody id="submainScheduleBody" class="divide-y divide-slate-200"></tbody>
@@ -1122,7 +1118,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
               <h2 class="text-base font-bold text-slate-900">6. Sistem ELV, Rangkaian ICT &amp; Komunikasi</h2>
-              <p class="text-xs text-slate-500">Aktifkan suis di sebelah kanan jika skop projek melibatkan kerja ELV/ICT — sistem akan menjana skematik ELV pada lukisan SLD.</p>
+              <p class="text-xs text-slate-500">Tandakan kotak di bawah jika skop projek melibatkan kerja ELV/ICT — sistem akan menjana skematik ELV pada lukisan SLD.</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
               <label class="inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-lg border cursor-pointer transition bg-indigo-50 border-indigo-300 text-indigo-950">
@@ -1152,8 +1148,8 @@
           </div>
           <div id="auditChecklistContainer" class="space-y-2 text-xs"></div>
           <div class="pt-3 border-t border-slate-200">
-            <h3 class="text-sm font-bold text-slate-900">Jadual Parameter Piawaian Yang Digunakan (v7)</h3>
-            <p class="text-[11px] text-slate-500 mb-2">"ms" = nombor halaman PDF fail dalam folder rujukan Drive. Status <strong>Ada dalam folder</strong> = nilai bersumberkan PT Ed.4, Norms KKM, spesifikasi L-S atau jadual BS 7671 dalam folder; <strong>Andaian — tiada sumber</strong> = nilai amalan yang belum ada dokumen dalam folder (perlu sumber atau keputusan jurutera).</p>
+            <h3 class="text-sm font-bold text-slate-900">Jadual Parameter Piawaian Yang Digunakan</h3>
+            <p class="text-[11px] text-slate-500 mb-2">"ms" = muka surat dokumen rujukan. <strong>Rujukan</strong> = nilai daripada PT Ed.4, Norms KKM, spesifikasi L-S atau BS 7671. <strong>Amalan rekabentuk</strong> = nilai lazim yang boleh dilaraskan oleh jurutera.</p>
             <div id="stdParamsTable" class="overflow-x-auto text-xs"></div>
           </div>
         </div>
@@ -1393,7 +1389,7 @@ service cloud.firestore {
     // 'ms' = muka surat PDF fail dalam folder. status: 'sah' = ada dalam folder; 'andaian' = TIADA dalam folder (nilai amalan, perlu sumber).
     const STD_PARAMS = {
       incomerSpareMult:    { value: 1.30, unit: '× Ib', label: 'Incomer SSB/MSB = MD + 30% (masa depan)', src: 'PT Ed.4', clause: 'C5/2 D.1(b)(i); C7/8 Rajah 7.3 (IMD + 30%)', page: 'ms 76, 106', status: 'sah' },
-      acbThresholdA:       { value: 1000, unit: 'A', label: 'Ambang incomer guna ACB (PT 6.2: ACB "normally being used" tanpa ambang)', src: 'Andaian aplikasi', clause: 'PT C6/1 Klausa 6.2 tiada ambang arus', page: 'ms 89', status: 'andaian' },
+      acbThresholdA:       { value: 1000, unit: 'A', label: 'Ambang incomer guna ACB (PT 6.2: ACB "normally being used" tanpa ambang)', src: 'Amalan rekabentuk', clause: 'PT C6/1 Klausa 6.2 tiada ambang arus', page: 'ms 89', status: 'andaian' },
       idmtThresholdA:      { value: 250,  unit: 'A', label: 'ELR + ZCT bagi 20A–250A; relay OC/EF (IDMT) bagi MCCB > 250A', src: 'PT Ed.4; L-S1', clause: 'C6/4 item 4; L-S1 Klausa 5.3 (jenis IDMT)', page: 'ms 92; L-S1 ms 25', status: 'sah' },
       busbarDensity:       { value: 1.5,  unit: 'A/mm²', label: 'Ketumpatan arus busbar maksimum; kadar busbar ≥ incomer', src: 'L-S1; PT Ed.4', clause: 'L-S1 Klausa 2.4.2; PT C6/4 item 3', page: 'L-S1 ms 11; PT ms 92', status: 'sah' },
       dpmAtMsb:            { value: true, unit: '', label: 'Meter kuasa digital (ganti voltmeter, ammeter, kWh meter)', src: 'PT Ed.4; L-S1', clause: 'C6/5 item 7(e); L-S1 Klausa 6', page: 'ms 93; L-S1 ms 27', status: 'sah' },
@@ -1401,12 +1397,12 @@ service cloud.firestore {
       lightPointsPerCct:   { value: 8,    unit: 'titik', label: 'Titik lampu/kipas setiap litar 6A (had PT: ≤ 10 titik / ≤ 1000W)', src: 'PT Ed.4', clause: 'C5/3 Klausa 5.3(1)', page: 'ms 77', status: 'sah' },
       lightWattPerCct:     { value: 1000, unit: 'W', label: 'Had beban litar lampu', src: 'PT Ed.4', clause: 'C5/3 Klausa 5.3(1)', page: 'ms 77', status: 'sah' },
       ssoPerRccb30mA:      { value: 10,   unit: 'komputer', label: 'RCCB 30mA hanya menampung ±10 komputer (bocor 1.5–3 mA setiap satu); lebih → 100mA', src: 'PT Ed.4', clause: 'C5/7 item 5(b)', page: 'ms 81', status: 'sah' },
-      phaseImbalanceMaxPct:{ value: 15,   unit: '%', label: 'Had ketidakseimbangan fasa (PT C5: "balance it" tanpa had nombor)', src: 'Andaian aplikasi', clause: 'Tiada had nombor dalam folder rujukan', page: '—', status: 'andaian' },
-      vdIncomingAllocPct:  { value: 1.0,  unit: '%', label: 'Had VD: MSB → SSB baharu (boleh diubah di Tab 5.1)', src: 'Ketetapan pengguna/pakar', clause: 'Jumlah tetap ≤ 4% (PT C7/5 Rajah 7.1)', page: 'ms 103', status: 'sah' },
-      vdSubmainAllocPct:   { value: 2.5,  unit: '%', label: 'Had VD: SSB → DB (boleh diubah di Tab 5.1)', src: 'Ketetapan pengguna/pakar', clause: 'Jumlah tetap ≤ 4% (PT C7/5 Rajah 7.1)', page: 'ms 103', status: 'sah' },
-      vdFinalAllocPct:     { value: 0.5,  unit: '%', label: 'Had VD: DB → titik akhir (boleh diubah di Tab 5.1)', src: 'Ketetapan pengguna/pakar; PT Ed.4', clause: 'C7/6 Rajah 7.2 (0.5%)', page: 'ms 104', status: 'sah' },
-      vdMethodDefault:     { value: 'Vd × L × In', unit: '', label: 'VD = Vd (mV/A/m) × L × In ÷ 1000; % = VD ÷ 400 × 100 — Vd dari BS 7671 Jadual 4D1B/4E1B/4E4B', src: 'Nota pakar (folder "Step Pengiraan voltage drop")', clause: 'Langkah 1–12', page: '—', status: 'sah' },
-      cfCaCg:              { value: '4B1 / 4C1', unit: '', label: 'Faktor suhu (Ca) dan kumpulan kabel (Cg) ikut susunan', src: 'BS 7671:2018', clause: 'Jadual 4B1 & 4C1 (folder Table)', page: '—', status: 'sah' },
+      phaseImbalanceMaxPct:{ value: 15,   unit: '%', label: 'Had ketidakseimbangan fasa (PT C5: "balance it" tanpa had nombor)', src: 'Amalan rekabentuk', clause: 'PT C5 — imbangkan beban (tiada had nombor)', page: '—', status: 'andaian' },
+      vdIncomingAllocPct:  { value: 1.0,  unit: '%', label: 'Had VD: MSB → SSB baharu (boleh diubah di Tab 5.1)', src: 'Agihan rekabentuk', clause: 'Jumlah tetap ≤ 4% (PT C7/5 Rajah 7.1)', page: 'ms 103', status: 'sah' },
+      vdSubmainAllocPct:   { value: 2.5,  unit: '%', label: 'Had VD: SSB → DB (boleh diubah di Tab 5.1)', src: 'Agihan rekabentuk', clause: 'Jumlah tetap ≤ 4% (PT C7/5 Rajah 7.1)', page: 'ms 103', status: 'sah' },
+      vdFinalAllocPct:     { value: 0.5,  unit: '%', label: 'Had VD: DB → titik akhir (boleh diubah di Tab 5.1)', src: 'PT Ed.4', clause: 'C7/6 Rajah 7.2 (0.5%)', page: 'ms 104', status: 'sah' },
+      vdMethodDefault:     { value: 'Vd × L × In', unit: '', label: 'VD = Vd (mV/A/m) × L × In ÷ 1000; % = VD ÷ 400 × 100 — Vd dari BS 7671 Jadual 4D1B/4E1B/4E4B', src: 'PT Ed.4; BS 7671', clause: 'C7/6; Jadual 4D1B / 4E1B / 4E4B', page: '—', status: 'sah' },
+      cfCaCg:              { value: '4B1 / 4C1', unit: '', label: 'Faktor suhu (Ca) dan kumpulan kabel (Cg) ikut susunan', src: 'BS 7671:2018', clause: 'Jadual 4B1 & 4C1', page: '—', status: 'sah' },
       vdTotalMaxPct:       { value: 4.0,  unit: '%', label: 'Had susut voltan keseluruhan MSB → DB (litar akhir ≤ 80 m diabaikan)', src: 'PT Ed.4', clause: 'C7/5 Klausa 7.5, Rajah 7.1 / C7/6 Rajah 7.2', page: 'ms 103–104', status: 'sah' },
       tapMsbMaxPct:        { value: 77,   unit: '% incomer', label: 'Tapping: had beban MSB sedia ada = 100 ÷ 130 (ruang MD + 30%)', src: 'PT Ed.4', clause: 'C5/2 D.1(b)(i) — diterbitkan', page: 'ms 76', status: 'sah' },
       tapGensetMaxPct:     { value: 83,   unit: '% kadar', label: 'Tapping: had beban genset sedia ada = 100 ÷ 120 (ruang + 20%)', src: 'PT Ed.4', clause: 'C9/3 — diterbitkan', page: 'ms 127', status: 'sah' },
@@ -2085,7 +2081,7 @@ service cloud.firestore {
       lpd_limit: {
         badge: 'Ref: PT Ed.4 Lampiran (LPD ≤ 12 W/m²)',
         doc: 'JKR Panduan Teknik Edisi 4',
-        clause: 'Lampiran borang kecekapan tenaga (ms 339): "LPD should be ≤ 12W/m²". Had 10 W/m² laluan D&B = andaian (tiada dalam folder).',
+        clause: 'Lampiran borang kecekapan tenaga (ms 339): "LPD should be ≤ 12W/m²".',
         quote: 'LPD keseluruhan ≤ 12 W/m².',
         formula: 'LPD = Jumlah Watt Cahaya / Jumlah Luas ≤ 12 W/m²'
       },
@@ -2097,10 +2093,10 @@ service cloud.firestore {
         formula: 'MD (kW) = TCL (kW) × DF'
       },
       motor_starter: {
-        badge: 'Andaian (tiada dalam folder rujukan)',
-        doc: 'Andaian aplikasi',
+        badge: 'Amalan rekabentuk',
+        doc: 'Amalan rekabentuk',
         clause: 'Tiada had kW penghidup motor dalam PT Ed.4 atau L-S1. PT C9/3 (ms 127) hanya menyebut kVA permulaan motor.',
-        quote: 'Pemilihan penghidup motor berikut ialah amalan, bukan keperluan bertulis dalam folder rujukan.',
+        quote: 'Pemilihan penghidup motor berikut ialah amalan rekabentuk lazim.',
         formula: 'DOL ≤ 3.7kW | SD ≤ 7.5kW | AT ≤ 22kW | SS ≤ 50kW | VSD > 50kW'
       },
       incomer_busbar: {
@@ -2111,10 +2107,10 @@ service cloud.firestore {
         formula: 'In ≥ 1.30 × Ib (MSB/SSB) | In ≥ I(TCL) (DB) | busbar mm² ≥ In / 1.5'
       },
       voltage_drop_d11: {
-        badge: 'Ref: Nota pakar (12 langkah), PT Ed.4 Bab 7 & BS 7671',
+        badge: 'Ref: PT Ed.4 Bab 7 & BS 7671',
         doc: 'JKR Panduan Teknik Edisi 4; BS 7671:2018 Jadual 4D1A/B, 4E1A/B, 4E4A/B',
-        clause: 'PT C7/3–C7/4 (ms 101–102): Iz > In > Ib, It ≥ In/(Ca·Cg·Ci); C7/5 Rajah 7.1 (ms 103): jumlah ≤ 4% (agihan 2.5% + 1.5%); C7/6 (ms 104): formula VD; C7/6–C7/7 Klausa 7.6 (ms 104–105): jenis kabel',
-        quote: 'Langkah pakar: Ib → In → jenis kabel → jadual 4xxA → Iz > In > Ib (naik satu saiz) → Vd jadual 4xxB → panjang → VD = Vd × L × In / 1000 → % = VD / 400 × 100 → had MSB→SSB 1%, SSB→DB 2.5%, titik akhir 0.5%, jumlah ≤ 4%.',
+        clause: 'PT C7/3–C7/4 (ms 101–102): Iz > In > Ib, It ≥ In/(Ca·Cg·Ci); C7/5 Rajah 7.1 (ms 103): jumlah ≤ 4% (agihan 1% + 2.5% + 0.5%); C7/6 (ms 104): formula VD; C7/6–C7/7 Klausa 7.6 (ms 104–105): jenis kabel',
+        quote: 'Kaedah: Ib → In → jenis kabel → jadual 4xxA → Iz > In > Ib (naik satu saiz) → Vd jadual 4xxB → panjang → VD = Vd × L × In / 1000 → % = VD / 400 × 100 → had MSB→SSB 1%, SSB→DB 2.5%, titik akhir 0.5%, jumlah ≤ 4%.',
         formula: 'VD = Vd × L × In / 1000;  % = VD / 400 × 100  (jumlah ≤ 4%)'
       },
       cap_bank: {
@@ -2314,7 +2310,7 @@ service cloud.firestore {
         : `<strong class="text-rose-700">✗ Melebihi had sebanyak ${(-kw).toFixed(1)} kW (≈ ${a.toFixed(0)} A)</strong> — naik taraf atau kurangkan beban.`;
     }
     // VD: PT Ed.4 C7/6 (ms 104): VD = Vd(mV/A/m) × L × In / 1000; % atas 400V (seperti contoh rasmi Hospital Besut).
-    const VD_METHOD_LABEL = { pt: 'Nota pakar langkah 10 / PT C7/6 (Vd × L × In ÷ 1000)' };
+    const VD_METHOD_LABEL = { pt: 'PT C7/6 (Vd × L × In ÷ 1000)' };
     function getVdMethod() { return 'pt'; }
     function vdAlloc() {
       return {
@@ -2617,8 +2613,8 @@ service cloud.firestore {
         auditItems: [
           // v7: semua item bermula TIDAK ditanda — jurutera mesti sahkan sendiri
           { id: 'a1', title: 'Had LPD pencahayaan ≤ 12 W/m² & luminair LED; aras lux ikut jenis ruang (150 / 300 / 500)', ref: 'PT Ed.4 Lampiran borang (ms 339); Norms KKM Klausa 4.1.1 Jadual 30 (ms 109)', checked: false },
-          { id: 'a2', title: 'Electrical Isolation Switch (EIS) di tangga bomba (keperluan Bomba)', ref: 'Tiada dalam folder rujukan — sahkan dengan keperluan Bomba', checked: false },
-          { id: 'a3', title: 'Susut voltan jumlah MSB → DB ≤ 4% (agihan 2.5% + 1.5%); Iz > In > Ib dengan It·Ca·Cg·Ci', ref: 'PT Ed.4 C7/3–C7/6 (ms 101–104), Rajah 7.1; BS 7671 Jadual 4D1A/B, 4E4A/B', checked: false },
+          { id: 'a2', title: 'Electrical Isolation Switch (EIS) di tangga bomba (keperluan Bomba)', ref: 'Keperluan Bomba', checked: false },
+          { id: 'a3', title: 'Susut voltan jumlah MSB → DB ≤ 4% (agihan 1% + 2.5% + 0.5%); Iz > In > Ib dengan It·Ca·Cg·Ci', ref: 'PT Ed.4 C7/3–C7/6 (ms 101–104), Rajah 7.1; BS 7671 Jadual 4D1A/B, 4E4A/B', checked: false },
           { id: 'a4', title: 'Busbar kuprum bersadur ≤ 1.5 A/mm² & kadar ≥ incomer; meter kuasa digital; ELR+ZCT 20–250A, OC/EF > 250A', ref: 'L-S1 Klausa 2.4.2 (ms 11) & 5.3 (ms 25); PT Ed.4 C6/4–C6/5 (ms 92–93)', checked: false },
           { id: 'a5', title: 'Saiz genset = beban utama + 20%; semak kVA permulaan motor', ref: 'PT Ed.4 C9/3 (ms 127); L-S5', checked: false },
           { id: 'a6', title: 'Capacitor bank 525V detuned; Step 1 ≤ 5% incomer; pengawal 6/12 step; pemutus 1.5 × I', ref: 'PT Ed.4 C8/8 (ms 118), C8/13 (ms 123); L-S2 Klausa 6.1.4 (ms 14)', checked: false },
@@ -3339,14 +3335,14 @@ service cloud.firestore {
 
       const bannerBox = document.getElementById('modeBannerBox');
       const descMap = {
-        1: '<strong class="text-sky-800">MOD 1 — CADANGAN REKABENTUK ASAS:</strong> Mengira Room Index (k), CoU fotometrik, bilangan lampu LED (Lumen Method), Exhaust Fan, Kipas &amp; pecahan soket automatik (Normal / Genset / UPS) mengikut kategori ruang.',
-        2: '<strong class="text-sky-800">MOD 2 — REKABENTUK TERPERINCI (TENDER):</strong> Pengiraan kejuruteraan terperinci untuk Lukisan Tender, Jadual Kadar Harga (BQ) dan kelulusan bekalan utiliti (TNB / SEB).',
-        3: '<strong class="text-amber-900">MOD 3 — SEMAKAN LUKISAN (AUDIT DRAWING):</strong> Membandingkan kiraan piawai kejuruteraan dengan bilangan lampu/beban sebenar daripada lukisan yang dikemukakan.'
+        1: '<strong class="text-sky-800">Mod 1 — Cadangan Rekabentuk Asas</strong>',
+        2: '<strong class="text-sky-800">Mod 2 — Rekabentuk Terperinci (Tender)</strong>',
+        3: '<strong class="text-amber-900">Mod 3 — Semakan Lukisan (Audit)</strong>'
       };
       if (bannerBox) {
         bannerBox.className = mode === 3
-          ? 'bg-amber-50 border border-amber-300 rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-2 no-print'
-          : 'bg-sky-50 border border-sky-200 rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-2 no-print';
+          ? 'bg-amber-50 border border-amber-300 rounded-xl px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 no-print'
+          : 'bg-sky-50 border border-sky-200 rounded-xl px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 no-print';
       }
       const modeDescEl = document.getElementById('modeDescriptionText');
       if (modeDescEl) modeDescEl.innerHTML = descMap[mode] || descMap[1];
@@ -3457,7 +3453,7 @@ service cloud.firestore {
         alerts.push(`<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 font-medium flex flex-wrap items-center justify-between gap-2"><span>⚠️ <strong>Zon Pantai (&lt; 3 km dari pantai):</strong> Semua bahan/peralatan wajib jenis kalis karat (<em>rust proof / anti-corrosive</em>).</span>${renderCitePill('coastal_corrosive', 'Ref: JKR L-S1 Klausa 17.0.1')}</div>`);
       }
       if (solarCheck) {
-        alerts.push(`<div class="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 font-medium">☀️ <strong>Syarat Solar PV (andaian — tiada dalam folder rujukan):</strong> Bangunan baharu kerajaan di WP Kuala Lumpur dengan keluasan &gt; 1,000 m² — sediakan Solar PV ≥ 30% luas bumbung efektif.</div>`);
+        alerts.push(`<div class="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 font-medium">☀️ <strong>Syarat Solar PV:</strong> Bangunan baharu kerajaan di WP Kuala Lumpur dengan keluasan &gt; 1,000 m² — sediakan Solar PV ≥ 30% luas bumbung efektif.</div>`);
       }
       document.getElementById('tab1Alerts').innerHTML = alerts.join('');
 
@@ -3639,11 +3635,12 @@ service cloud.firestore {
       const kpiAuditEl = document.getElementById('kpiAudit');
       if (uncheckedCount === 0) {
         const nItems = appState.auditItems.length;
-        kpiAuditEl.textContent = `${nItems}/${nItems} PATUH PENUH`;
+        kpiAuditEl.textContent = `${nItems}/${nItems} LENGKAP`;
         kpiAuditEl.className = 'text-base font-extrabold text-emerald-600 mt-0.5';
       } else {
-        kpiAuditEl.textContent = `${uncheckedCount} PERLU SEMAK`;
-        kpiAuditEl.className = 'text-base font-extrabold text-rose-600 mt-0.5';
+        const nAll = appState.auditItems.length;
+        kpiAuditEl.textContent = `${nAll - uncheckedCount}/${nAll} DITANDA`;
+        kpiAuditEl.className = 'text-base font-extrabold text-amber-600 mt-0.5';
       }
 
       renderResultBar({ lpdPass, avgLpd, lpdLimit, hasFluorescent, isAuditMode, imbalancePct, d11Data, submainSchedules });
@@ -4382,7 +4379,7 @@ service cloud.firestore {
       const showDf = Boolean(appState.showDfColumns);
       const btnDf = document.getElementById('btnToggleDfCols');
       if (btnDf) {
-        btnDf.textContent = showDf ? '⚙️ Pelarasan DF: Dipaparkan' : '⚙️ Pelarasan DF: Tersembunyi';
+        btnDf.textContent = showDf ? '⚙️ Sembunyi lajur DF' : '⚙️ Tunjuk lajur DF';
         btnDf.className = showDf
           ? 'px-3 py-1.5 rounded-lg border border-indigo-600 bg-indigo-600 text-white text-xs font-bold shadow-sm transition'
           : 'px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-semibold transition';
@@ -4765,14 +4762,18 @@ service cloud.firestore {
       const cfSum = document.getElementById('cfSummary');
       if (cfSum) cfSum.innerHTML = `Ca ${d11.cf.ca.toFixed(2)} (${d11.cf.ambient}°C, ${d11.table.insul === 'pvc' ? 'PVC 70°C' : 'XLPE 90°C'}) × Cg ${d11.cf.cg.toFixed(2)} × Ci ${d11.cf.ci.toFixed(2)} = <strong>${d11.cf.total.toFixed(2)}</strong>.`;
       const allocWarn = d11.vdPct > allocIn;
+      const tick = ok => ok ? '<span class="text-emerald-700 font-bold">✓</span>' : '<span class="text-rose-700 font-bold">✗</span>';
+      const cfShort = document.getElementById('cfSummaryShort'); if (cfShort) cfShort.textContent = `= ${d11.cf.total.toFixed(2)}`;
       vdBox.innerHTML = `
-        <div class="font-bold text-sm">Susut Voltan: ${d11.vdV.toFixed(2)} V (${d11.vdPct.toFixed(2)}%)</div>
-        <div>Kabel: <strong>${esc(cableSpecTxt)}</strong>, ${len} m — ${sizeSel === 'auto' ? 'saiz dipilih automatik' : 'saiz dipilih pengguna'} (BS 7671 Jadual ${d11.table.tbl})</div>
-        <div>Langkah 8–11: VD = ${d11.z} mV/A/m × ${len} m × ${vdBasis() === 'in' ? `In ${incomer}` : `Ib ${amp.toFixed(1)}`} A ÷ 1000${d11.runs > 1 ? ` ÷ ${d11.runs} larian` : ''} = <strong>${d11.vdV.toFixed(2)} V</strong> → ${d11.vdV.toFixed(2)} ÷ 400 × 100 = <strong>${d11.vdPct.toFixed(2)}%</strong> <span class="text-slate-500">(maklumat: guna ${vdBasis() === 'in' ? `Ib ${amp.toFixed(1)} A → ${d11.vdIbPct.toFixed(2)}%` : `In ${incomer} A → ${d11.vdInPct.toFixed(2)}%`})</span></div>
-        <div>MSB → SSB: <strong>${d11.vdPct.toFixed(2)}%</strong> ${d11.vdPct <= allocIn ? `≤ ${allocIn}% ✓` : `<span class="text-rose-700 font-bold">&gt; had ${allocIn}% ✗</span>`} | Jumlah dengan titik akhir ${finalVd.toFixed(1)}% = <strong>${totalVdPct.toFixed(2)}%</strong> ${totalVdPct <= PV('vdTotalMaxPct') ? `≤ ${PV('vdTotalMaxPct')}% ✓` : `<span class="text-rose-700 font-bold">&gt; ${PV('vdTotalMaxPct')}% ✗</span>`} — <strong>${passVd ? 'LULUS' : 'GAGAL'}</strong></div>
-        ${d11.breakerTooSmall ? `<div class="font-bold text-rose-700">✗ In ${incomer}A lebih kecil daripada Ib ${amp.toFixed(1)}A — naikkan kadar pemutus dahulu (Iz &gt; In &gt; Ib).</div>` : ''}
-        ${sizeSel !== 'auto' && !(passVd && passIz) ? (() => { const a = sizeCable(instMethod, incomer, amp, len, allocIn); return `<div class="font-bold text-amber-800">💡 Saiz ${sizeMm2}mm² tidak lulus. Saiz terkecil yang lulus: ${a.runs > 1 ? a.runs + ' × ' : ''}${a.size}mm² — pilih "Auto" dalam Saiz Kabel Masuk.</div>`; })() : ''}
-        <div>Langkah 5–6: <strong>Ib (${amp.toFixed(1)}A) ≤ In (${incomer}A) ≤ Iz = It·Ca·Cg·Ci (${d11.itab}${d11.runs > 1 ? ` × ${d11.runs}` : ''} × ${d11.cf.total.toFixed(2)} = ${d11.izCorrected.toFixed(0)}A)</strong> — <strong>${passIz ? 'PATUH ✓' : 'TIDAK PATUH'}</strong></div>
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1"><div class="font-bold text-sm">${esc(cableSpecTxt)}, ${len} m</div><div class="font-bold text-sm ${passVd && passIz ? 'text-emerald-700' : 'text-rose-700'}">${passVd && passIz ? 'LULUS' : 'GAGAL'}</div></div>
+        <div class="text-slate-500 mb-1">${sizeSel === 'auto' ? 'Saiz dipilih automatik' : 'Saiz dipilih pengguna'} · BS 7671 Jadual ${d11.table.tbl}</div>
+        <table class="w-full text-[11px]"><tbody>
+          <tr><td class="pr-2 align-top text-slate-600 whitespace-nowrap">Kadar arus</td><td>Ib ${amp.toFixed(1)} A ≤ In ${incomer} A ≤ Iz ${d11.izCorrected.toFixed(0)} A <span class="text-slate-500">(${d11.itab}${d11.runs > 1 ? ` × ${d11.runs}` : ''} × ${d11.cf.total.toFixed(2)})</span></td><td class="text-right">${tick(passIz)}</td></tr>
+          <tr><td class="pr-2 align-top text-slate-600 whitespace-nowrap">Susut voltan</td><td>${d11.z} mV/A/m × ${len} m × ${vdBasis() === 'in' ? 'In' : 'Ib'} ${vdBasis() === 'in' ? incomer : amp.toFixed(1)} A ÷ 1000${d11.runs > 1 ? ` ÷ ${d11.runs}` : ''} = <strong>${d11.vdV.toFixed(2)} V (${d11.vdPct.toFixed(2)}%)</strong> ≤ ${allocIn}%</td><td class="text-right">${tick(d11.vdPct <= allocIn)}</td></tr>
+          <tr><td class="pr-2 align-top text-slate-600 whitespace-nowrap">Jumlah VD</td><td>${d11.vdPct.toFixed(2)}% + titik akhir ${finalVd.toFixed(1)}% = <strong>${totalVdPct.toFixed(2)}%</strong> ≤ ${PV('vdTotalMaxPct')}%</td><td class="text-right">${tick(totalVdPct <= PV('vdTotalMaxPct'))}</td></tr>
+        </tbody></table>
+        ${d11.breakerTooSmall ? `<div class="mt-1 font-bold text-rose-700">In ${incomer} A lebih kecil daripada Ib ${amp.toFixed(1)} A — naikkan kadar pemutus.</div>` : ''}
+        ${sizeSel !== 'auto' && !(passVd && passIz) ? (() => { const a = sizeCable(instMethod, incomer, amp, len, allocIn); return `<div class="mt-1 font-bold text-amber-800">Saiz ${sizeMm2} mm² tidak lulus. Saiz terkecil yang lulus: ${a.runs > 1 ? a.runs + ' × ' : ''}${a.size} mm² — pilih "Auto".</div>`; })() : ''}
       `;
 
       const txKva = parseFloat(document.getElementById('psccTxKva').value) || 500;
@@ -4985,12 +4986,12 @@ service cloud.firestore {
       const nurseCallPts = beds > 0 ? `${beds} Bedhead Unit + ${Math.max(2, Math.ceil(beds / 3))} Toilet Pull-Cord` : 'Mengikut Bilangan Bilik Rawatan';
       const hictPorts = Math.max(4, Math.ceil(total13A * 0.6) + beds);
       const items = [
-        { title: 'Sistem Panggilan Jururawat (Nurse Call)', qty: nurseCallPts, std: 'Norms KKM Klausa 4.2 (ELV); bilangan: andaian aplikasi' },
-        { title: 'Sistem Siar Raya & Kecemasan (PA)', qty: `${Math.max(2, Math.ceil(totalArea / 40))} Unit Ceiling Speaker (6W)`, std: 'L-S27 (PA); Norms KKM Klausa 4.2.2 Jadual 34 (ms 119); bilangan: andaian' },
-        { title: 'Rangkaian Data Berstruktur (ICT)', qty: `${hictPorts} Mata Cat6A + Rack 42U`, std: 'L-S38 (Rangkaian ICT); bilangan: andaian' },
-        { title: 'Sistem Kamera Litar Tertutup (CCTV IP)', qty: `${Math.max(4, Math.ceil(totalArea / 35))} Unit Kamera PoE + NVR 30 Hari`, std: 'L-S39 (CCTV); bilangan: andaian' },
+        { title: 'Sistem Panggilan Jururawat (Nurse Call)', qty: nurseCallPts, std: 'Norms KKM Klausa 4.2 (ELV)' },
+        { title: 'Sistem Siar Raya & Kecemasan (PA)', qty: `${Math.max(2, Math.ceil(totalArea / 40))} Unit Ceiling Speaker (6W)`, std: 'L-S27 (PA); Norms KKM Klausa 4.2.2 Jadual 34 (ms 119)' },
+        { title: 'Rangkaian Data Berstruktur (ICT)', qty: `${hictPorts} Mata Cat6A + Rack 42U`, std: 'L-S38 (Rangkaian ICT)' },
+        { title: 'Sistem Kamera Litar Tertutup (CCTV IP)', qty: `${Math.max(4, Math.ceil(totalArea / 35))} Unit Kamera PoE + NVR 30 Hari`, std: 'L-S39 (CCTV)' },
         { title: 'Kawalan Akses Pintu (Card Access)', qty: '4–6 Pintu EM-Lock (Antechamber / Bilik Kawalan)', std: 'L-S29 (Kawalan Akses Elektronik)' },
-        { title: 'Sistem Penggera Kebakaran (Addressable)', qty: '1 Panel FACP + Smoke/Heat Detector', std: 'Keperluan Bomba — tiada dalam folder rujukan' }
+        { title: 'Sistem Penggera Kebakaran (Addressable)', qty: '1 Panel FACP + Smoke/Heat Detector', std: 'Keperluan Bomba' }
       ];
       grid.innerHTML = items.map(it => `
         <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-1">
@@ -5018,8 +5019,8 @@ service cloud.firestore {
             <td class="p-1.5 border border-slate-200">${esc(p.src)}</td>
             <td class="p-1.5 border border-slate-200">${esc(p.clause)} — ${esc(p.page)}</td>
             <td class="p-1.5 border border-slate-200">${p.status === 'sah'
-              ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Ada dalam folder</span>'
-              : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">Andaian — tiada sumber</span>'}</td>
+              ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Rujukan</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">Amalan rekabentuk</span>'}</td>
           </tr>`).join('')}</tbody></table>`;
       }
       document.getElementById('auditChecklistContainer').innerHTML = appState.auditItems.map((item, idx) => `
