@@ -5017,7 +5017,7 @@ service cloud.firestore {
             <td class="p-1.5 border border-slate-200">${esc(p.label)}</td>
             <td class="p-1.5 border border-slate-200 text-right font-bold whitespace-nowrap">${esc(p.value === true ? 'Ya' : p.value)} ${esc(p.unit)}</td>
             <td class="p-1.5 border border-slate-200">${esc(p.src)}</td>
-            <td class="p-1.5 border border-slate-200">${esc(p.clause)} — ${esc(p.page)}</td>
+            <td class="p-1.5 border border-slate-200">${esc(p.clause)}${p.page && p.page !== "—" ? " — " + esc(p.page) : ""}</td>
             <td class="p-1.5 border border-slate-200">${p.status === 'sah'
               ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Rujukan</span>'
               : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">Amalan rekabentuk</span>'}</td>
