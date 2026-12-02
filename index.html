@@ -662,6 +662,11 @@
             </div>
             <div class="flex items-center gap-2 no-print">
               <button type="button" id="btnToggleDfCols" onclick="toggleDfColumns()" class="px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-semibold transition">⚙️ Pelarasan DF: Tersembunyi</button>
+              <select id="ssoDfAllSelect" onchange="applySsoDfAll(this.value); this.value=''" title="Tetapkan DF soket 13A bagi semua ruang sekaligus (nilai setiap ruang masih boleh diubah)" class="px-2 py-1.5 rounded-lg border border-indigo-300 bg-white text-indigo-900 text-xs font-semibold no-print">
+                <option value="">DF soket semua ruang…</option>
+                <option value="0.4">0.4 — PT Ed.4 Bab 5 App. 2 (lalai)</option>
+                <option value="0.6">0.6 — amalan reka bentuk (cth. Selayang)</option>
+              </select>
               <button onclick="addRoomRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ Tambah Ruang SOA</button>
             </div>
           </div>
@@ -719,7 +724,11 @@
               <div class="flex flex-wrap items-center gap-2"><h2 class="text-base font-bold text-slate-900">3. Jadual Beban Mekanikal (HVAC / Lif / Pam / Ekzos Pusat) &amp; Peralatan Perubatan / Khas</h2><button type="button" onclick="showCitationPopover(event, 'diversity_factor')" class="cite-pill no-print">📖 Ref: JKR PT Ed.4 App.2 (DF)</button><button type="button" onclick="showCitationPopover(event, 'motor_starter')" class="cite-pill no-print">📖 Ref: Amalan rekabentuk (Starter)</button></div>
               <p class="text-xs text-slate-500">Penentuan faktor kepelbagaian (Diversity Factor), kategori bekalan (Normal / Genset / UPS), serta jenis <em>starter</em> motor (DOL / SD / AT / SS / VSD).</p>
             </div>
-            <button onclick="addMechRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold no-print">+ Tambah Beban Mekanikal / Khas</button>
+            <div class="flex flex-wrap gap-2 no-print">
+              <button onclick="addMechRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ Tambah Beban Mekanikal / Khas</button>
+              <button onclick="addPresetLoad('ac')" class="px-3 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 text-xs font-semibold">+ Titik A/C</button>
+              <button onclick="addPresetLoad('wh')" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold" title="Litar pemanas air wajib RCD 10 mA (Peraturan 36, Peraturan-Peraturan Elektrik 1994)">+ Pemanas Air (RCD 10 mA)</button>
+            </div>
           </div>
 
           <div class="overflow-x-auto">
@@ -1079,6 +1088,30 @@
                   <option value="ground">Bawah tanah / duct</option>
                 </select>
               </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-slate-700">
+              <span class="font-bold text-amber-900">Semakan CPC (ST Garis Panduan 8.4):</span>
+              <span>(a) Jadual 8.3 — <strong>lalai</strong>; (b) formula adiabatik S = √(I²t) ÷ k sebagai bukti tambahan.</span>
+              <label class="font-semibold">Masa pemutusan t:
+                <select id="cpcTripTime" onchange="recalculateAll()" class="ml-1 border border-slate-300 rounded px-1.5 py-0.5 font-bold bg-white">
+                  <option value="0.02">0.02 s (MCCB had-arus)</option>
+                  <option value="0.05">0.05 s</option>
+                  <option value="0.1" selected>0.1 s (magnet MCCB — lalai)</option>
+                  <option value="0.2">0.2 s</option>
+                  <option value="0.4">0.4 s</option>
+                  <option value="1">1 s</option>
+                  <option value="5">5 s (had formula)</option>
+                </select>
+              </label>
+              <label class="font-semibold">Jenis CPC (nilai k):
+                <select id="cpcKFactor" onchange="recalculateAll()" class="ml-1 border border-slate-300 rounded px-1.5 py-0.5 font-bold bg-white">
+                  <option value="143" selected>1C kuprum bertebat PVC, berasingan — k 143</option>
+                  <option value="176">1C kuprum bertebat XLPE, berasingan — k 176</option>
+                  <option value="115">Teras dalam kabel berbilang teras PVC — k 115</option>
+                  <option value="143x">Teras dalam kabel berbilang teras XLPE — k 143</option>
+                </select>
+              </label>
+              <span class="text-[10px] text-slate-500 w-full">I = arus kerosakan fasa-bumi di hujung kabel (Ze dari PSCC 5.2 + R1+R2 kabel pada suhu operasi). Jika I &lt; 10 × In, pemutus tidak putus secara magnet → t = 5 s digunakan. Nilai k: MS IEC 60364-5-54 Lampiran A. Perisai SWA sebagai CPC perlu disemak dengan katalog pengeluar.</span>
             </div>
 
             <div class="overflow-x-auto">
@@ -1499,8 +1532,12 @@ service cloud.firestore {
       const acbThreshold = PV('acbThresholdA');
       const isAcb = amp >= acbThreshold;
       const breakerType = isAcb ? `${amp}A 4P ACB` : `${amp}A 4P MCCB`;
-      const icuKa = Math.max(50, Math.ceil((Number(psccKa) || 0) / 5) * 5);
-      const icuRating = isAcb ? `${Math.max(50, icuKa)}kA Icu / Icw 1s` : `${icuKa}kA Icu`;
+      // L-S1 ms 18: Icu ≥ 50 kA bagi papan yang disambung terus ke transformer / pihak berkuasa bekalan;
+      // ≥ 25 kA bagi papan berikutnya (cth. SSB baharu yang di-tap dari MSB sedia ada). Tidak kurang daripada PSCC.
+      const downstreamBoard = (document.getElementById('projectScopeType')?.value || 'new') === 'tapping';
+      const icuFloor = downstreamBoard ? 25 : 50;
+      const icuKa = Math.max(icuFloor, Math.ceil((Number(psccKa) || 0) / 5) * 5);
+      const icuRating = isAcb ? `${Math.max(50, icuKa)}kA Icu / Icw 1s` : `${icuKa}kA Icu${downstreamBoard ? ' (papan berikutnya, L-S1)' : ''}`;
       // v7: IDMT EF/OC bila incomer ≥ 160A (SS 2026 B.9; D&B Klausa 5.1.2.1.13) — item pakar A3. ELR+ZCT di bawah ambang (PT C6/4).
       const useIdmt = amp >= PV('idmtThresholdA');
       const protectionRelay = useIdmt
@@ -1514,6 +1551,8 @@ service cloud.firestore {
       // v7: busbar minimum 6mm x 25mm (SS 2026 A.8); kadar busbar ≥ incomer (PT C6/4 item 3; L-S1 2.4.2 ≤ 1.5 A/mm²)
       const busbarSpec = {
         100: '6mm x 25mm TINNED COPPER BUSBAR (MIN. SS A.8)',
+        125: '6mm x 25mm TINNED COPPER BUSBAR (MIN. SS A.8)',
+        150: '6mm x 25mm TINNED COPPER BUSBAR (MIN. SS A.8)',
         160: '6mm x 25mm TINNED COPPER BUSBAR (MIN. SS A.8)',
         200: '6mm x 25mm TINNED COPPER BUSBAR (MIN. SS A.8)',
         250: '6mm x 30mm TINNED COPPER BUSBAR (270A)',
@@ -2256,6 +2295,27 @@ service cloud.firestore {
       return { rating, ...entry, spec, itab: imp.iz, izCorrected: imp.iz * cf.total, ib, lengthM, vdV, vdPct, method, all, instMethod };
     }
 
+    // ST Garis Panduan 8.4: (a) Jadual 8.3 atau (b) formula adiabatik S = √(I²t)/k (sah bila t < 5 s)
+    const CPC_STD_SIZES = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240];
+    function cpcTableSize(phaseMm2) {
+      if (phaseMm2 <= 16) return phaseMm2;
+      if (phaseMm2 <= 35) return 16;
+      return CPC_STD_SIZES.find(s => s >= phaseMm2 / 2) || phaseMm2 / 2;
+    }
+    function adiabaticCpcCheck(phaseMm2, cpcMm2, inA, lengthM, psccKa, opts = {}) {
+      const tSel = parseFloat(opts.t ?? document.getElementById('cpcTripTime')?.value) || 0.1;
+      const kRaw = String(opts.k ?? document.getElementById('cpcKFactor')?.value ?? '143');
+      const k = parseFloat(kRaw) || 143;
+      const rho = 0.017241 * 1.20; // Ω·mm²/m — kuprum, faktor suhu operasi 1.20 (BS 7671 App. 3)
+      const ze = psccKa > 0 ? 230 / (psccKa * 1000) : 0.35;
+      const faultAt = (cpc) => 230 / (ze + rho * (1 / phaseMm2 + 1 / cpc) * lengthM);
+      const timeFor = (iF) => (iF >= 10 * inA ? tSel : 5);
+      const iF = faultAt(cpcMm2);
+      const t = timeFor(iF);
+      const sMin = Math.sqrt(iF * iF * t) / k;
+      return { iF, t, k, ze, sMin, magnetic: t === tSel, pass: cpcMm2 >= sMin };
+    }
+
     function getMotorStarter(kw) {
       if (kw <= 3.7) return 'DOL';
       if (kw <= 7.5) return 'SD';
@@ -2295,7 +2355,9 @@ service cloud.firestore {
       // Pilih modul piawai terbesar bagi Step 1 yang mematuhi <= 5% incomer
       const stdStep1Modules = [5, 10, 15, 20, 25, 30, 40, 50];
       const validStep1s = stdStep1Modules.filter(m => m <= maxStep1AllowedKvar && m <= kvar);
-      const step1 = validStep1s.length > 0 ? validStep1s[validStep1s.length - 1] : 5;
+      // Utamakan modul yang membahagi saiz bank dengan tepat supaya jumlah step = saiz bank dipilih
+      const exactStep1s = validStep1s.filter(m => Math.abs(kvar / m - Math.round(kvar / m)) < 1e-6);
+      const step1 = exactStep1s.length > 0 ? exactStep1s[exactStep1s.length - 1] : (validStep1s.length > 0 ? validStep1s[validStep1s.length - 1] : 5);
 
       // Bina siri nisbah PT Ed.4 C8/13 (1:1:2:2:2:4:4:4…) dalam had pengawal L-S2 Klausa 6.1.4 (6 atau 12 step)
       const maxSteps = PV('apfcMaxSteps');
@@ -2333,7 +2395,8 @@ service cloud.firestore {
         controller,
         unallocated,
         installedKvar,
-        text: `${seqStr} (${steps} Steps — Pengawal ${controller}${unallocated > 0.01 ? `; BAKI ${unallocated} kVAR TIDAK DIAGIH` : ''})`,
+        sumMatches: Math.abs(installedKvar - kvar) < 0.01,
+        text: `${seqStr} (${steps} Steps — Pengawal ${controller}${unallocated > 0.01 ? `; BAKI ${unallocated} kVAR TIDAK DIAGIH` : ''}${Math.abs(installedKvar - kvar) >= 0.01 && unallocated <= 0.01 ? `; jumlah step ≠ saiz bank ${kvar} kVAR — semak modul` : ''})`,
         detail: `Nisbah ${ratioStr} | Step 1 = ${step1} kVAR (Had 5% Incomer ${incomerAmp}A = ${maxStep1AllowedKvar.toFixed(1)} kVAR)`
       };
     }
@@ -2507,7 +2570,9 @@ service cloud.firestore {
           { id: 'a5', title: 'Saiz genset = (MD essential + 30%) / 0.8; ATS 4-kutub', ref: 'D&B 2025 Klausa 5.1.2.10.4 (ms 26); KKM EDP Jadual 9-1 (ms 95) — [pakar A10]', checked: false },
           { id: 'a6', title: 'Capacitor bank 525V detuned; Step 1 ≤ 5% incomer; pengawal 6/12 step; pemutus 1.5 × I', ref: 'PT Ed.4 C8/13 item 5 (ms 123), C8/8 (ms 118); L-S2 Klausa 6.1.4 (ms 14) — [pakar A9]', checked: false },
           { id: 'a7', title: 'RCCB 63A 100mA lampu / 30mA soket (makmal komputer ≤ 14 soket per RCCB 30mA); SPD Class I+II (Up ≤ 2kV) c/w fius', ref: 'PT Ed.4 C5/4 (ms 78); Rules of Thumb B.3 (ms 2); L-S1 Klausa 7.8 Jadual 7A (ms 31) & Klausa 7.4 (ms 30); SS A.15–A.16 (ms 4)', checked: false },
-          { id: 'a8', title: 'Sistem pembumian: elektrod 16mm × 1500mm (ditanam 3000mm); earth bar ikut Jadual 14A', ref: 'L-S1 Klausa 14.14 (ms 91) & Klausa 14.11 Jadual 14A (ms 90)', checked: false }
+          { id: 'a8', title: 'Sistem pembumian: elektrod 16mm × 1500mm (ditanam 3000mm); earth bar ikut Jadual 14A', ref: 'L-S1 Klausa 14.14 (ms 91) & Klausa 14.11 Jadual 14A (ms 90)', checked: false },
+          { id: 'a9', title: 'Pemanas air: litar tetap berasingan 20A/32A + PAB ≤ 10 mA & suis dwi-kutub (tiada soket); A/C litar berasingan', ref: 'PPE 1994 Peraturan 36(1)–(2); ST Garis Panduan Pendawaian Domestik 2024 Klausa 9.1(g)–(h) (ms 34) & jadual kepekaan PAB (ms 24)', checked: false },
+          { id: 'a10', title: 'CPC submain: Jadual 8.3 atau formula adiabatik S = √(I²t)/k (t < 5 s)', ref: 'ST Garis Panduan Pendawaian Domestik 2024 Klausa 8.4 & Jadual 8.3 (ms 29); k: MS IEC 60364-5-54 Lampiran A', checked: false }
         ]
       };
     }
@@ -2813,6 +2878,8 @@ service cloud.firestore {
         vdMethod: document.getElementById('vdMethod')?.value || 'd11',
         vdInstallMethod: document.getElementById('vdInstallMethod')?.value || 'ground',
         submainInstallMethod: document.getElementById('submainInstallMethod')?.value || 'conduit',
+        cpcTripTime: document.getElementById('cpcTripTime')?.value || '0.1',
+        cpcKFactor: document.getElementById('cpcKFactor')?.value || '143',
         tnbSupplyAmp: document.getElementById('tnbSupplyAmp')?.value || '0',
         roofArea: document.getElementById('roofArea').value,
         pfInitial: document.getElementById('pfInitial').value,
@@ -2966,7 +3033,7 @@ service cloud.firestore {
       document.getElementById('coastalZone').value = 'gt5';
       if (document.getElementById('psccTxType')) document.getElementById('psccTxType').value = 'oil';
       if (document.getElementById('cfCa')) document.getElementById('cfCa').value = 0.96;
-      [['cfAmbient', '35'], ['cfGroup', '1'], ['cfInsul', '0'], ['vdMethod', 'd11'], ['vdInstallMethod', 'ground'], ['submainInstallMethod', 'conduit'], ['tnbSupplyAmp', '0']]
+      [['cfAmbient', '35'], ['cfGroup', '1'], ['cfInsul', '0'], ['vdMethod', 'd11'], ['vdInstallMethod', 'ground'], ['submainInstallMethod', 'conduit'], ['cpcTripTime', '0.1'], ['cpcKFactor', '143'], ['tnbSupplyAmp', '0']]
         .forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
       if (document.getElementById('cfCg')) document.getElementById('cfCg').value = 1.00;
       if (document.getElementById('cfCi')) document.getElementById('cfCi').value = 1.00;
@@ -3075,13 +3142,27 @@ service cloud.firestore {
 
     // v7: bersihkan & had saiz data yang dimuat (draf / awan / Excel)
     const MECH_CATEGORIES = ['Non-Essential', 'Essential (Genset)', 'Essential (UPS/IPS)'];
+    // Jenis beban: motor (starter ikut kW), A/C (litar berasingan — ST GP 9.1(g)), pemanas air
+    // (litar tetap 20A/32A + PAB ≤ 10 mA, suis dwi-kutub — PPE 1994 Per. 36(1)-(2); ST GP 9.1(h)(ii) ms 34), lain-lain
+    const MECH_KINDS = {
+      motor: { label: 'Motor / Pam / Kipas', starter: true },
+      ac:    { label: 'Penyaman Udara (A/C)', starter: true },
+      wh:    { label: 'Pemanas Air', starter: false, note: 'RCD ≤10mA + MCB 20/32A, suis DK' },
+      other: { label: 'Lain-lain (bukan motor)', starter: false }
+    };
+    function mechStarterText(m) {
+      const k = MECH_KINDS[m.kind] || MECH_KINDS.motor;
+      if (!k.starter) return k.note ? k.note : '— (bukan motor)';
+      return getMotorStarter(m.kw);
+    }
     function sanitizeMech(list) {
       return (Array.isArray(list) ? list : []).slice(0, 300).map(m => ({
         name: String(m?.name ?? 'Beban').slice(0, 120),
         category: MECH_CATEGORIES.includes(m?.category) ? m.category : 'Non-Essential',
         qty: num(m?.qty, 1, 0, 1000),
         kw: num(m?.kw, 0, 0, 5000),
-        df: num(m?.df, 0.8, 0.05, 1)
+        df: num(m?.df, 0.8, 0.05, 1),
+        kind: Object.prototype.hasOwnProperty.call(MECH_KINDS, m?.kind) ? m.kind : 'motor'
       }));
     }
     function sanitizeDbList(list) {
@@ -3334,7 +3415,7 @@ service cloud.firestore {
       // v7: RoT A.3 — 50% MD (hospital), 30% MD (lain-lain)
       const gRatio = facilityType === 'hospital' ? PV('pdaGensetHospital') : PV('pdaGensetGeneral');
       const rawPdaGenset = pdaKva * gRatio;
-      const stdGensets = [30, 50, 60, 80, 100, 150, 200, 250, 300, 400, 500, 650, 800, 1000, 1250, 1500];
+      const stdGensets = [30, 50, 60, 80, 100, 125, 150, 200, 250, 300, 400, 500, 650, 800, 1000, 1250, 1500];
       const chosenPdaGenset = stdGensets.find(s => s >= rawPdaGenset) || 1500;
       document.getElementById('pdaGensetKva').textContent = `${chosenPdaGenset} kVA`;
       document.getElementById('pdaGensetNote').textContent = `${Math.round(gRatio * 100)}% MD`;
@@ -3450,7 +3531,7 @@ service cloud.firestore {
       const ibAmp = (totalMdKva * 1000) / (Math.sqrt(3) * 400);
       const ibSpare = ibAmp * PV('incomerSpareMult');
 
-      const incomerRatings = [100, 160, 200, 250, 300, 400, 630, 800, 1000, 1250, 1600, 2000, 2500];
+      const incomerRatings = [100, 125, 150, 160, 200, 250, 300, 400, 630, 800, 1000, 1250, 1600, 2000, 2500];
       const incomer = incomerRatings.find(r => r >= ibSpare) || 2500;
 
       const totalEssentialKw = essentialRoomMdKw + essentialMechMdKw;
@@ -3965,7 +4046,7 @@ service cloud.firestore {
       });
       appState.mechLoads.forEach(mech => {
         const tcl = mech.qty * mech.kw, md = tcl * mech.df;
-        mechItems.push({ desc: mech.name, sup: mech.category, qty: mech.qty, unitKw: mech.kw, tcl, df: mech.df, md, starter: getMotorStarter(mech.kw), amp: amp3(md) });
+        mechItems.push({ desc: mech.name, sup: mech.category, qty: mech.qty, unitKw: mech.kw, tcl, df: mech.df, md, starter: mechStarterText(mech), amp: amp3(md) });
       });
       return { normItems, essItems, upsItems, mechItems };
     }
@@ -4103,7 +4184,7 @@ service cloud.firestore {
             </thead>
             <tbody>
               ${(m.submainSchedules || []).map(s => `
-                <tr><td class="font-bold">MSB/EMSB → ${esc(s.code)}</td><td class="text-right">${s.mdKw.toFixed(2)}</td><td class="text-right">${s.ib.toFixed(1)}</td><td class="text-center">${s.breaker}</td><td>${s.spec}</td><td class="text-right">${s.lengthM}</td><td class="text-right font-bold">${s.vdPct.toFixed(2)}% / ${s.totalCascadingVd.toFixed(2)}%</td><td class="text-center font-bold">${s.pass ? 'COMPLY' : 'CHECK'}</td></tr>
+                <tr><td class="font-bold">MSB/EMSB → ${esc(s.code)}</td><td class="text-right">${s.mdKw.toFixed(2)}</td><td class="text-right">${s.ib.toFixed(1)}</td><td class="text-center">${s.breaker}</td><td>${s.spec}<div style="font-size:8px">${s.cpcNote || ''}</div></td><td class="text-right">${s.lengthM}</td><td class="text-right font-bold">${s.vdPct.toFixed(2)}% / ${s.totalCascadingVd.toFixed(2)}%</td><td class="text-center font-bold">${s.pass ? 'COMPLY' : 'CHECK'}</td></tr>
               `).join('')}
             </tbody>
           </table>
@@ -4195,6 +4276,14 @@ service cloud.firestore {
     }
 
     // ==================== RENDER TAB 2: SOA TABLE ====================
+    function applySsoDfAll(v) {
+      const df = parseFloat(v);
+      if (!(df > 0 && df <= 1)) return;
+      (appState.rooms || []).forEach(r => { r.dfSso = df; });
+      appState.showDfColumns = true;
+      recalculateAll();
+    }
+
     function toggleDfColumns() {
       appState.showDfColumns = !appState.showDfColumns;
       recalculateAll();
@@ -4318,11 +4407,14 @@ service cloud.firestore {
       tbody.innerHTML = appState.mechLoads.map((m, idx) => {
         const tcl = m.qty * m.kw;
         const md = tcl * m.df;
-        const starter = getMotorStarter(m.kw);
+        const starter = mechStarterText(m);
         return `
           <tr class="hover:bg-slate-50">
             <td class="p-2 text-center font-bold text-slate-500">${idx + 1}</td>
-            <td class="p-2"><input type="text" value="${esc(m.name)}" maxlength="120" onchange="appState.mechLoads[${idx}].name=this.value; recalculateAll()" class="w-full border border-slate-200 rounded px-2 py-1 font-medium" /></td>
+            <td class="p-2"><input type="text" value="${esc(m.name)}" maxlength="120" onchange="appState.mechLoads[${idx}].name=this.value; recalculateAll()" class="w-full border border-slate-200 rounded px-2 py-1 font-medium" />
+              <select onchange="appState.mechLoads[${idx}].kind=this.value; recalculateAll()" class="mt-1 border border-slate-200 rounded px-1.5 py-0.5 bg-white text-[10px]">
+                ${Object.entries(MECH_KINDS).map(([k, v]) => `<option value="${k}" ${(m.kind || 'motor') === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+              </select></td>
             <td class="p-2">
               <select onchange="appState.mechLoads[${idx}].category=this.value; recalculateAll()" class="border border-slate-200 rounded px-2 py-1 bg-white">
                 <option value="Non-Essential" ${m.category === 'Non-Essential' ? 'selected' : ''}>Non-Essential</option>
@@ -4333,7 +4425,7 @@ service cloud.firestore {
             <td class="p-2 text-right"><input type="number" value="${m.qty}" onchange="appState.mechLoads[${idx}].qty=+this.value; recalculateAll()" class="w-16 text-right border border-slate-200 rounded px-2 py-1" /></td>
             <td class="p-2 text-right"><input type="number" step="0.1" value="${m.kw}" onchange="appState.mechLoads[${idx}].kw=+this.value; recalculateAll()" class="w-20 text-right border border-slate-200 rounded px-2 py-1" /></td>
             <td class="p-2 text-right"><input type="number" step="0.05" max="1" min="0.1" value="${m.df}" onchange="appState.mechLoads[${idx}].df=+this.value; recalculateAll()" class="w-20 text-right border border-slate-200 rounded px-2 py-1" /></td>
-            <td class="p-2 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold text-[10px]">${starter}</span></td>
+            <td class="p-2 text-center"><span class="px-2 py-0.5 rounded ${m.kind === 'wh' ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-800'} font-bold text-[10px]">${starter}</span></td>
             <td class="p-2 text-right font-semibold text-slate-800">${tcl.toFixed(2)}</td>
             <td class="p-2 text-right font-bold text-blue-700">${md.toFixed(2)}</td>
             <td class="p-2 text-center no-print"><button onclick="if(confirm('Padam beban ini?')){appState.mechLoads.splice(${idx},1); recalculateAll();}" class="text-rose-600 hover:underline font-semibold">Padam</button></td>
@@ -4356,7 +4448,17 @@ service cloud.firestore {
     }
 
     function addMechRow() {
-      appState.mechLoads.push({ name: 'Unit Penyaman Udara / Ekzos / Pam', category: 'Essential (Genset)', qty: 1, kw: 5.5, df: 0.80 });
+      appState.mechLoads.push({ name: 'Unit Penyaman Udara / Ekzos / Pam', category: 'Essential (Genset)', qty: 1, kw: 5.5, df: 0.80, kind: 'motor' });
+      recalculateAll();
+    }
+    // Pratetap beban biasa di DB (nilai kW & DF boleh diubah; DF perlu disahkan jurutera)
+    function addPresetLoad(kind) {
+      const presets = {
+        ac: { name: 'Titik Penyaman Udara Split (2.0 hp)', category: 'Non-Essential', qty: 1, kw: 1.8, df: 1.0, kind: 'ac' },
+        wh: { name: 'Pemanas Air Segera (Instant Water Heater)', category: 'Non-Essential', qty: 1, kw: 3.0, df: 1.0, kind: 'wh' }
+      };
+      if (!presets[kind]) return;
+      appState.mechLoads.push({ ...presets[kind] });
       recalculateAll();
     }
 
@@ -4450,7 +4552,7 @@ service cloud.firestore {
       // v7: had 15% (SS 2026 C.9, ms 9); peratus = sisihan maksimum / purata
       const rccbWarn = ['norm', 'ess'].filter(k => (dbSummary.circuitPlan?.[k]?.ssoCount || 0) > PV('ssoPerRccb30mA'));
       badge.textContent = `Ketidakseimbangan Fasa: ${imbPct.toFixed(2)}% (${imbPct <= imbMax ? `LULUS ≤ ${imbMax}%` : `MELEBIHI ${imbMax}%`})` +
-        (rccbWarn.length ? ` • ⚠️ > ${PV('ssoPerRccb30mA')} SSO bagi satu RCCB 30mA (panduan RoT B.3 untuk makmal komputer) — pertimbang pecahkan kepada beberapa RCCB` : '');
+        (rccbWarn.length ? ` • ⚠️ ${rccbWarn.map(k => { const n = dbSummary.circuitPlan[k].ssoCount; const g = Math.max(3, Math.ceil(n / PV('ssoPerRccb30mA'))); return `DB ${k === 'norm' ? 'Normal' : 'Essential'}: ${n} SSO → cadangan ${g} × 2P RCCB 30mA (≤ ${PV('ssoPerRccb30mA')} SSO setiap satu, diagih ikut fasa L1/L2/L3)`; }).join('; ')} — RoT B.3` : '');
       badge.className = imbPct <= imbMax
         ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900'
         : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-900';
@@ -4601,7 +4703,10 @@ service cloud.firestore {
       const qc525Kvar = ncKvar * vRatioSq * 0.93;
       const capSteps = [0, 15, 25, 30, 50, 60, 75, 80, 100, 125, 150, 200, 250, 300, 400, 500];
       const chosenCapBank = qc525Kvar <= 1 ? 0 : (capSteps.find(s => s >= qc525Kvar) || 500);
-      const refIncomerForStep = scopeType === 'tapping' ? (parseFloat(document.getElementById('exMsbIncomerAmp')?.value) || incomer) : incomer;
+      // Had Step 1 (PT C8/13: ≤ 5% incomer) dirujuk kepada incomer papan yang menempatkan cap bank (papan baharu);
+      // keperluan wajib cap bank (> 200A) dirujuk kepada titik bekalan (MSB sedia ada bagi skop tapping).
+      const refIncomerForStep = incomer;
+      const refIncomerForMandatory = scopeType === 'tapping' ? (parseFloat(document.getElementById('exMsbIncomerAmp')?.value) || incomer) : incomer;
       const capStepInfo = getCapBankSteps(chosenCapBank, refIncomerForStep);
       // JKR PT Ed.4 Bab 8 (C8/13): I415 = [Q_525_chosen / (525/415)^2] * 1000 / (sqrt(3) * 415)
       const effectiveKvar415 = chosenCapBank / vRatioSq;
@@ -4609,7 +4714,7 @@ service cloud.firestore {
       const capBreakerReq = capIb * PV('capBreakerMult'); // PT Ed.4 C8/8
       const breakerSteps = [32, 40, 63, 80, 100, 125, 150, 160, 200, 250, 300, 400, 500, 600, 630, 800, 1000];
       const chosenCapBreaker = chosenCapBank === 0 ? 0 : (breakerSteps.find(b => b >= capBreakerReq) || 1000);
-      const capMandatory = refIncomerForStep > 200;
+      const capMandatory = refIncomerForMandatory > 200;
 
       const solarArea = roofArea * 0.30;
       const solarKwp = solarArea * 0.20;
@@ -4686,16 +4791,16 @@ service cloud.firestore {
       }
 
       const capMandateTag = capMandatory
-        ? `<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-bold text-[10px]">WAJIB (Incomer ${refIncomerForStep}A &gt; 200A)</span>`
-        : `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[10px]">Pilihan (Incomer ${refIncomerForStep}A ≤ 200A)</span>`;
+        ? `<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-bold text-[10px]">WAJIB (Incomer bekalan ${refIncomerForMandatory}A &gt; 200A)</span>`
+        : `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[10px]">Pilihan (Incomer bekalan ${refIncomerForMandatory}A ≤ 200A)</span>`;
 
       document.getElementById('psccSolarResultBox').innerHTML = `
-        <div><strong>Anggaran PSCC di terminal transformer (Z = ${(zPct * 100).toFixed(2)}%):</strong> ${psccKa.toFixed(2)} kA → Icu incomer ≥ <strong>${Math.max(50, Math.ceil(psccKa / 5) * 5)} kA</strong>; earth bar ${earthBarByFaultKa(psccKa)} (L-S1 Jadual 14A)</div>
+        <div><strong>Anggaran PSCC di terminal transformer (Z = ${(zPct * 100).toFixed(2)}%):</strong> ${psccKa.toFixed(2)} kA → Icu incomer ≥ <strong>${Math.max(scopeType === 'tapping' ? 25 : 50, Math.ceil(psccKa / 5) * 5)} kA</strong>${scopeType === 'tapping' ? ' (papan berikutnya — L-S1 ms 18: min. 25 kA)' : ' (papan disambung ke transformer — L-S1 ms 18: min. 50 kA)'}; earth bar ${earthBarByFaultKa(psccKa)} (L-S1 Jadual 14A)</div>
         <div class="pt-0.5 space-y-0.5">
           <div><strong>Capacitor Bank (PF ${pfInit.toFixed(2)} → ${pfTarg.toFixed(2)}):</strong> ${capMandateTag}</div>
           <div>• Q<sub>415</sub> = ${ncKvar.toFixed(2)} kVAR | Q<sub>525 (7% Reactor)</sub> = ${qc525Kvar.toFixed(2)} kVAR → <strong>Dipilih: ${chosenCapBank} kVAR</strong></div>
           <div>• <strong>Susunan Step:</strong> ${esc(capStepInfo.text)} — Nisbah <code>${esc(capStepInfo.ratioStr)}</code></div>
-          <div>• <strong>Semakan Step 1 (≤ 5% Incomer ${refIncomerForStep}A):</strong> Step 1 = <strong>${capStepInfo.step1Kvar} kVAR</strong> (Had Maks: ${capStepInfo.maxStep1AllowedKvar.toFixed(1)} kVAR) — <strong class="${capStepInfo.passStep1 && capStepInfo.passMax14 ? 'text-emerald-700' : 'text-rose-700'}">${capStepInfo.passStep1 && capStepInfo.passMax14 ? `PATUH (pengawal ${capStepInfo.controller}, L-S2 Klausa 6.1.4) ✓` : 'SEMAK HAD (Step 1 / bilangan step)'}</strong></div>
+          <div>• <strong>Semakan Step 1 (≤ 5% Incomer papan cap bank ${refIncomerForStep}A, PT C8/13):</strong> Step 1 = <strong>${capStepInfo.step1Kvar} kVAR</strong> (Had Maks: ${capStepInfo.maxStep1AllowedKvar.toFixed(1)} kVAR) — <strong class="${capStepInfo.passStep1 && capStepInfo.passMax14 ? 'text-emerald-700' : 'text-rose-700'}">${capStepInfo.passStep1 && capStepInfo.passMax14 ? `PATUH (pengawal ${capStepInfo.controller}, L-S2 Klausa 6.1.4) ✓` : 'SEMAK HAD (Step 1 / bilangan step)'}</strong></div>
           <div>• <strong>Arus &amp; Pemutus (PT C8/8: 1.5 × I):</strong> I<sub>415</sub> = <strong>${capIb.toFixed(2)} A</strong> | +50% = ${capBreakerReq.toFixed(1)} A → <strong>MCCB ${chosenCapBreaker}A TPN</strong></div>
         </div>
         <div class="pt-0.5"><strong>Kapasiti Solar PV (30% Bumbung = ${solarArea.toFixed(0)} m²):</strong> ± ${solarKwp.toFixed(1)} kWp</div>
@@ -4727,9 +4832,16 @@ service cloud.firestore {
         const lenM = appState.submainLengths[db.code] !== undefined ? Number(appState.submainLengths[db.code]) : 20;
         const specObj = getSubmainCableSpec(brk, mdKw, lenM);
         const totalCascadingVd = d11Data.vdPct + specObj.vdPct + d11Data.finalVd;
+        // CPC: Jadual 8.3 (lalai) + semakan adiabatik (ST GP 8.4(b))
+        const armourCpc = specObj.instMethod === 'ground' || specObj.rating >= 630;
+        const cpcTable = cpcTableSize(specObj.size);
+        const adia = armourCpc ? null : adiabaticCpcCheck(specObj.size, specObj.cpc || cpcTable, specObj.rating, lenM, d11Data.psccKa);
         // v7: setiap kabel ≤ 3.5% (SS K.1) & jumlah ≤ 4% (PT C7/5); It·C ≥ In (PT C7/3)
-        const pass = specObj.vdPct <= PV('vdPerCableMaxPct') && totalCascadingVd <= PV('vdTotalMaxPct') && specObj.izCorrected >= specObj.rating;
-        return { code: db.code, desc: db.desc, mdKw, breaker: brk, ...specObj, totalCascadingVd, pass };
+        const pass = specObj.vdPct <= PV('vdPerCableMaxPct') && totalCascadingVd <= PV('vdTotalMaxPct') && specObj.izCorrected >= specObj.rating && (!adia || adia.pass);
+        const cpcNote = armourCpc
+          ? `CPC: perisai SWA / kabel selari — semak kekonduksian perisai dengan katalog pengeluar (ST GP 8.4)`
+          : `CPC ${specObj.cpc}mm² (Jadual 8.3: ${cpcTable}mm²) | adiabatik: I<sub>f</sub> ${(adia.iF / 1000).toFixed(1)}kA, t ${adia.t}s${adia.magnetic ? '' : ' (&lt;10·In)'}, k ${adia.k} → S<sub>min</sub> ${adia.sMin.toFixed(1)}mm² ${adia.pass ? '✓' : '✗ TIDAK CUKUP'}`;
+        return { code: db.code, desc: db.desc, mdKw, breaker: brk, ...specObj, totalCascadingVd, pass, cpcTable, adia, cpcNote };
       });
 
       if (tbody) {
@@ -4739,7 +4851,7 @@ service cloud.firestore {
             <td class="p-2 text-right font-semibold">${s.mdKw.toFixed(2)}</td>
             <td class="p-2 text-right">${s.ib.toFixed(1)} A</td>
             <td class="p-2 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-slate-800">${s.breaker}</span></td>
-            <td class="p-2"><div class="font-bold text-slate-900">${s.spec}</div><div class="text-[10px] text-slate-500">${s.ref} (It = ${s.itab}A × C ${(s.izCorrected / s.itab).toFixed(2)} = ${s.izCorrected.toFixed(0)}A)</div></td>
+            <td class="p-2"><div class="font-bold text-slate-900">${s.spec}</div><div class="text-[10px] text-slate-500">${s.ref} (It = ${s.itab}A × C ${(s.izCorrected / s.itab).toFixed(2)} = ${s.izCorrected.toFixed(0)}A)</div><div class="text-[10px] ${s.adia && !s.adia.pass ? 'text-rose-700 font-bold' : 'text-amber-800'}">${s.cpcNote}</div></td>
             <td class="p-2 text-right"><input type="number" min="1" value="${s.lengthM}" data-code="${esc(s.code)}" onchange="updateSubmainLength(this.dataset.code, this.value)" class="w-16 text-right border border-blue-300 bg-blue-50/40 rounded px-1.5 py-1 font-bold" /></td>
             <td class="p-2 text-right font-semibold">${s.vdPct.toFixed(2)}%</td>
             <td class="p-2 text-right font-extrabold ${s.pass ? 'text-emerald-700' : 'text-rose-600'}">${s.totalCascadingVd.toFixed(2)}%</td>
@@ -4903,7 +5015,7 @@ service cloud.firestore {
       });
       sysRows.push([]);
       appState.mechLoads.forEach(mech => {
-        sysRows.push(['MECH', mech.name, mech.category, mech.qty, mech.kw, mech.df]);
+        sysRows.push(['MECH', mech.name, mech.category, mech.qty, mech.kw, mech.df, mech.kind || 'motor']);
       });
       sysRows.push([]);
       appState.dbList.forEach(db => {
@@ -4939,7 +5051,7 @@ service cloud.firestore {
               if (r[7]) obj.cou = Number(r[7]);
               importedRooms.push(obj);
             } else if (r[0] === 'MECH') {
-              importedMech.push({ name: r[1], category: r[2], qty: Number(r[3]), kw: Number(r[4]), df: Number(r[5]) });
+              importedMech.push({ name: r[1], category: r[2], qty: Number(r[3]), kw: Number(r[4]), df: Number(r[5]), kind: r[6] || 'motor' });
             } else if (r[0] === 'DB') {
               importedDb.push({ code: r[1], desc: r[2], l1: Number(r[3]), l2: Number(r[4]), l3: Number(r[5]), tcl: (r[6] === '' || r[6] === undefined) ? undefined : Number(r[6]) });
             }

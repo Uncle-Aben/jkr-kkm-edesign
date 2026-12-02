@@ -137,3 +137,43 @@ Pusingan 1 mengekstrak semua rujukan dalam `index.html`. Pusingan 2 menyemak set
 - Lencana "BEKALAN MENCUKUPI ✓" kini dikemas kini mengikut keputusan sebenar. Sebelum ini ia teks tetap.
 - Warna status cap bank dan genset kini ikut lulus/gagal.
 - CPC bagi kabel 150 mm² dibetulkan: 70 → 95 mm² (ST Jadual 8.3: S/2 = 75 mm²).
+
+## I. Penambahbaikan tanpa menunggu penilai pakar (Dis 2026)
+
+**CPC submain — Jadual 8.3 + formula adiabatik** (ST Garis Panduan 8.4, ms 29)
+- Jadual 8.3 kekal sebagai nilai lalai.
+- Semakan adiabatik S = √(I²t)/k dipaparkan bagi setiap feeder di Tab 5.3 dan dalam laporan.
+- I = arus kerosakan fasa-bumi di hujung kabel (Ze daripada PSCC 5.2 + R1+R2 kuprum × 1.20).
+- t boleh dipilih (lalai 0.1 s); jika I < 10 × In, t = 5 s digunakan.
+- k boleh dipilih: 143 / 176 / 115 (MS IEC 60364-5-54 Lampiran A).
+- Kabel berperisai (bawah tanah) dan kabel selari ≥ 630A ditanda "semak katalog perisai".
+
+**Icu ikut kedudukan papan** (L-S1 ms 18)
+- Papan disambung ke transformer: min. 50 kA.
+- Papan berikutnya (skop tapping): min. 25 kA.
+- Kedua-duanya tidak kurang daripada PSCC.
+
+**Kadar piawai tambahan**
+- Incomer 125A dan 150A.
+- Genset 125 kVA.
+
+**Cap bank**
+- Had Step 1 (≤ 5%, PT C8/13) dirujuk kepada incomer papan yang menempatkan cap bank.
+- Syarat wajib (> 200A) dirujuk kepada incomer titik bekalan.
+- Modul Step 1 dipilih supaya jumlah step sama dengan saiz bank. Contoh: 75 kVAR = 5+5+10+10+10+15+20.
+
+**Beban lain di DB**
+- Jenis beban baharu: Motor / A/C / Pemanas Air / Lain-lain.
+- Butang pratetap "+ Titik A/C" dan "+ Pemanas Air".
+- Pemanas air ditanda "RCD ≤10mA + MCB 20/32A, suis DK" (PPE 1994 Per. 36; ST GP 9.1(h), ms 34).
+- Jenis beban turut dieksport/diimport melalui Excel (lajur ke-7 baris MECH).
+
+**DF soket semua ruang**
+- Pilihan sekali klik: 0.4 (PT Ed.4) atau 0.6 (amalan reka bentuk).
+- Nilai setiap ruang masih boleh diubah.
+
+**RCCB 30mA**
+- Jika > 14 SSO, aplikasi mencadangkan bilangan RCCB 2P (min. 3, satu bagi setiap fasa).
+
+**Senarai semak**
+- Item a9 (pemanas air / A/C) dan a10 (CPC adiabatik) ditambah.
