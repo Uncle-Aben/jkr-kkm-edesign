@@ -295,3 +295,38 @@ Rujukan berikut dibuang:
 - "1. Profil & Anggaran PDA" → "1. Profil Projek".
 - Pil mod: "In-house Konvensional (PT Ed.4)".
 - KPI genset: "+20%".
+
+## N. Voltage drop ikut nota pakar 12 langkah (2 Dis 2026)
+
+Sumber: folder Drive "Step Pengiraan volatge drop" (Nota_Saiz_Kabel_dan_Voltage_Drop.docx), serta BS 7671 Jadual 4B1 dan 4C1 dalam folder Table.
+
+**Jenis kabel menentukan jadual (langkah 3–4):**
+
+| Jenis kabel | Jadual |
+|---|---|
+| PVC dalam konduit | 4D1A/B Kaedah B |
+| PVC/PVC dalam trunking | 4D1A/B Kaedah B |
+| PVC/PVC atas dulang/ladder | 4D1A/B Kaedah C |
+| XLPE/PVC atas dulang | 4E1A/B Kaedah C |
+| XLPE/SWA/PVC 4C atas dulang | 4E4A/B Kaedah E |
+| XLPE/SWA/PVC 4C dalam duct | 4E4A/B Kaedah D1 |
+| XLPE/SWA/PVC 4C ditanam terus | 4E4A/B Kaedah D2 |
+
+- XLPE/PVC/AWA/PVC 1C dipaparkan tetapi dilumpuhkan, kerana Jadual 4E3A belum ada dalam folder.
+- Nilai projek lama (konduit / dulang / tanah) masih diterima.
+
+**Pengiraan:**
+- Langkah 5–7: Iz = It × Ca × Cg × Ci > In > Ib, dengan saiz dinaikkan satu demi satu.
+- Langkah 10: VD = Vd × L × **Ib** ÷ 1000. Kiraan dengan In (kaedah PT C7/6) dipaparkan sebagai maklumat sahaja.
+- Langkah 11–12: % = VD ÷ 400 × 100. Lulus jika jumlah MSB → DB ≤ 4% (PT C7/5).
+
+**Faktor pembetulan:**
+- Ca: Jadual 4B1, kini termasuk 25°C.
+- Cg: Jadual 4C1, ikut susunan kabel:
+  - berkumpul;
+  - satu lapisan pada dinding;
+  - atas dulang berlubang;
+  - atas ladder;
+  - berjarak > 2 × diameter (tiada faktor, Nota 2).
+- Bilangan litar Cg: 1–20.
+- Ca dan Cg kini bersumber (sebelum ini andaian).
