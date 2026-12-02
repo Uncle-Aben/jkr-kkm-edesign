@@ -1302,6 +1302,43 @@ service cloud.firestore {
       try { window.localStorage.removeItem(k); } catch (e) {}
     }
 
+    // ==================== DIALOG DALAM LAMAN (ganti confirm()/alert() yang disekat oleh sesetengah pelayar / panel terbenam) ====================
+    function uiDialog({ message, okText = 'OK', cancelText = 'Batal', danger = false, alertOnly = false }) {
+      return new Promise(resolve => {
+        const wrap = document.createElement('div');
+        wrap.setAttribute('role', 'dialog');
+        wrap.setAttribute('aria-modal', 'true');
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.45);padding:16px';
+        const box = document.createElement('div');
+        box.style.cssText = 'background:#fff;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25);font-family:inherit';
+        const msg = document.createElement('div');
+        msg.style.cssText = 'font-size:14px;color:#0f172a;line-height:1.5;white-space:pre-wrap;margin-bottom:16px';
+        msg.textContent = String(message || '');
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:flex-end;gap:8px';
+        const mk = (text, primary) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.textContent = text;
+          b.style.cssText = primary
+            ? `padding:8px 14px;border-radius:9px;border:0;font-weight:700;font-size:13px;color:#fff;background:${danger ? '#e11d48' : '#2563eb'};cursor:pointer`
+            : 'padding:8px 14px;border-radius:9px;border:1px solid #cbd5e1;font-weight:600;font-size:13px;color:#334155;background:#fff;cursor:pointer';
+          return b;
+        };
+        const done = (v) => { document.removeEventListener('keydown', onKey); wrap.remove(); resolve(v); };
+        const okBtn = mk(alertOnly ? 'OK' : okText, true);
+        okBtn.onclick = () => done(true);
+        if (!alertOnly) { const c = mk(cancelText, false); c.onclick = () => done(false); row.appendChild(c); }
+        row.appendChild(okBtn);
+        const onKey = (e) => { if (e.key === 'Escape') done(alertOnly); if (e.key === 'Enter') done(true); };
+        document.addEventListener('keydown', onKey);
+        wrap.addEventListener('click', e => { if (e.target === wrap) done(alertOnly); });
+        box.append(msg, row); wrap.appendChild(box); document.body.appendChild(wrap);
+        okBtn.focus();
+      });
+    }
+    function askConfirm(message, opts = {}) { return uiDialog({ message, ...opts }); }
+    function uiAlert(message) { return uiDialog({ message, alertOnly: true }); }
+
     // ==================== v7: HTML/SVG ESCAPING (cegah XSS daripada input pengguna & fail import) ====================
     function esc(v) {
       return String(v ?? '').replace(/[&<>"'`]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch]));
@@ -2541,7 +2578,7 @@ service cloud.firestore {
         safeSet(FB_LOCAL_CFG_KEY, JSON.stringify(cfg));
         location.reload();
       } catch (e) {
-        alert('Konfigurasi tidak sah: ' + e.message);
+        uiAlert('Konfigurasi tidak sah: ' + e.message);
       }
     }
 
@@ -2984,13 +3021,13 @@ service cloud.firestore {
       if (badge) badge.textContent = badgeLabel;
     }
 
-    function clearSavedDraft() {
-      if (!confirm('Padam draf auto-simpan akaun anda daripada pelayar dan pulihkan borang bersih?')) return;
+    async function clearSavedDraft() {
+      if (!(await askConfirm('Padam draf auto-simpan akaun anda daripada pelayar dan pulihkan borang bersih?', { okText: 'Ya, padam', danger: true }))) return;
       applyCleanState('Draf Dipadam ✓', true, true);
     }
 
-    function resetToBlankProject() {
-      if (!confirm('Mulakan projek Rekabentuk Elektrik baharu?')) return;
+    async function resetToBlankProject() {
+      if (!(await askConfirm('Mulakan projek baharu? Borang semasa akan dikosongkan. Simpan projek ke arkib dahulu jika perlu.', { okText: 'Ya, projek baharu' }))) return;
       applyCleanState('Projek Baharu ✓', true, true);
       if (window.innerWidth < 1024) document.body.classList.remove('sidebar-open');
     }
@@ -4291,7 +4328,7 @@ service cloud.firestore {
             <td class="p-1.5 text-right font-bold ${lpd > lpdLimit ? 'text-rose-600' : 'text-emerald-700'}">${lpd.toFixed(2)}</td>
             <td class="p-1.5 text-right font-bold text-slate-900">${tcl.toFixed(2)}</td>
             <td class="p-1.5 text-right font-extrabold text-blue-700 bg-blue-50/40">${(((lightKw + fanKw) * (r.dfLight ?? 0.9)) + (((Number(r.ssoNormal)||0)+(Number(r.ssoGenset)||0))*0.25*(r.dfSso ?? PV('dfSso'))) + ((Number(r.ssoUps)||0)*0.25*(r.dfUps ?? 1.0)) + ((Number(r.sso15)||0)*1.5*(r.dfIso ?? PV('dfIso')))).toFixed(2)}</td>
-            <td class="p-1.5 text-center no-print"><button onclick="if(confirm('Padam ruang ini?')){appState.rooms.splice(${idx},1); recalculateAll();}" class="text-rose-600 hover:underline font-semibold">Padam</button></td>
+            <td class="p-1.5 text-center no-print"><button onclick="askConfirm('Padam ruang ini?',{okText:'Ya, padam',danger:true}).then(ok=>{if(ok){appState.rooms.splice(${idx},1); recalculateAll();}})" class="text-rose-600 hover:underline font-semibold">Padam</button></td>
           </tr>
         `;
       }).join('');
@@ -4355,7 +4392,7 @@ service cloud.firestore {
             <td class="p-2 text-center"><span class="px-2 py-0.5 rounded ${m.kind === 'wh' ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-800'} font-bold text-[10px]">${starter}</span></td>
             <td class="p-2 text-right font-semibold text-slate-800">${tcl.toFixed(2)}</td>
             <td class="p-2 text-right font-bold text-blue-700">${md.toFixed(2)}</td>
-            <td class="p-2 text-center no-print"><button onclick="if(confirm('Padam beban ini?')){appState.mechLoads.splice(${idx},1); recalculateAll();}" class="text-rose-600 hover:underline font-semibold">Padam</button></td>
+            <td class="p-2 text-center no-print"><button onclick="askConfirm('Padam beban ini?',{okText:'Ya, padam',danger:true}).then(ok=>{if(ok){appState.mechLoads.splice(${idx},1); recalculateAll();}})" class="text-rose-600 hover:underline font-semibold">Padam</button></td>
           </tr>
         `;
       }).join('');
@@ -4449,7 +4486,7 @@ service cloud.firestore {
             <td class="p-2 text-right"><input type="number" step="0.1" value="${db.l3}" ${roAttr} onchange="appState.dbList[${idx}].l3=+this.value; recalculateAll()" /></td>
             <td class="p-2 text-right font-bold text-slate-900">${tot.toFixed(2)} kW</td>
             <td class="p-2 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold text-[10px]">${brk}</span></td>
-            <td class="p-2 text-center no-print">${isAutoSync ? '<span class="text-[10px] font-semibold text-blue-700">Auto-Sync</span>' : `<button onclick="if(appState.dbList.length>1 && confirm('Padam baris DB ini?')){appState.dbList.splice(${idx},1); recalculateAll();}" class="text-rose-600 hover:underline font-semibold">Padam</button>`}</td>
+            <td class="p-2 text-center no-print">${isAutoSync ? '<span class="text-[10px] font-semibold text-blue-700">Auto-Sync</span>' : `<button onclick="if(appState.dbList.length>1){askConfirm('Padam baris DB ini?',{okText:'Ya, padam',danger:true}).then(ok=>{if(ok){appState.dbList.splice(${idx},1); recalculateAll();}})}" class="text-rose-600 hover:underline font-semibold">Padam</button>`}</td>
           </tr>
         `;
       }).join('');
@@ -4865,7 +4902,7 @@ service cloud.firestore {
     // ==================== OFFICIAL EXCEL EXPORT & 2-WAY IMPORT ====================
     function exportToExcel() {
       if (typeof XLSX === 'undefined') {
-        alert('Pustaka Excel (SheetJS) gagal dimuatkan daripada rangkaian.');
+        uiAlert('Pustaka Excel (SheetJS) gagal dimuatkan daripada rangkaian.');
         return;
       }
 
@@ -5001,7 +5038,7 @@ service cloud.firestore {
           await saveProjectToCloud();
         }
       } catch (err) {
-        alert('Ralat membaca fail Excel: ' + err.message);
+        uiAlert('Ralat membaca fail Excel: ' + err.message);
       }
     }
 
@@ -5085,13 +5122,13 @@ service cloud.firestore {
 
     async function saveProjectToCloud() {
       if (!currentUser || !fbReady) {
-        alert('Sila log masuk terlebih dahulu untuk menyimpan projek ke akaun anda.');
+        uiAlert('Sila log masuk terlebih dahulu untuk menyimpan projek ke akaun anda.');
         document.getElementById('authScreen').classList.remove('hidden');
         return;
       }
       const metrics = recalculateAll();
       const payload = JSON.stringify({ form: getFormSnapshot(), appState });
-      if (payload.length > 900000) { alert('Projek terlalu besar untuk disimpan (> 900 KB). Kurangkan bilangan ruang/beban.'); return; }
+      if (payload.length > 900000) { uiAlert('Projek terlalu besar untuk disimpan (> 900 KB). Kurangkan bilangan ruang/beban.'); return; }
       const record = {
         project_name: String(document.getElementById('projName').value || 'Tanpa Nama').slice(0, 200),
         project_ref: String(document.getElementById('projRef').value || '').slice(0, 120),
@@ -5112,7 +5149,7 @@ service cloud.firestore {
         await fbDb.collection(`users/${currentUser.id}/projects`).add(record);
       } catch (error) {
         console.error('Cloud save error:', error);
-        alert('Gagal menyimpan rekod ke awan: ' + (error.code === 'permission-denied'
+        uiAlert('Gagal menyimpan rekod ke awan: ' + (error.code === 'permission-denied'
           ? 'akses ditolak — pastikan Security Rules telah di-Publish dan e-mel disahkan.'
           : (error.message || error)));
         switchTab(8);
@@ -5120,7 +5157,7 @@ service cloud.firestore {
       }
       pendingExcelFile = null;
       document.getElementById('attachedExcelLabel').textContent = 'Tiada';
-      alert('✅ Projek berjaya disimpan ke arkib peribadi anda!');
+      uiAlert('✅ Projek berjaya disimpan ke arkib peribadi anda!');
       switchTab(8);
     }
 
@@ -5128,11 +5165,11 @@ service cloud.firestore {
       if (!currentUser || !fbReady) return;
       const row = cachedLogs.find(r => String(r.id) === String(rowId));
       if (!row) return;
-      if (!confirm(`Padam rekod projek "${row.project_name}" daripada arkib anda?`)) return;
+      if (!(await askConfirm(`Padam rekod projek "${row.project_name}" daripada arkib anda?`, { okText: 'Ya, padam', danger: true }))) return;
       try {
         await fbDb.doc(`users/${currentUser.id}/projects/${row.id}`).delete();
       } catch (e) {
-        alert('Gagal memadam rekod daripada arkib awan.');
+        uiAlert('Gagal memadam rekod daripada arkib awan.');
       }
     }
 
@@ -5147,7 +5184,7 @@ service cloud.firestore {
         if (p.appState) appState = sanitizeAppState(p.appState);
         exportToExcel();
       } catch (e) {
-        alert('Gagal menjana Excel: ' + e.message);
+        uiAlert('Gagal menjana Excel: ' + e.message);
       } finally {
         const b = JSON.parse(backup);
         applyFormValues(b.form);
@@ -5203,7 +5240,7 @@ service cloud.firestore {
     function restoreProjectLog(rowId) {
       const row = cachedLogs.find(r => String(r.id) === String(rowId));
       if (!row || typeof row.payload !== 'string') return;
-      let parsed; try { parsed = JSON.parse(row.payload); } catch (e) { alert('Rekod rosak.'); return; }
+      let parsed; try { parsed = JSON.parse(row.payload); } catch (e) { uiAlert('Rekod rosak.'); return; }
       const { form, appState: savedState } = parsed;
       if (form) applyFormValues(form);
       if (savedState) {
@@ -5221,7 +5258,7 @@ service cloud.firestore {
     function copySqlScript() {
       const text = document.getElementById('sqlScriptContent').textContent;
       navigator.clipboard.writeText(text);
-      alert('Firestore Security Rules berjaya disalin!');
+      uiAlert('Firestore Security Rules berjaya disalin!');
     }
 
     // ==================== SAFE INITIALIZATION ON LOAD ====================
